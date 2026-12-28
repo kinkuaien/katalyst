@@ -257,7 +257,7 @@ export function Inputs({ focusError, clearError }: { focusError: string; clearEr
             </button>
           ))}
           {ghost && (
-            <span className="dragging" style={{ left: ghost.x, top: ghost.y }}>
+            <span className="word-bank-ghost" style={{ left: ghost.x, top: ghost.y }}>
               {ghost.word}
             </span>
           )}
