@@ -1,3 +1,4 @@
+import { Course } from '../map/Course'
 import { Overview } from '../map/Overview'
 import { useEffect, useState } from 'react'
 import {
@@ -348,6 +349,7 @@ function Settings() {
 declare const __NOTICES__: string
 export function Dialogs() {
   const { modal, show, m, session: s, revise, launch } = useApp()
+  if (modal === 'course') return <Course />
   if (modal === 'overview') return <Overview />
   if (modal === 'settings') return <Settings />
   if (modal === 'start') return <Start />

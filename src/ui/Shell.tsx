@@ -1,4 +1,5 @@
 import {
+  BookOpen,
   CircleCheck,
   Menu,
   Orbit,
@@ -133,6 +134,17 @@ export function Rail({ mobile = false }: { mobile?: boolean }) {
             >
               <Orbit size={19} />
               <span>全程地图</span>
+            </button>
+          )}
+          {!s && (
+            <button
+              className="overview-link"
+              aria-label="课件通路"
+              title="课件通路"
+              onClick={() => show('course')}
+            >
+              <BookOpen size={19} />
+              <span>课件通路</span>
             </button>
           )}
           {data.pathways.map((p) => (
