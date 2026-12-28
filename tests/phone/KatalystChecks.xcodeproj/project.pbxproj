@@ -1,0 +1,22 @@
+// !$*UTF8*$!
+{
+ archiveVersion = 1;
+ classes = {};
+ objectVersion = 56;
+ objects = {
+  B00000000000000000000001 = {isa = PBXProject; attributes = { LastUpgradeCheck = 1600; }; buildConfigurationList = B00000000000000000000002; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; knownRegions = (en, Base,); mainGroup = B00000000000000000000010; productRefGroup = B00000000000000000000011; projectDirPath = ""; projectRoot = ""; targets = (B00000000000000000000020,); };
+  B00000000000000000000002 = {isa = XCConfigurationList; buildConfigurations = (B00000000000000000000003,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+  B00000000000000000000003 = {isa = XCBuildConfiguration; buildSettings = { SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 16.0; CLANG_ENABLE_MODULES = YES; SWIFT_VERSION = 5.0; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; DEBUG_INFORMATION_FORMAT = dwarf; ONLY_ACTIVE_ARCH = YES; }; name = Debug; };
+  B00000000000000000000010 = {isa = PBXGroup; children = (B00000000000000000000012,B00000000000000000000011,); sourceTree = "<group>"; };
+  B00000000000000000000011 = {isa = PBXGroup; children = (B00000000000000000000013,); name = Products; sourceTree = "<group>"; };
+  B00000000000000000000012 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KatalystChecks.swift; sourceTree = "<group>"; };
+  B00000000000000000000013 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KatalystChecks.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+  B00000000000000000000020 = {isa = PBXNativeTarget; buildConfigurationList = B00000000000000000000021; buildPhases = (B00000000000000000000023,B00000000000000000000024,); buildRules = (); dependencies = (); name = KatalystChecks; productName = KatalystChecks; productReference = B00000000000000000000013; productType = "com.apple.product-type.bundle.ui-testing"; };
+  B00000000000000000000021 = {isa = XCConfigurationList; buildConfigurations = (B00000000000000000000022,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+  B00000000000000000000022 = {isa = XCBuildConfiguration; buildSettings = { GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = app.katalyst.checks; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = 1; }; name = Debug; };
+  B00000000000000000000023 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (B00000000000000000000025,); runOnlyForDeploymentPostprocessing = 0; };
+  B00000000000000000000024 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+  B00000000000000000000025 = {isa = PBXBuildFile; fileRef = B00000000000000000000012; };
+ };
+ rootObject = B00000000000000000000001;
+}

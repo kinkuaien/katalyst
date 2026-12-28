@@ -1,0 +1,260 @@
+import { z } from 'zod'
+import { data, paths, steps, prompts, program } from './catalog'
+import { defaults } from './session'
+import { fields, verify } from './grading'
+import type { Memory, Session } from './types'
+
+const name = z
+  .string()
+  .min(1)
+  .max(200)
+  .refine((x) => !Object.hasOwn(Object.prototype, x) && x !== 'prototype')
+const date = z.number().nonnegative().finite()
+const scope = z.enum(['glucose', 'unit'])
+const mode = z.enum(['single', 'gap', 'full', 'drill', 'review'])
+const draft = z.record(name, z.string().max(500))
+const record = z.object({
+  format: z.literal(1),
+  knowledge: name,
+  version: name,
+  tab: z.enum(['atlas', 'review']),
+  path: name,
+  lang: z.enum(['bi', 'en', 'zh']),
+  layers: z.array(z.enum(['energy', 'carbon', 'redox', 'regulation'])).max(4),
+  scope,
+  scopes: z.record(name, scope).optional(),
+  selected: z.record(name, name),
+  views: z.record(
+    name,
+    z.object({
+      x: z.number(),
+      y: z.number(),
+      zoom: z.number().positive().max(6),
+      w: z.number().positive(),
+      h: z.number().positive(),
+    }),
+  ),
+  reduced: z.boolean(),
+  exam: z.iso.date(),
+  examPlan: z.boolean(),
+  focus: name.optional(),
+  updated: date,
+  events: z.array(
+    z.object({
+      id: name,
+      session: name,
+      knowledge: name,
+      concept: name,
+      path: name,
+      question: name,
+      field: name,
+      category: z.enum(['计量', '名称', '酶', '方向', '调控', '碳追踪', '区室', '辅酶', '反应']),
+      time: date,
+      raw: z.string().max(500),
+      normalized: z.string().max(1000),
+      correct: z.boolean(),
+      first: z.boolean(),
+      hint: z.number().int().min(0).max(3),
+      bank: z.boolean(),
+      exposed: z.boolean(),
+      corrected: z.boolean(),
+      due: date,
+      scope,
+      independent: z.boolean(),
+      serial: z.number().int().nonnegative(),
+      alt: z.boolean(),
+    }),
+  ),
+  rounds: z.array(
+    z.object({
+      id: name,
+      path: name,
+      mode,
+      time: date,
+      scope,
+      independent: z.boolean(),
+      first: z.number(),
+      total: z.number(),
+      assisted: z.number(),
+    }),
+  ),
+})
+const round = z.object({
+  id: name,
+  path: name,
+  mode,
+  scope,
+  keys: z.array(name).min(1).max(200),
+  current: name,
+  singleTarget: z.enum(['enzyme', 'products']).optional(),
+  started: date,
+  endAt: date.optional(),
+  handed: date.optional(),
+  finished: date.optional(),
+  independent: z.boolean().optional(),
+  exposed: z.boolean(),
+  cards: z.record(
+    name,
+    z.object({
+      draft,
+      tried: draft.optional(),
+      wrong: z.array(name),
+      success: z.boolean(),
+      hint: z.number().int().min(0).max(3),
+      usedBank: z.boolean(),
+      attempts: z.number().int().nonnegative(),
+      history: z.array(draft).max(20),
+      spent: z.boolean().optional(),
+    }),
+  ),
+})
+const schema = record.extend({ session: round.optional(), parked: z.record(name, round) })
+function assert(ok: unknown, message: string) {
+  if (!ok) throw new Error(message)
+}
+function validKey(path: string, k: string) {
+  const p = paths[path]
+  if (!p) return false
+  if (k === 'sum' || prompts[k]?.path === path) return true
+  const [code, field] = k.split(':')
+  const step = p.steps.find((t) => t.code === code)
+  return (
+    !!step &&
+    (k === code ||
+      (k === code + ':' + field &&
+        (field === 'products' || fields({ path, mode: 'full' } as Session, code).includes(field))))
+  )
+}
+function checkSession(s: Session) {
+  const p = paths[s.path]
+  const err = '练习内容已变化，请保留原文件，在原版本中复核。'
+  assert(p && s.keys.includes(s.current) && new Set(s.keys).size === s.keys.length, err)
+  for (const k of s.keys) {
+    const [code, field] = k.split(':')
+    assert(validKey(s.path, k), err)
+    assert(
+      k === 'sum'
+        ? s.mode === 'full' || s.mode === 'review'
+        : prompts[k]
+          ? s.mode === 'drill' || s.mode === 'review'
+          : field
+            ? s.mode === 'review'
+            : s.mode !== 'review' && s.mode !== 'drill',
+      err,
+    )
+    assert(
+      s.cards[k] && (k === 'sum' || prompts[k]?.path === s.path || p.steps.some((t) => t.code === code)),
+      err,
+    )
+    assert(!field || ['products', 'direction', 'enzyme', 'entry', ...p.counts].includes(field), err)
+    if (s.cards[k].success) {
+      const result = verify(s, k, s.cards[k].draft)
+      assert(!result.unready && !result.wrong.length, err)
+    }
+    assert(
+      s.cards[k].wrong.every((f) => fields(s, k).includes(f)),
+      err,
+    )
+  }
+  assert(s.mode === 'single' || !s.singleTarget, err)
+  assert(!s.finished || s.keys.every((k) => s.cards[k].success), err)
+  assert(Object.keys(s.cards).length === s.keys.length, err)
+  if (s.mode === 'full')
+    assert(
+      (s.path !== 'glycolysis' || s.scope === 'glucose') &&
+        s.keys.length === p.steps.length + 1 &&
+        s.keys.includes('sum') &&
+        p.steps.every((t) => s.keys.includes(t.code)),
+      err,
+    )
+}
+export function migrate(raw: unknown): Memory {
+  const parsed = schema.safeParse(raw)
+  assert(parsed.success, '记录格式不完整，数据没有替换。')
+  const m = parsed.data!
+  // Version 2 only extends the catalog. All prior reaction and concept identifiers are unchanged.
+  assert(
+    m.knowledge === data.version || m.knowledge === '2026.12.28.1',
+    '知识版本不兼容。请保留备份，在原版本中复核。',
+  )
+  assert(paths[m.path] && (!m.session || m.session.path === m.path), '记录中的通路无效。')
+  assert(
+    new Set(m.events.map((e) => e.id)).size === m.events.length &&
+      new Set(m.rounds.map((r) => r.id)).size === m.rounds.length,
+    '备份中有重复记录。',
+  )
+  assert(
+    !m.focus ||
+      paths[m.path].steps.some((t) => t.inputs.includes(m.focus!) || t.outputs.includes(m.focus!)),
+    '无法识别该代谢物。',
+  )
+  assert(
+    m.rounds.every((r) => paths[r.path] && r.total > 0 && r.first <= r.total && r.assisted <= r.total),
+    '练习汇总不完整。',
+  )
+  assert(
+    Object.keys({ ...m.views, ...m.scopes }).every((k) => paths[k]),
+    '记录中的地图不存在。',
+  )
+  if (m.session) {
+    checkSession(m.session)
+    if (m.session.finished)
+      assert(
+        m.rounds.some((r) => r.id === m.session!.id && r.path === m.session!.path),
+        '已完成的练习缺少汇总。',
+      )
+  }
+  for (const [path, s] of Object.entries(m.parked)) {
+    assert(
+      !s.finished && (s.path === path || (s.mode === 'review' && path === 'review@' + s.id)),
+      '续练位置异常。',
+    )
+    checkSession(s)
+  }
+  for (const [path, key] of Object.entries(m.selected))
+    assert(
+      (paths[path] && key === 'reset') || (steps[key] && paths[path]?.steps.some((s) => s.code === key)),
+      '选择位置已变化。',
+    )
+  for (const e of m.events)
+    assert(
+      validKey(e.path, e.question) &&
+        (fields({ path: e.path, mode: 'full' } as Session, e.question).includes(e.field) ||
+          (e.field === 'products' && steps[e.question])),
+      '记录包含本版本无法识别的知识点，请用更新版本复核。',
+    )
+  return {
+    ...m,
+    selected: { ...defaults().selected, ...m.selected },
+    version: program,
+    knowledge: data.version,
+  }
+}
+// A checksum catches accidental truncation and changes. It is not an authentication token.
+function checksum(payload: unknown) {
+  let value = 0x811c9dc5
+  for (const c of new TextEncoder().encode(JSON.stringify(payload))) value = Math.imul(value ^ c, 16777619)
+  return (value >>> 0).toString(16)
+}
+export function backup(m: Memory) {
+  return JSON.stringify({
+    type: 'katalyst-backup',
+    schema: 1,
+    created: new Date().toISOString(),
+    checksum: checksum(m),
+    payload: m,
+  })
+}
+export function readBackup(text: string) {
+  assert(text.length < 50_000_000, '文件过大，请选择导出的学习记录。')
+  const obj = JSON.parse(text)
+  assert(
+    obj &&
+      obj.type === 'katalyst-backup' &&
+      obj.schema === 1 &&
+      obj.payload &&
+      obj.checksum === checksum(obj.payload),
+    '文件受损或格式不符，学习记录没有替换。',
+  )
+  return migrate(obj.payload)
+}

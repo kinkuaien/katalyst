@@ -1,0 +1,2318 @@
+{
+  "version": "2026.12.28.2",
+  "metabolites": [
+    {
+      "id": "glc",
+      "carbon": 6,
+      "zh": "葡萄糖",
+      "en": "Glucose",
+      "short": "Glc",
+      "aliases": [
+        "D-葡萄糖",
+        "D-glucose"
+      ]
+    },
+    {
+      "id": "g6p",
+      "carbon": 6,
+      "zh": "6-磷酸葡萄糖",
+      "en": "Glucose 6-phosphate",
+      "short": "G6P",
+      "aliases": [
+        "葡萄糖-6-磷酸",
+        "葡萄糖6磷酸酯",
+        "Glc6P",
+        "D-glucose-6-phosphate"
+      ]
+    },
+    {
+      "id": "f6p",
+      "carbon": 6,
+      "zh": "6-磷酸果糖",
+      "en": "Fructose 6-phosphate",
+      "short": "F6P",
+      "aliases": [
+        "果糖-6-磷酸",
+        "果糖6磷酸酯",
+        "Fru6P",
+        "D-fructose-6-phosphate"
+      ]
+    },
+    {
+      "id": "f16bp",
+      "carbon": 6,
+      "zh": "果糖-1,6-二磷酸",
+      "en": "Fructose 1,6-bisphosphate",
+      "short": "F1,6BP",
+      "aliases": [
+        "1,6-二磷酸果糖",
+        "果糖1,6双磷酸",
+        "1,6双磷酸果糖",
+        "Fru-1,6-BP",
+        "F-1,6-P2",
+        "FDP",
+        "D-fructose-1,6-bisphosphate"
+      ]
+    },
+    {
+      "id": "f26bp",
+      "carbon": 6,
+      "zh": "果糖-2,6-二磷酸",
+      "en": "Fructose 2,6-bisphosphate",
+      "short": "F2,6BP",
+      "aliases": [
+        "2,6-二磷酸果糖",
+        "果糖2,6双磷酸",
+        "Fru-2,6-BP"
+      ]
+    },
+    {
+      "id": "gap",
+      "carbon": 3,
+      "zh": "3-磷酸甘油醛",
+      "en": "Glyceraldehyde 3-phosphate",
+      "short": "GAP",
+      "aliases": [
+        "G3P",
+        "甘油醛-3-磷酸",
+        "3磷酸甘油醛",
+        "D-glyceraldehyde-3-phosphate",
+        "GA3P",
+        "磷酸甘油醛"
+      ]
+    },
+    {
+      "id": "dhap",
+      "carbon": 3,
+      "zh": "磷酸二羟丙酮",
+      "en": "Dihydroxyacetone phosphate",
+      "short": "DHAP",
+      "aliases": [
+        "二羟丙酮磷酸",
+        "磷酸二羟基丙酮",
+        "二羟基丙酮磷酸"
+      ]
+    },
+    {
+      "id": "bpg",
+      "carbon": 3,
+      "zh": "1,3-二磷酸甘油酸",
+      "en": "1,3-Bisphosphoglycerate",
+      "short": "1,3-BPG",
+      "aliases": [
+        "1,3-双磷酸甘油酸",
+        "甘油酸-1,3-二磷酸",
+        "1,3-DPG",
+        "1,3-二磷酸甘油酸酯"
+      ]
+    },
+    {
+      "id": "pg3",
+      "carbon": 3,
+      "zh": "3-磷酸甘油酸",
+      "en": "3-Phosphoglycerate",
+      "short": "3-PG",
+      "aliases": [
+        "甘油酸-3-磷酸",
+        "3-PGA",
+        "3-Phosphoglyceric acid"
+      ]
+    },
+    {
+      "id": "pg2",
+      "carbon": 3,
+      "zh": "2-磷酸甘油酸",
+      "en": "2-Phosphoglycerate",
+      "short": "2-PG",
+      "aliases": [
+        "甘油酸-2-磷酸",
+        "2-PGA",
+        "2-Phosphoglyceric acid"
+      ]
+    },
+    {
+      "id": "pep",
+      "carbon": 3,
+      "zh": "磷酸烯醇式丙酮酸",
+      "en": "Phosphoenolpyruvate",
+      "short": "PEP",
+      "aliases": [
+        "磷酸烯醇丙酮酸",
+        "磷酸烯醇型丙酮酸"
+      ]
+    },
+    {
+      "id": "pyr",
+      "carbon": 3,
+      "zh": "丙酮酸",
+      "en": "Pyruvate",
+      "short": "Pyr",
+      "aliases": [
+        "Pyruvic acid",
+        "丙酮酸根",
+        "PYR"
+      ]
+    },
+    {
+      "id": "atp",
+      "carbon": 0,
+      "zh": "三磷酸腺苷",
+      "en": "Adenosine triphosphate",
+      "short": "ATP",
+      "aliases": [
+        "腺苷三磷酸"
+      ]
+    },
+    {
+      "id": "adp",
+      "carbon": 0,
+      "zh": "二磷酸腺苷",
+      "en": "Adenosine diphosphate",
+      "short": "ADP",
+      "aliases": [
+        "腺苷二磷酸"
+      ]
+    },
+    {
+      "id": "nad",
+      "carbon": 0,
+      "zh": "氧化型辅酶Ⅰ",
+      "en": "Oxidized NAD",
+      "short": "NAD⁺",
+      "aliases": [
+        "NAD+"
+      ]
+    },
+    {
+      "id": "nadh",
+      "carbon": 0,
+      "zh": "还原型辅酶Ⅰ",
+      "en": "Reduced NAD",
+      "short": "NADH",
+      "aliases": []
+    },
+    {
+      "id": "pi",
+      "carbon": 0,
+      "zh": "无机磷酸",
+      "en": "Inorganic phosphate",
+      "short": "Pi",
+      "aliases": []
+    },
+    {
+      "id": "h",
+      "carbon": 0,
+      "zh": "质子",
+      "en": "Proton",
+      "short": "H⁺",
+      "aliases": []
+    },
+    {
+      "id": "water",
+      "carbon": 0,
+      "zh": "水",
+      "en": "Water",
+      "short": "H₂O",
+      "aliases": []
+    },
+    {
+      "id": "mg",
+      "carbon": 0,
+      "zh": "镁离子",
+      "en": "Magnesium ion",
+      "short": "Mg²⁺",
+      "aliases": []
+    },
+    {
+      "id": "accoa",
+      "carbon": 2,
+      "zh": "乙酰辅酶 A",
+      "en": "Acetyl-CoA",
+      "short": "Acetyl-CoA",
+      "aliases": [
+        "乙酰CoA",
+        "AcCoA",
+        "Acetyl coenzyme A",
+        "乙酰辅酶甲",
+        "Ac-S-CoA"
+      ]
+    },
+    {
+      "id": "coa",
+      "carbon": 0,
+      "zh": "辅酶 A",
+      "en": "Coenzyme A",
+      "short": "CoA-SH",
+      "aliases": [
+        "CoA",
+        "HS-CoA"
+      ]
+    },
+    {
+      "id": "co2",
+      "carbon": 1,
+      "zh": "二氧化碳",
+      "en": "Carbon dioxide",
+      "short": "CO₂",
+      "aliases": []
+    },
+    {
+      "id": "tpp",
+      "carbon": 0,
+      "zh": "焦磷酸硫胺素",
+      "en": "Thiamine pyrophosphate",
+      "short": "TPP",
+      "aliases": [
+        "硫胺素焦磷酸",
+        "ThDP"
+      ]
+    },
+    {
+      "id": "lip",
+      "carbon": 0,
+      "zh": "硫辛酰赖氨酸",
+      "en": "Lipoyllysine",
+      "short": "硫辛酰基",
+      "aliases": [
+        "硫辛酰胺",
+        "Lipoamide"
+      ]
+    },
+    {
+      "id": "fad",
+      "carbon": 0,
+      "zh": "黄素腺嘌呤二核苷酸",
+      "en": "Flavin adenine dinucleotide",
+      "short": "FAD",
+      "aliases": []
+    },
+    {
+      "id": "fadh",
+      "carbon": 0,
+      "zh": "FADH₂ 当量",
+      "en": "FADH₂ equivalent",
+      "short": "FADH₂",
+      "aliases": []
+    },
+    {
+      "id": "q",
+      "carbon": 0,
+      "zh": "泛醌",
+      "en": "Ubiquinone",
+      "short": "Q",
+      "aliases": []
+    },
+    {
+      "id": "qh2",
+      "carbon": 0,
+      "zh": "泛醇",
+      "en": "Ubiquinol",
+      "short": "QH₂",
+      "aliases": []
+    },
+    {
+      "id": "gdp",
+      "carbon": 0,
+      "zh": "二磷酸鸟苷",
+      "en": "Guanosine diphosphate",
+      "short": "GDP",
+      "aliases": []
+    },
+    {
+      "id": "gtp",
+      "carbon": 0,
+      "zh": "三磷酸鸟苷",
+      "en": "Guanosine triphosphate",
+      "short": "GTP",
+      "aliases": []
+    },
+    {
+      "id": "oaa",
+      "carbon": 4,
+      "zh": "草酰乙酸",
+      "en": "Oxaloacetate",
+      "short": "OAA",
+      "aliases": [
+        "Oxaloacetic acid",
+        "草醋酸",
+        "草酰醋酸"
+      ]
+    },
+    {
+      "id": "cit",
+      "carbon": 6,
+      "zh": "柠檬酸",
+      "en": "Citrate",
+      "short": "Cit",
+      "aliases": [
+        "枸橼酸",
+        "柠檬酸根",
+        "Citric acid"
+      ]
+    },
+    {
+      "id": "acon",
+      "carbon": 6,
+      "zh": "顺乌头酸",
+      "en": "cis-Aconitate",
+      "short": "cis-Aconitate",
+      "aliases": [
+        "顺式乌头酸"
+      ]
+    },
+    {
+      "id": "icit",
+      "carbon": 6,
+      "zh": "异柠檬酸",
+      "en": "Isocitrate",
+      "short": "Isocit",
+      "aliases": [
+        "iCit",
+        "Isocitric acid"
+      ]
+    },
+    {
+      "id": "akg",
+      "carbon": 5,
+      "zh": "α-酮戊二酸",
+      "en": "α-Ketoglutarate",
+      "short": "α-KG",
+      "aliases": [
+        "alpha-KG",
+        "alpha-Ketoglutarate",
+        "2-oxoglutarate",
+        "2-OG",
+        "2-酮戊二酸",
+        "α-氧戊二酸",
+        "α-ketoglutaric acid",
+        "AKG",
+        "2-oxopentanedioate",
+        "2-氧代戊二酸",
+        "2-ketoglutarate"
+      ]
+    },
+    {
+      "id": "succoa",
+      "carbon": 4,
+      "zh": "琥珀酰辅酶 A",
+      "en": "Succinyl-CoA",
+      "short": "Suc-CoA",
+      "aliases": [
+        "琥珀酰CoA",
+        "Succinyl coenzyme A",
+        "Succ-CoA",
+        "琥珀酰辅酶甲",
+        "琥珀酰-S-CoA"
+      ]
+    },
+    {
+      "id": "suc",
+      "carbon": 4,
+      "zh": "琥珀酸",
+      "en": "Succinate",
+      "short": "Succ",
+      "aliases": [
+        "丁二酸",
+        "Succinic acid",
+        "Suc"
+      ]
+    },
+    {
+      "id": "fum",
+      "carbon": 4,
+      "zh": "延胡索酸",
+      "en": "Fumarate",
+      "short": "Fum",
+      "aliases": [
+        "富马酸",
+        "反丁烯二酸",
+        "Fumaric acid"
+      ]
+    },
+    {
+      "id": "mal",
+      "carbon": 4,
+      "zh": "L-苹果酸",
+      "en": "L-Malate",
+      "short": "Mal",
+      "aliases": [
+        "苹果酸",
+        "L苹果酸",
+        "Malate",
+        "L-Malic acid",
+        "Malic acid"
+      ]
+    }
+  ],
+  "enzymes": [
+    {
+      "id": "hk",
+      "zh": "己糖激酶",
+      "en": "Hexokinase",
+      "short": "HK",
+      "aliases": [
+        "HK1",
+        "Hexokinase I",
+        "己糖激酶I"
+      ]
+    },
+    {
+      "id": "gpi",
+      "zh": "磷酸葡萄糖异构酶",
+      "en": "Phosphoglucose isomerase",
+      "short": "GPI",
+      "aliases": [
+        "PGI",
+        "磷酸己糖异构酶",
+        "葡萄糖-6-磷酸异构酶",
+        "6磷酸葡萄糖异构酶",
+        "Glucose-6-phosphate isomerase",
+        "Phosphohexose isomerase",
+        "PHI"
+      ]
+    },
+    {
+      "id": "pfk1",
+      "zh": "磷酸果糖激酶-1",
+      "en": "Phosphofructokinase-1",
+      "short": "PFK-1",
+      "aliases": [
+        "PFK1",
+        "6-磷酸果糖激酶-1",
+        "6-磷酸果糖激酶",
+        "6-phosphofructokinase-1",
+        "PFK-I",
+        "磷酸果糖激酶Ⅰ",
+        "磷酸果糖激酶-Ⅰ"
+      ]
+    },
+    {
+      "id": "ald",
+      "zh": "醛缩酶",
+      "en": "Fructose-bisphosphate aldolase",
+      "short": "ALDO",
+      "aliases": [
+        "Aldolase",
+        "果糖二磷酸醛缩酶",
+        "果糖-1,6-二磷酸醛缩酶",
+        "Fructose 1,6-bisphosphate aldolase",
+        "ALDOA"
+      ]
+    },
+    {
+      "id": "tpi",
+      "zh": "磷酸丙糖异构酶",
+      "en": "Triose phosphate isomerase",
+      "short": "TPI",
+      "aliases": [
+        "TIM",
+        "丙糖磷酸异构酶",
+        "磷酸三碳糖异构酶",
+        "TPI1"
+      ]
+    },
+    {
+      "id": "gapdh",
+      "zh": "3-磷酸甘油醛脱氢酶",
+      "en": "Glyceraldehyde-3-phosphate dehydrogenase",
+      "short": "GAPDH",
+      "aliases": [
+        "磷酸甘油醛脱氢酶",
+        "甘油醛-3-磷酸脱氢酶",
+        "G3PDH"
+      ]
+    },
+    {
+      "id": "pgk",
+      "zh": "磷酸甘油酸激酶",
+      "en": "Phosphoglycerate kinase",
+      "short": "PGK",
+      "aliases": [
+        "PGK1",
+        "3-磷酸甘油酸激酶"
+      ]
+    },
+    {
+      "id": "pgam",
+      "zh": "磷酸甘油酸变位酶",
+      "en": "Phosphoglycerate mutase",
+      "short": "PGAM",
+      "aliases": [
+        "PGM",
+        "磷酸甘油酸变位酶",
+        "PGAM2",
+        "磷酸甘油酸转位酶"
+      ]
+    },
+    {
+      "id": "eno",
+      "zh": "烯醇化酶",
+      "en": "Enolase",
+      "short": "ENO",
+      "aliases": [
+        "ENO1",
+        "烯醇酶"
+      ]
+    },
+    {
+      "id": "pk",
+      "zh": "丙酮酸激酶",
+      "en": "Pyruvate kinase",
+      "short": "PK",
+      "aliases": [
+        "PKM",
+        "PKL"
+      ]
+    },
+    {
+      "id": "pdhc",
+      "zh": "丙酮酸脱氢酶复合体",
+      "en": "Pyruvate dehydrogenase complex",
+      "short": "PDHc",
+      "aliases": [
+        "丙酮酸脱氢酶系",
+        "丙酮酸脱氢酶复合物",
+        "丙酮酸脱氢酶多酶复合体",
+        "PDC",
+        "PDH complex",
+        "PDH酶复合体"
+      ]
+    },
+    {
+      "id": "cs",
+      "zh": "柠檬酸合酶",
+      "en": "Citrate synthase",
+      "short": "CS",
+      "aliases": [
+        "柠檬酸合成酶"
+      ]
+    },
+    {
+      "id": "aco",
+      "zh": "顺乌头酸酶",
+      "en": "Aconitase",
+      "short": "ACO",
+      "aliases": [
+        "乌头酸酶",
+        "顺乌头酸水合酶",
+        "Aconitate hydratase",
+        "ACO2",
+        "Aconitase 2"
+      ]
+    },
+    {
+      "id": "idh3",
+      "zh": "异柠檬酸脱氢酶",
+      "en": "Isocitrate dehydrogenase (NAD⁺)",
+      "short": "IDH3",
+      "aliases": [
+        "IDH",
+        "ICDH",
+        "Isocitrate dehydrogenase",
+        "NAD-dependent isocitrate dehydrogenase",
+        "NAD依赖性异柠檬酸脱氢酶",
+        "异柠檬酸脱氢酶3",
+        "IDH3A"
+      ]
+    },
+    {
+      "id": "ogdh",
+      "zh": "α-酮戊二酸脱氢酶复合体",
+      "en": "α-Ketoglutarate dehydrogenase complex",
+      "short": "α-KGDH",
+      "aliases": [
+        "α-KGDHC",
+        "KGDH",
+        "KGDHC",
+        "2-Oxoglutarate dehydrogenase complex",
+        "OGDH",
+        "OGDHC",
+        "α-酮戊二酸脱氢酶系",
+        "α-酮戊二酸脱氢酶",
+        "2-酮戊二酸脱氢酶复合体",
+        "alpha-ketoglutarate dehydrogenase",
+        "alpha-ketoglutarate dehydrogenase complex",
+        "α-ketoglutarate dehydrogenase",
+        "α-酮戊二酸脱氢酶复合物"
+      ]
+    },
+    {
+      "id": "scs",
+      "zh": "琥珀酰辅酶 A 合成酶",
+      "en": "Succinyl-CoA synthetase (GDP-forming)",
+      "short": "SCS",
+      "aliases": [
+        "琥珀酰辅酶A合酶",
+        "琥珀酰CoA合成酶",
+        "琥珀酰CoA合酶",
+        "Succinyl-CoA synthetase",
+        "Succinyl-CoA ligase",
+        "Succinate thiokinase",
+        "琥珀酸硫激酶",
+        "琥珀酰辅酶A连接酶"
+      ]
+    },
+    {
+      "id": "sdh",
+      "zh": "琥珀酸脱氢酶",
+      "en": "Succinate dehydrogenase",
+      "short": "SDH",
+      "aliases": [
+        "琥珀酸泛醌氧化还原酶",
+        "Succinate:ubiquinone oxidoreductase",
+        "Complex II",
+        "复合体Ⅱ",
+        "复合体II"
+      ]
+    },
+    {
+      "id": "fh",
+      "zh": "延胡索酸酶",
+      "en": "Fumarase",
+      "short": "FH",
+      "aliases": [
+        "富马酸酶",
+        "延胡索酸水合酶",
+        "富马酸水合酶",
+        "Fumarate hydratase"
+      ]
+    },
+    {
+      "id": "mdh",
+      "zh": "苹果酸脱氢酶",
+      "en": "Malate dehydrogenase",
+      "short": "MDH",
+      "aliases": [
+        "L-苹果酸脱氢酶",
+        "MDH2",
+        "L-malate dehydrogenase"
+      ]
+    }
+  ],
+  "reactions": [
+    {
+      "id": "rxn.hk",
+      "enzyme": "hk",
+      "compartment": "胞质",
+      "reactants": [
+        [
+          "glc",
+          1
+        ],
+        [
+          "atp",
+          1
+        ]
+      ],
+      "products": [
+        [
+          "g6p",
+          1
+        ],
+        [
+          "adp",
+          1
+        ],
+        [
+          "h",
+          1
+        ]
+      ],
+      "reversible": false,
+      "factors": [
+        "mg"
+      ],
+      "action": "葡萄糖磷酸化",
+      "significance": "磷酸基加在葡萄糖的 C6 上，使它不易离开细胞。产物仍能分流到糖原合成和磷酸戊糖途径。",
+      "think": "这时糖分子上已有磷酸基吗？",
+      "clue": "识别多种己糖的激酶把 ATP 的末端磷酸基转给 C6。",
+      "recall": "进入细胞的葡萄糖在 C6 首次磷酸化，由哪种酶催化？",
+      "lecture": 11,
+      "pages": "8",
+      "references": [
+        {
+          "protein": "HK1",
+          "accession": "P19367",
+          "rhea": "17825",
+          "reverse": false
+        }
+      ],
+      "book": "下册第 69、71 页",
+      "regulations": [
+        {
+          "id": "hk.0",
+          "sign": "down",
+          "label": "G6P",
+          "note": "肌肉己糖激酶受 G6P 反馈抑制。肝葡萄糖激酶不受这种产物抑制。",
+          "source": "教材下册第 71 页"
+        }
+      ],
+      "checked": true
+    },
+    {
+      "id": "rxn.gpi",
+      "enzyme": "gpi",
+      "compartment": "胞质",
+      "reactants": [
+        [
+          "g6p",
+          1
+        ]
+      ],
+      "products": [
+        [
+          "f6p",
+          1
+        ]
+      ],
+      "reversible": true,
+      "factors": [],
+      "action": "醛糖转为酮糖",
+      "significance": "把羰基从 C1 移到 C2，为下一次磷酸化和后续对称裂解创造条件。磷酸基仍在 C6。",
+      "think": "碳数和磷酸基数都不变，改变了什么？",
+      "clue": "醛糖与酮糖互变，底物是葡萄糖的 6-磷酸酯。",
+      "recall": "哪种异构酶让六碳糖的羰基由 C1 移到 C2？",
+      "lecture": 11,
+      "pages": "9、12",
+      "references": [
+        {
+          "protein": "GPI",
+          "accession": "P06744",
+          "rhea": "11816",
+          "reverse": false
+        }
+      ],
+      "regulations": [],
+      "checked": true
+    },
+    {
+      "id": "rxn.pfk1",
+      "enzyme": "pfk1",
+      "compartment": "胞质",
+      "reactants": [
+        [
+          "f6p",
+          1
+        ],
+        [
+          "atp",
+          1
+        ]
+      ],
+      "products": [
+        [
+          "f16bp",
+          1
+        ],
+        [
+          "adp",
+          1
+        ],
+        [
+          "h",
+          1
+        ]
+      ],
+      "reversible": false,
+      "factors": [
+        "mg"
+      ],
+      "action": "果糖再次磷酸化",
+      "significance": "F6P 的 C1 接受 ATP 的末端磷酸基。产物的 C1 和 C6 各带一个磷酸基，糖由此进入糖酵解的第一个定向步骤。",
+      "think": "这一步接受磷酸基团的糖是什么？",
+      "clue": "底物是 6-磷酸果糖。找出给 C1 加磷酸基的那种激酶，注意编号。",
+      "recall": "糖酵解消耗第二份 ATP 时，哪种酶催化第一个定向步骤？",
+      "lecture": 11,
+      "pages": "10",
+      "references": [
+        {
+          "protein": "PFKM",
+          "accession": "P08237",
+          "rhea": "16109",
+          "reverse": false
+        }
+      ],
+      "book": "下册第 56、69–70 页",
+      "regulations": [
+        {
+          "id": "pfk1.0",
+          "sign": "up",
+          "label": "F2,6BP",
+          "note": "肝脏中，果糖-2,6-二磷酸激活 PFK-1，并减弱 ATP 的抑制。",
+          "source": "教材下册第 69–70 页"
+        },
+        {
+          "id": "pfk1.1",
+          "sign": "down",
+          "label": "高浓度 ATP",
+          "note": "ATP 提供磷酸基。浓度高时，它还会结合调节位点，降低 PFK-1 对 F6P 的亲和力。",
+          "source": "教材下册第 69–70 页"
+        }
+      ],
+      "checked": true
+    },
+    {
+      "id": "rxn.ald",
+      "enzyme": "ald",
+      "compartment": "胞质",
+      "reactants": [
+        [
+          "f16bp",
+          1
+        ]
+      ],
+      "products": [
+        [
+          "gap",
+          1
+        ],
+        [
+          "dhap",
+          1
+        ]
+      ],
+      "reversible": true,
+      "factors": [],
+      "action": "六碳糖裂解",
+      "significance": "C3 与 C4 间的键断开。C1–C3 形成 DHAP，C4–C6 直接形成 GAP。两种产物各一份。",
+      "think": "六个碳分成两半后，两份产物相同吗？",
+      "clue": "分开后得到一种醛糖磷酸和一种酮糖磷酸，反向可发生醛缩合。",
+      "recall": "哪种酶切断六碳糖的 C3–C4 键，生成两种丙糖磷酸？",
+      "lecture": 11,
+      "pages": "11、15",
+      "references": [
+        {
+          "protein": "ALDOA",
+          "accession": "P04075",
+          "rhea": "14729",
+          "reverse": false
+        }
+      ],
+      "regulations": [],
+      "checked": true
+    },
+    {
+      "id": "rxn.tpi",
+      "enzyme": "tpi",
+      "compartment": "胞质",
+      "reactants": [
+        [
+          "dhap",
+          1
+        ]
+      ],
+      "products": [
+        [
+          "gap",
+          1
+        ]
+      ],
+      "reversible": true,
+      "factors": [],
+      "action": "两支汇入同一路径",
+      "significance": "直接形成的 GAP 无需再转化。只把另一份 DHAP 转成 GAP，从下一步开始，每分子葡萄糖对应两次反应。",
+      "think": "刚裂解出的两种丙糖，哪一种可以直接进入下一步？",
+      "clue": "只让二羟丙酮的磷酸酯发生酮糖与醛糖互变。",
+      "recall": "哪种酶把裂解后不能直接氧化的那份丙糖转成另一份 GAP？",
+      "lecture": 11,
+      "pages": "13、16",
+      "references": [
+        {
+          "protein": "TPI1",
+          "accession": "P60174",
+          "rhea": "18585",
+          "reverse": true
+        }
+      ],
+      "regulations": [],
+      "checked": true
+    },
+    {
+      "id": "rxn.gapdh",
+      "enzyme": "gapdh",
+      "compartment": "胞质",
+      "reactants": [
+        [
+          "gap",
+          1
+        ],
+        [
+          "pi",
+          1
+        ],
+        [
+          "nad",
+          1
+        ]
+      ],
+      "products": [
+        [
+          "bpg",
+          1
+        ],
+        [
+          "nadh",
+          1
+        ],
+        [
+          "h",
+          1
+        ]
+      ],
+      "reversible": true,
+      "factors": [],
+      "action": "氧化并引入无机磷酸",
+      "significance": "醛基氧化，NAD⁺ 接受还原当量。无机磷酸参与形成高能酰基磷酸键，磷酸基没有来自 ATP。",
+      "think": "哪种物质接受氧化释放的还原当量？",
+      "clue": "3-磷酸甘油醛在无机磷酸参与下脱氢，得到含两个磷酸基的产物。",
+      "recall": "利用无机磷酸并把 NAD⁺ 还原的酶是哪一个？",
+      "lecture": 11,
+      "pages": "17–19",
+      "references": [
+        {
+          "protein": "GAPDH",
+          "accession": "P04406",
+          "rhea": "10300",
+          "reverse": false
+        }
+      ],
+      "regulations": [],
+      "checked": true
+    },
+    {
+      "id": "rxn.pgk",
+      "enzyme": "pgk",
+      "compartment": "胞质",
+      "reactants": [
+        [
+          "bpg",
+          1
+        ],
+        [
+          "adp",
+          1
+        ]
+      ],
+      "products": [
+        [
+          "pg3",
+          1
+        ],
+        [
+          "atp",
+          1
+        ]
+      ],
+      "reversible": true,
+      "factors": [
+        "mg"
+      ],
+      "action": "第一次底物水平磷酸化",
+      "significance": "1,3-BPG 的 C1 磷酸基转给 ADP，保留 C3 磷酸基。两份底物合计生成 2 ATP，抵消前期投入。",
+      "think": "哪一个位置的磷酸基被转给 ADP？",
+      "clue": "酶按反方向命名。此处生成 ATP 和带一个磷酸基的甘油酸。",
+      "recall": "第一次底物水平磷酸化时，哪种酶把高能磷酸基交给 ADP？",
+      "lecture": 11,
+      "pages": "20",
+      "references": [
+        {
+          "protein": "PGK1",
+          "accession": "P00558",
+          "rhea": "14801",
+          "reverse": true
+        }
+      ],
+      "regulations": [],
+      "checked": true
+    },
+    {
+      "id": "rxn.pgam",
+      "enzyme": "pgam",
+      "compartment": "胞质",
+      "reactants": [
+        [
+          "pg3",
+          1
+        ]
+      ],
+      "products": [
+        [
+          "pg2",
+          1
+        ]
+      ],
+      "reversible": true,
+      "factors": [],
+      "action": "磷酸基移位",
+      "significance": "磷酸基由 C3 移至 C2，分子总碳数和磷酸基数不变，为脱水作准备。",
+      "think": "这一步改变磷酸基的位置，还是改变它的数量？",
+      "clue": "同一种甘油酸骨架上，磷酸基从第 3 位移至第 2 位。",
+      "recall": "哪种酶将磷酸基从甘油酸的 C3 移到 C2？",
+      "lecture": 11,
+      "pages": "21–22",
+      "references": [
+        {
+          "protein": "PGAM2",
+          "accession": "P15259",
+          "rhea": "15901",
+          "reverse": true
+        }
+      ],
+      "regulations": [],
+      "checked": true
+    },
+    {
+      "id": "rxn.eno",
+      "enzyme": "eno",
+      "compartment": "胞质",
+      "reactants": [
+        [
+          "pg2",
+          1
+        ]
+      ],
+      "products": [
+        [
+          "pep",
+          1
+        ],
+        [
+          "water",
+          1
+        ]
+      ],
+      "reversible": true,
+      "factors": [
+        "mg"
+      ],
+      "action": "脱水形成烯醇磷酸",
+      "significance": "2-PG 脱去一分子水，形成磷酸烯醇式丙酮酸。它的磷酸基转移势很高。",
+      "think": "最后一次合成 ATP 之前，怎样形成高能磷酸供体？",
+      "clue": "2-磷酸甘油酸脱水，产物的名字中含有“烯醇”。",
+      "recall": "哪种酶催化脱水，生成最后一个高能磷酸供体？",
+      "lecture": 11,
+      "pages": "23",
+      "references": [
+        {
+          "protein": "ENO1",
+          "accession": "P06733",
+          "rhea": "10164",
+          "reverse": false
+        }
+      ],
+      "regulations": [],
+      "checked": true
+    },
+    {
+      "id": "rxn.pk",
+      "enzyme": "pk",
+      "compartment": "胞质",
+      "reactants": [
+        [
+          "pep",
+          1
+        ],
+        [
+          "adp",
+          1
+        ],
+        [
+          "h",
+          1
+        ]
+      ],
+      "products": [
+        [
+          "pyr",
+          1
+        ],
+        [
+          "atp",
+          1
+        ]
+      ],
+      "reversible": false,
+      "factors": [
+        "mg"
+      ],
+      "action": "第二次底物水平磷酸化",
+      "significance": "PEP 将磷酸基转给 ADP。生成的烯醇型丙酮酸转为更稳定的酮型，推动反应向前。",
+      "think": "磷酸基转走以后，剩下的三碳骨架会变成什么？",
+      "clue": "酶名来自最终的三碳产物。该酶催化直接生成 ATP 的最后一步。",
+      "recall": "哪种酶在 PEP 的磷酸基转给 ADP 后完成糖酵解？",
+      "lecture": 11,
+      "pages": "24–25",
+      "references": [
+        {
+          "protein": "PKM",
+          "accession": "P14618",
+          "rhea": "18157",
+          "reverse": true
+        }
+      ],
+      "book": "下册第 69、72 页",
+      "regulations": [
+        {
+          "id": "pk.0",
+          "sign": "up",
+          "label": "F1,6BP",
+          "note": "果糖-1,6-二磷酸可前馈激活肝型丙酮酸激酶，使下游与上游的通量相配合。",
+          "source": "教材下册第 72 页"
+        },
+        {
+          "id": "pk.1",
+          "sign": "down",
+          "label": "高浓度 ATP",
+          "note": "能量充足时，ATP 对丙酮酸激酶的变构抑制使糖酵解减慢。",
+          "source": "教材下册第 72 页"
+        }
+      ],
+      "checked": true
+    },
+    {
+      "id": "rxn.pdhc",
+      "enzyme": "pdhc",
+      "compartment": "线粒体基质",
+      "reactants": [
+        [
+          "pyr",
+          1
+        ],
+        [
+          "coa",
+          1
+        ],
+        [
+          "nad",
+          1
+        ]
+      ],
+      "products": [
+        [
+          "accoa",
+          1
+        ],
+        [
+          "co2",
+          1
+        ],
+        [
+          "nadh",
+          1
+        ],
+        [
+          "h",
+          1
+        ]
+      ],
+      "reversible": false,
+      "factors": [
+        "tpp",
+        "lip",
+        "coa",
+        "fad",
+        "nad"
+      ],
+      "action": "氧化脱羧，连接糖酵解与 TCA",
+      "significance": "三碳骨架失去一个羧基碳，余下的二碳片段以乙酰基形式进入循环。三种酶共用一套中间产物，总账只计一次。",
+      "think": "三个碳中，哪一个先以 CO₂ 形式离开？余下两个碳由谁携带？",
+      "clue": "E1 以 TPP 协助脱羧，E2 转移乙酰基，E3 参与再氧化。请写整个复合体的名称。",
+      "recall": "在线粒体基质中，哪种复合体由三种酶和五种辅助因子协作，把丙酮酸转为乙酰辅酶 A？",
+      "lecture": 12,
+      "pages": "9–12、15–16",
+      "references": [
+        {
+          "protein": "PDHA1",
+          "accession": "P08559",
+          "rhea": "19189",
+          "reverse": false
+        },
+        {
+          "protein": "DLAT",
+          "accession": "P10515",
+          "rhea": "17017",
+          "reverse": true
+        },
+        {
+          "protein": "DLD",
+          "accession": "P09622",
+          "rhea": "15045",
+          "reverse": false
+        }
+      ],
+      "book": "下册第 80 页",
+      "regulations": [
+        {
+          "id": "pdhc.0",
+          "sign": "down",
+          "label": "高 ATP",
+          "note": "ATP 促进 PDH 激酶发挥作用。E1 磷酸化后活性下降。可逆的是修饰过程，碳流仍基本不可逆。",
+          "source": "第 12 讲第 58、60 页"
+        },
+        {
+          "id": "pdhc.1",
+          "sign": "down",
+          "label": "NADH、乙酰辅酶 A",
+          "note": "当产物充足时，反馈调节降低复合体的通量。",
+          "source": "第 12 讲第 58 页"
+        }
+      ],
+      "checked": true,
+      "roles": [
+        {
+          "factor": "tpp",
+          "part": "E1",
+          "task": "协助脱羧，暂时携带羟乙基。"
+        },
+        {
+          "factor": "lip",
+          "part": "E2",
+          "task": "作为可动臂，在活性位点间运送乙酰基与还原当量。"
+        },
+        {
+          "factor": "coa",
+          "part": "E2",
+          "task": "接受乙酰基，形成能离开复合体的乙酰辅酶 A。"
+        },
+        {
+          "factor": "fad",
+          "part": "E3",
+          "task": "结合在 E3 上，帮助还原型硫辛酰基重新氧化。"
+        },
+        {
+          "factor": "nad",
+          "part": "E3",
+          "task": "最终接过还原当量，生成 NADH 并使 FAD 再生。"
+        }
+      ]
+    },
+    {
+      "id": "rxn.cs",
+      "enzyme": "cs",
+      "compartment": "线粒体基质",
+      "reactants": [
+        [
+          "oaa",
+          1
+        ],
+        [
+          "accoa",
+          1
+        ],
+        [
+          "water",
+          1
+        ]
+      ],
+      "products": [
+        [
+          "cit",
+          1
+        ],
+        [
+          "coa",
+          1
+        ]
+      ],
+      "reversible": false,
+      "factors": [],
+      "action": "缩合生成六碳酸",
+      "significance": "草酰乙酸与二碳乙酰基缩合。中间硫酯水解推动反应，释放 CoA-SH。再生的草酰乙酸可以接受下一份乙酰基。",
+      "think": "四个碳与两个碳缩合，产物的骨架有几个碳？",
+      "clue": "反应伴随硫酯水解，酶名来自最先生成的三羧酸。",
+      "recall": "在循环入口，哪种酶让二碳乙酰基和四碳受体缩合？",
+      "lecture": 12,
+      "pages": "19–20",
+      "references": [
+        {
+          "protein": "CS",
+          "accession": "O75390",
+          "rhea": "16845",
+          "reverse": false
+        }
+      ],
+      "book": "下册第 87 页",
+      "regulations": [
+        {
+          "id": "cs.0",
+          "sign": "down",
+          "label": "琥珀酰辅酶 A",
+          "note": "下游琥珀酰辅酶 A 增多时，反馈抑制循环的入口。",
+          "source": "第 12 讲第 58、61 页"
+        }
+      ],
+      "checked": true
+    },
+    {
+      "id": "rxn.aco",
+      "enzyme": "aco",
+      "compartment": "线粒体基质",
+      "reactants": [
+        [
+          "cit",
+          1
+        ]
+      ],
+      "products": [
+        [
+          "icit",
+          1
+        ]
+      ],
+      "reversible": true,
+      "factors": [],
+      "action": "脱水与加水完成异构化",
+      "significance": "柠檬酸先脱水形成顺乌头酸，再加水形成异柠檬酸。羟基位置改变，便于下一步氧化。两段合计一个教学步骤。",
+      "think": "这一步改变碳数，还是改变羟基的位置？",
+      "clue": "中间体含有双键。酶以该顺式中间体命名。",
+      "recall": "哪种酶通过先脱水、再加水，调整六碳酸的羟基位置？",
+      "lecture": 12,
+      "pages": "27–30",
+      "references": [
+        {
+          "protein": "ACO2",
+          "accession": "Q99798",
+          "rhea": "10336",
+          "reverse": false
+        }
+      ],
+      "book": "下册第 87 页",
+      "regulations": [],
+      "checked": true,
+      "via": {
+        "met": "acon",
+        "first": "10228",
+        "second": "22144"
+      }
+    },
+    {
+      "id": "rxn.idh3",
+      "enzyme": "idh3",
+      "compartment": "线粒体基质",
+      "reactants": [
+        [
+          "icit",
+          1
+        ],
+        [
+          "nad",
+          1
+        ]
+      ],
+      "products": [
+        [
+          "akg",
+          1
+        ],
+        [
+          "co2",
+          1
+        ],
+        [
+          "nadh",
+          1
+        ]
+      ],
+      "reversible": false,
+      "factors": [],
+      "action": "第一次氧化脱羧",
+      "significance": "六碳骨架第一次失去一个碳。这里选用线粒体内依赖 NAD⁺ 的反应，产物是五碳 α-酮酸，并形成 NADH。",
+      "think": "第一分子 CO₂ 释放以后留下几个碳？",
+      "clue": "底物是异柠檬酸。选用依赖 NAD⁺ 的脱氢酶。",
+      "recall": "循环中首次生成 NADH 和 CO₂ 的脱氢酶是哪一种？",
+      "lecture": 12,
+      "pages": "31–35",
+      "references": [
+        {
+          "protein": "IDH3A",
+          "accession": "P50213",
+          "rhea": "23632",
+          "reverse": false
+        }
+      ],
+      "regulations": [
+        {
+          "id": "idh3.0",
+          "sign": "down",
+          "label": "高 ATP",
+          "note": "能量充足时，这个受控步骤变慢。异柠檬酸积累可使上一步向柠檬酸方向移动。",
+          "source": "第 12 讲第 32、59、61 页"
+        }
+      ],
+      "checked": true
+    },
+    {
+      "id": "rxn.ogdh",
+      "enzyme": "ogdh",
+      "compartment": "线粒体基质",
+      "reactants": [
+        [
+          "akg",
+          1
+        ],
+        [
+          "coa",
+          1
+        ],
+        [
+          "nad",
+          1
+        ]
+      ],
+      "products": [
+        [
+          "succoa",
+          1
+        ],
+        [
+          "co2",
+          1
+        ],
+        [
+          "nadh",
+          1
+        ]
+      ],
+      "reversible": false,
+      "factors": [
+        "tpp",
+        "lip",
+        "coa",
+        "fad",
+        "nad"
+      ],
+      "action": "第二次氧化脱羧",
+      "significance": "五碳 α-酮酸失去一个碳，剩下的四碳酰基转给 CoA。形成的高能硫酯用于下一步底物水平磷酸化。",
+      "think": "第二次放出的 CO₂ 之后，能量储存在哪一类化学键中？",
+      "clue": "催化方式类似丙酮酸氧化，共用 E3。底物是五碳 α-酮酸。",
+      "recall": "哪种复合体催化循环中第二次氧化脱羧并形成四碳硫酯？",
+      "lecture": 12,
+      "pages": "37–40",
+      "references": [
+        {
+          "protein": "OGDH",
+          "accession": "Q02218",
+          "rhea": "12188",
+          "reverse": false
+        },
+        {
+          "protein": "DLST",
+          "accession": "P36957",
+          "rhea": "15213",
+          "reverse": true
+        },
+        {
+          "protein": "DLD",
+          "accession": "P09622",
+          "rhea": "15045",
+          "reverse": false
+        }
+      ],
+      "regulations": [
+        {
+          "id": "ogdh.0",
+          "sign": "down",
+          "label": "NADH、琥珀酰辅酶 A",
+          "note": "两者都是本步的产物，积累时可反馈抑制复合体。",
+          "source": "第 12 讲第 58–59 页"
+        }
+      ],
+      "checked": true
+    },
+    {
+      "id": "rxn.scs",
+      "enzyme": "scs",
+      "compartment": "线粒体基质",
+      "reactants": [
+        [
+          "succoa",
+          1
+        ],
+        [
+          "gdp",
+          1
+        ],
+        [
+          "pi",
+          1
+        ]
+      ],
+      "products": [
+        [
+          "suc",
+          1
+        ],
+        [
+          "coa",
+          1
+        ],
+        [
+          "gtp",
+          1
+        ]
+      ],
+      "reversible": true,
+      "factors": [],
+      "action": "底物水平磷酸化",
+      "significance": "利用硫酯键释放的能量使 GDP 磷酸化。按本课口径生成 GTP。人体还存在使用 ADP 的同工酶，两种口径不能相加。",
+      "think": "哪种高能键能把能量直接交给核苷二磷酸？",
+      "clue": "酶按逆反应命名。它释放辅酶 A，留下一个四碳二羧酸。",
+      "recall": "按 GDP 口径，循环中直接合成 GTP 的酶是哪一种？",
+      "lecture": 12,
+      "pages": "41–43、52",
+      "references": [
+        {
+          "protein": "SUCLG2",
+          "accession": "Q96I99",
+          "rhea": "22120",
+          "reverse": true
+        }
+      ],
+      "book": "下册第 87–88 页",
+      "regulations": [],
+      "checked": true
+    },
+    {
+      "id": "rxn.sdh",
+      "enzyme": "sdh",
+      "compartment": "线粒体内膜 · 复合体 II",
+      "reactants": [
+        [
+          "suc",
+          1
+        ],
+        [
+          "q",
+          1
+        ]
+      ],
+      "products": [
+        [
+          "fum",
+          1
+        ],
+        [
+          "qh2",
+          1
+        ]
+      ],
+      "reversible": true,
+      "factors": [
+        "fad"
+      ],
+      "action": "在内膜上脱氢",
+      "significance": "琥珀酸脱氢酶是呼吸链复合体 II。FAD 与酶结合，电子转给泛醌 Q，形成泛醇 QH₂。按课程计作一份 FADH₂ 当量，不再额外累计 QH₂。",
+      "think": "八步中，哪一步的酶嵌在线粒体内膜？",
+      "clue": "底物是琥珀酸，脱氢形成反式双键。这种脱氢酶不直接生成 NADH。",
+      "recall": "既参与循环又是呼吸链复合体 II 的酶是什么？",
+      "lecture": 12,
+      "pages": "44–45、52",
+      "references": [
+        {
+          "protein": "SDHA",
+          "accession": "P31040",
+          "rhea": "13713",
+          "reverse": false
+        }
+      ],
+      "regulations": [],
+      "checked": true,
+      "equivalent": {
+        "from": "qh2",
+        "as": "fadh"
+      }
+    },
+    {
+      "id": "rxn.fh",
+      "enzyme": "fh",
+      "compartment": "线粒体基质",
+      "reactants": [
+        [
+          "fum",
+          1
+        ],
+        [
+          "water",
+          1
+        ]
+      ],
+      "products": [
+        [
+          "mal",
+          1
+        ]
+      ],
+      "reversible": true,
+      "factors": [],
+      "action": "双键加水",
+      "significance": "水加到延胡索酸的双键上，立体专一地生成 L-苹果酸。该步不转移电子。",
+      "think": "双键加水后，新生成的羟基将在哪一步被氧化？",
+      "clue": "这是一种水合酶，常用名取自底物延胡索酸。",
+      "recall": "将水加到四碳反式双键并生成 L 型羟基酸的酶叫什么？",
+      "lecture": 12,
+      "pages": "46–48",
+      "references": [
+        {
+          "protein": "FH",
+          "accession": "P07954",
+          "rhea": "12460",
+          "reverse": true
+        }
+      ],
+      "regulations": [],
+      "checked": true
+    },
+    {
+      "id": "rxn.mdh",
+      "enzyme": "mdh",
+      "compartment": "线粒体基质",
+      "reactants": [
+        [
+          "mal",
+          1
+        ],
+        [
+          "nad",
+          1
+        ]
+      ],
+      "products": [
+        [
+          "oaa",
+          1
+        ],
+        [
+          "nadh",
+          1
+        ],
+        [
+          "h",
+          1
+        ]
+      ],
+      "reversible": true,
+      "factors": [],
+      "action": "氧化并再生受体",
+      "significance": "苹果酸的羟基被氧化为羰基，生成 NADH。再生的草酰乙酸回到入口，持续被柠檬酸合酶利用。每轮净变化为零。",
+      "think": "最后需要补回哪一种四碳受体，下一轮才能开始？",
+      "clue": "L-苹果酸脱氢后重新出现羰基。产物正是起始锚点。",
+      "recall": "哪种酶完成本轮最后一次 NAD⁺ 还原并再生四碳受体？",
+      "lecture": 12,
+      "pages": "49–50",
+      "references": [
+        {
+          "protein": "MDH2",
+          "accession": "P40926",
+          "rhea": "21432",
+          "reverse": false
+        }
+      ],
+      "regulations": [],
+      "checked": true
+    }
+  ],
+  "pathways": [
+    {
+      "id": "glycolysis",
+      "zh": "糖酵解",
+      "en": "Glycolysis",
+      "short": "EMP",
+      "location": "胞质",
+      "start": "glc",
+      "end": "pyr",
+      "counts": [
+        "atp",
+        "nadh"
+      ],
+      "totals": [
+        "cost",
+        "yield",
+        "atp",
+        "nadh",
+        "pyr"
+      ],
+      "overview": "将一分子葡萄糖分成两份三碳骨架。先投入 ATP，随后通过底物水平磷酸化收回能量。",
+      "steps": [
+        {
+          "id": "glycolysis.hk",
+          "code": "G01",
+          "reaction": "rxn.hk",
+          "runs": 1,
+          "inputs": [
+            "glc"
+          ],
+          "outputs": [
+            "g6p"
+          ]
+        },
+        {
+          "id": "glycolysis.gpi",
+          "code": "G02",
+          "reaction": "rxn.gpi",
+          "runs": 1,
+          "inputs": [
+            "g6p"
+          ],
+          "outputs": [
+            "f6p"
+          ]
+        },
+        {
+          "id": "glycolysis.pfk1",
+          "code": "G03",
+          "reaction": "rxn.pfk1",
+          "runs": 1,
+          "inputs": [
+            "f6p"
+          ],
+          "outputs": [
+            "f16bp"
+          ]
+        },
+        {
+          "id": "glycolysis.ald",
+          "code": "G04",
+          "reaction": "rxn.ald",
+          "runs": 1,
+          "inputs": [
+            "f16bp"
+          ],
+          "outputs": [
+            "gap",
+            "dhap"
+          ]
+        },
+        {
+          "id": "glycolysis.tpi",
+          "code": "G05",
+          "reaction": "rxn.tpi",
+          "runs": 1,
+          "inputs": [
+            "dhap"
+          ],
+          "outputs": [
+            "gap"
+          ]
+        },
+        {
+          "id": "glycolysis.gapdh",
+          "code": "G06",
+          "reaction": "rxn.gapdh",
+          "runs": 2,
+          "inputs": [
+            "gap"
+          ],
+          "outputs": [
+            "bpg"
+          ]
+        },
+        {
+          "id": "glycolysis.pgk",
+          "code": "G07",
+          "reaction": "rxn.pgk",
+          "runs": 2,
+          "inputs": [
+            "bpg"
+          ],
+          "outputs": [
+            "pg3"
+          ]
+        },
+        {
+          "id": "glycolysis.pgam",
+          "code": "G08",
+          "reaction": "rxn.pgam",
+          "runs": 2,
+          "inputs": [
+            "pg3"
+          ],
+          "outputs": [
+            "pg2"
+          ]
+        },
+        {
+          "id": "glycolysis.eno",
+          "code": "G09",
+          "reaction": "rxn.eno",
+          "runs": 2,
+          "inputs": [
+            "pg2"
+          ],
+          "outputs": [
+            "pep"
+          ]
+        },
+        {
+          "id": "glycolysis.pk",
+          "code": "G10",
+          "reaction": "rxn.pk",
+          "runs": 2,
+          "inputs": [
+            "pep"
+          ],
+          "outputs": [
+            "pyr"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bridge",
+      "zh": "丙酮酸氧化",
+      "en": "Pyruvate oxidation",
+      "short": "PDH",
+      "location": "线粒体基质",
+      "start": "pyr",
+      "end": "accoa",
+      "counts": [
+        "nadh",
+        "co2"
+      ],
+      "totals": [
+        "accoa",
+        "nadh",
+        "co2"
+      ],
+      "overview": "丙酮酸跨膜进入基质。三种酶配合五种辅助因子，完成一次氧化脱羧。它是进入循环前的连接反应。",
+      "steps": [
+        {
+          "id": "bridge.pdhc",
+          "code": "P01",
+          "reaction": "rxn.pdhc",
+          "runs": 2,
+          "inputs": [
+            "pyr"
+          ],
+          "outputs": [
+            "accoa"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tca",
+      "zh": "三羧酸循环",
+      "en": "Citric acid cycle",
+      "short": "TCA",
+      "location": "线粒体基质",
+      "start": "accoa",
+      "end": "oaa",
+      "anchor": "oaa",
+      "counts": [
+        "nadh",
+        "fadh",
+        "gtp",
+        "co2"
+      ],
+      "totals": [
+        "nadh",
+        "fadh",
+        "gtp",
+        "co2",
+        "oaa"
+      ],
+      "overview": "四碳草酰乙酸接纳二碳乙酰基，生成六碳柠檬酸。两次氧化脱羧后回到四碳骨架，最后再生起始受体。",
+      "steps": [
+        {
+          "id": "tca.cs",
+          "code": "T01",
+          "reaction": "rxn.cs",
+          "runs": 2,
+          "inputs": [
+            "oaa",
+            "accoa"
+          ],
+          "outputs": [
+            "cit"
+          ]
+        },
+        {
+          "id": "tca.aco",
+          "code": "T02",
+          "reaction": "rxn.aco",
+          "runs": 2,
+          "inputs": [
+            "cit"
+          ],
+          "outputs": [
+            "icit"
+          ]
+        },
+        {
+          "id": "tca.idh3",
+          "code": "T03",
+          "reaction": "rxn.idh3",
+          "runs": 2,
+          "inputs": [
+            "icit"
+          ],
+          "outputs": [
+            "akg"
+          ]
+        },
+        {
+          "id": "tca.ogdh",
+          "code": "T04",
+          "reaction": "rxn.ogdh",
+          "runs": 2,
+          "inputs": [
+            "akg"
+          ],
+          "outputs": [
+            "succoa"
+          ]
+        },
+        {
+          "id": "tca.scs",
+          "code": "T05",
+          "reaction": "rxn.scs",
+          "runs": 2,
+          "inputs": [
+            "succoa"
+          ],
+          "outputs": [
+            "suc"
+          ]
+        },
+        {
+          "id": "tca.sdh",
+          "code": "T06",
+          "reaction": "rxn.sdh",
+          "runs": 2,
+          "inputs": [
+            "suc"
+          ],
+          "outputs": [
+            "fum"
+          ]
+        },
+        {
+          "id": "tca.fh",
+          "code": "T07",
+          "reaction": "rxn.fh",
+          "runs": 2,
+          "inputs": [
+            "fum"
+          ],
+          "outputs": [
+            "mal"
+          ]
+        },
+        {
+          "id": "tca.mdh",
+          "code": "T08",
+          "reaction": "rxn.mdh",
+          "runs": 2,
+          "inputs": [
+            "mal"
+          ],
+          "outputs": [
+            "oaa"
+          ]
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q.gly.c16",
+      "code": "G05",
+      "kind": "carbon",
+      "path": "glycolysis",
+      "question": "葡萄糖的 C1 和 C6 最后分别进入两分子 GAP 的哪个位置？",
+      "correct": "均为 C3",
+      "options": [
+        "均为 C3",
+        "均为 C1",
+        "C1 及 C3",
+        "均为 C2"
+      ],
+      "reason": "C1 经 DHAP，C6 直接进入 GAP。两者最后均位于 GAP 的 C3。C2、C5 对应 C2，C3、C4 对应 C1。",
+      "source": "第 11 讲第 16 页"
+    },
+    {
+      "id": "q.pfk1.highATP",
+      "code": "G03",
+      "kind": "regulation",
+      "path": "glycolysis",
+      "question": "ATP 已经很充足，为什么 PFK-1 的催化速率反而可能下降？",
+      "correct": "ATP 结合调节位点，降低酶对 F6P 的亲和力",
+      "options": [
+        "ATP 结合调节位点，降低酶对 F6P 的亲和力",
+        "ATP 无法再提供磷酸基",
+        "ATP 把 F6P 氧化为两分子 GAP",
+        "ATP 加快了 F2,6BP 的生成"
+      ],
+      "reason": "ATP 既是底物，也可以作为变构抑制剂。两种作用的结合位点不同。",
+      "source": "第 11 讲第 10 页 · 教材下册第 69–70 页"
+    },
+    {
+      "id": "q.hk.direction",
+      "code": "G01",
+      "kind": "direction",
+      "path": "glycolysis",
+      "question": "细胞内，哪一步将葡萄糖转成不易离开细胞的产物，且基本不可逆？",
+      "correct": "己糖激酶催化的磷酸化",
+      "options": [
+        "己糖激酶催化的磷酸化",
+        "磷酸葡萄糖异构酶催化的异构化",
+        "磷酸丙糖异构酶催化的异构化"
+      ],
+      "reason": "己糖激酶消耗一份 ATP，在 C6 加上磷酸基。产物并未被限定在糖酵解一条途径内。",
+      "source": "第 11 讲第 8 页 · 教材下册第 69 页"
+    },
+    {
+      "id": "q.pfk1.direction",
+      "code": "G03",
+      "kind": "direction",
+      "path": "glycolysis",
+      "question": "在三个基本不可逆步骤中，哪个是糖酵解的第一个定向步骤？",
+      "correct": "PFK-1 催化的第二次磷酸化",
+      "options": [
+        "PFK-1 催化的第二次磷酸化",
+        "己糖激酶催化的首次磷酸化",
+        "丙酮酸激酶催化的磷酸基转移"
+      ],
+      "reason": "G6P 可以分流。PFK-1 把 F6P 变为 F1,6BP，将碳骨架引向糖酵解。",
+      "source": "第 11 讲第 10 页 · 教材下册第 69 页"
+    },
+    {
+      "id": "q.pk.direction",
+      "code": "G10",
+      "kind": "direction",
+      "path": "glycolysis",
+      "question": "末步的磷酸基转移在细胞内基本不可逆。什么改变进一步推动反应？",
+      "correct": "烯醇型丙酮酸向酮型转化",
+      "options": [
+        "烯醇型丙酮酸向酮型转化",
+        "丙酮酸直接释放 CO₂",
+        "无机磷酸氧化为 ATP"
+      ],
+      "reason": "酮型丙酮酸更稳定，互变异构使初产物的浓度降低。",
+      "source": "第 11 讲第 24–25 页"
+    },
+    {
+      "id": "q.gly.f26",
+      "code": "G03",
+      "kind": "regulation",
+      "path": "glycolysis",
+      "question": "肝细胞内哪种糖磷酸可以减弱 ATP 对 PFK-1 的抑制？",
+      "correct": "F2,6BP",
+      "options": [
+        "F2,6BP",
+        "F1,6BP",
+        "G6P"
+      ],
+      "reason": "F2,6BP 提高 PFK-1 对 F6P 的亲和力。F1,6BP 是反应产物，注意磷酸基的位置。",
+      "source": "教材下册第 69–70 页"
+    },
+    {
+      "id": "q.gly.cofactor",
+      "code": "G06",
+      "kind": "cofactor",
+      "path": "glycolysis",
+      "question": "GAP 氧化为 1,3-BPG 时，新增的磷酸基和电子受体分别来自哪里？",
+      "correct": "无机磷酸与 NAD⁺",
+      "options": [
+        "无机磷酸与 NAD⁺",
+        "ATP 与 NAD⁺",
+        "无机磷酸与 FAD",
+        "ADP 与 NADH"
+      ],
+      "reason": "无机磷酸参与形成酰基磷酸键，NAD⁺ 被还原为 NADH。",
+      "source": "第 11 讲第 17–19 页"
+    },
+    {
+      "id": "q.pdhc.tpp",
+      "code": "P01",
+      "kind": "cofactor",
+      "path": "bridge",
+      "question": "在 E1 上，哪种辅助因子协助丙酮酸脱羧，并暂时携带羟乙基？",
+      "correct": "TPP",
+      "options": [
+        "TPP",
+        "硫辛酰赖氨酸",
+        "CoA-SH",
+        "FAD",
+        "NAD⁺"
+      ],
+      "reason": "E1 使用TPP，协助脱羧，暂时携带羟乙基。",
+      "source": "第 12 讲第 9–16 页 · 教材下册第 80 页"
+    },
+    {
+      "id": "q.pdhc.lip",
+      "code": "P01",
+      "kind": "cofactor",
+      "path": "bridge",
+      "question": "E2 上的哪种辅助因子能在不同活性位点间移动，运送乙酰基和还原当量？",
+      "correct": "硫辛酰赖氨酸",
+      "options": [
+        "硫辛酰赖氨酸",
+        "TPP",
+        "CoA-SH",
+        "FAD",
+        "NAD⁺"
+      ],
+      "reason": "E2 使用硫辛酰赖氨酸，作为可动臂，在活性位点间运送乙酰基与还原当量。",
+      "source": "第 12 讲第 9–16 页 · 教材下册第 80 页"
+    },
+    {
+      "id": "q.pdhc.coa",
+      "code": "P01",
+      "kind": "cofactor",
+      "path": "bridge",
+      "question": "E2 把乙酰基转给哪种分子，使乙酰基能离开复合体并进入下一段通路？",
+      "correct": "CoA-SH",
+      "options": [
+        "CoA-SH",
+        "TPP",
+        "硫辛酰赖氨酸",
+        "FAD",
+        "NAD⁺"
+      ],
+      "reason": "E2 使用CoA-SH，接受乙酰基，形成能离开复合体的乙酰辅酶 A。",
+      "source": "第 12 讲第 9–16 页 · 教材下册第 80 页"
+    },
+    {
+      "id": "q.pdhc.fad",
+      "code": "P01",
+      "kind": "cofactor",
+      "path": "bridge",
+      "question": "哪种辅助因子结合在 E3 上，帮助还原型硫辛酰基重新氧化？",
+      "correct": "FAD",
+      "options": [
+        "FAD",
+        "TPP",
+        "硫辛酰赖氨酸",
+        "CoA-SH",
+        "NAD⁺"
+      ],
+      "reason": "E3 使用FAD，结合在 E3 上，帮助还原型硫辛酰基重新氧化。FADH₂ 只在复合体内短暂形成，不另计入净产物。",
+      "source": "第 12 讲第 9–16 页 · 教材下册第 80 页"
+    },
+    {
+      "id": "q.pdhc.nad",
+      "code": "P01",
+      "kind": "cofactor",
+      "path": "bridge",
+      "question": "E3 上的 FAD 接受电子后，再把还原当量交给哪种分子，生成 NADH？",
+      "correct": "NAD⁺",
+      "options": [
+        "NAD⁺",
+        "TPP",
+        "硫辛酰赖氨酸",
+        "CoA-SH",
+        "FAD"
+      ],
+      "reason": "E3 使用NAD⁺，最终接过还原当量，生成 NADH 并使 FAD 再生。",
+      "source": "第 12 讲第 9–16 页 · 教材下册第 80 页"
+    },
+    {
+      "id": "q.pdhc.activation",
+      "code": "P01",
+      "kind": "regulation",
+      "path": "bridge",
+      "question": "能量充足时，PDH 激酶使 E1 磷酸化。连接反应通常怎样变化？",
+      "correct": "活性降低，氧化脱羧减慢",
+      "options": [
+        "活性降低，氧化脱羧减慢",
+        "活性增高，氧化脱羧加快",
+        "碳流逆转，乙酰辅酶 A 直接变成丙酮酸"
+      ],
+      "reason": "可逆的调节修饰发生在 E1 上，不能由此推出反应的碳流可逆。",
+      "source": "第 12 讲第 58、60 页"
+    },
+    {
+      "id": "q.tca.carbon",
+      "code": "T04",
+      "kind": "carbon",
+      "path": "tca",
+      "question": "第一轮循环释放两分子 CO₂，它们的碳原子来自哪里？",
+      "correct": "均来自原有的草酰乙酸",
+      "options": [
+        "均来自原有的草酰乙酸",
+        "均来自新进入的乙酰基",
+        "草酰乙酸和新乙酰基各贡献一个碳"
+      ],
+      "reason": "乙酰基的两个碳在第一轮脱羧时都被保留。异柠檬酸和 α-酮戊二酸先后脱羧，释放原草酰乙酸贡献的两个碳。",
+      "source": "第 12 讲第 35、38–39 页"
+    },
+    {
+      "id": "q.tca.inner",
+      "code": "T06",
+      "kind": "location",
+      "path": "tca",
+      "question": "以下哪种酶位于线粒体内膜，同时参与电子传递？",
+      "correct": "琥珀酸脱氢酶",
+      "options": [
+        "琥珀酸脱氢酶",
+        "苹果酸脱氢酶",
+        "顺乌头酸酶",
+        "柠檬酸合酶"
+      ],
+      "reason": "琥珀酸脱氢酶是呼吸链复合体 II。参与催化的 FAD 与酶结合。",
+      "source": "第 12 讲第 44–45 页"
+    },
+    {
+      "id": "q.tca.electrons",
+      "code": "T06",
+      "kind": "cofactor",
+      "path": "tca",
+      "question": "第 6 步的电子已交给泛醌，怎样避免重复计量？",
+      "correct": "本轮只列一份 FADH₂ 当量",
+      "options": [
+        "本轮只列一份 FADH₂ 当量",
+        "各计一份游离 FADH₂ 和 QH₂",
+        "再计一份 NADH"
+      ],
+      "reason": "电子经结合态 FAD 传到 Q。QH₂ 和课程使用的 FADH₂ 当量描述同一次电子转移。",
+      "source": "第 12 讲第 45、52 页 · Rhea 13713"
+    },
+    {
+      "id": "q.tca.gdp",
+      "code": "T05",
+      "kind": "concept",
+      "path": "tca",
+      "question": "以课件的 GDP 型反应为准，一轮底物水平磷酸化直接得到什么？",
+      "correct": "1 GTP",
+      "options": [
+        "1 GTP",
+        "1 ATP 和 1 GTP",
+        "2 GTP",
+        "1 NADH"
+      ],
+      "reason": "每轮只有一次琥珀酰辅酶 A 转化，GDP 接受磷酸基形成 GTP。两种同工酶的产物不可相加。",
+      "source": "第 12 讲第 41–43、52 页"
+    },
+    {
+      "id": "q.tca.gate",
+      "code": "T01",
+      "kind": "regulation",
+      "path": "tca",
+      "question": "琥珀酰辅酶 A 积累时，循环起点怎样受到反馈调节？",
+      "correct": "柠檬酸合酶受抑制",
+      "options": [
+        "柠檬酸合酶受抑制",
+        "柠檬酸合酶被激活",
+        "草酰乙酸直接变成乙酰辅酶 A"
+      ],
+      "reason": "下游中间产物可以反馈调节入口，减少新的乙酰基进入。",
+      "source": "第 12 讲第 58、61 页"
+    },
+    {
+      "id": "q.tca.back",
+      "code": "T08",
+      "kind": "concept",
+      "path": "tca",
+      "question": "一轮 TCA 结束后，草酰乙酸的净变化是多少？",
+      "correct": "0，入口消耗的受体已再生",
+      "options": [
+        "0，入口消耗的受体已再生",
+        "−1，用于缩合后不再生",
+        "+1，作为循环净产物排出"
+      ],
+      "reason": "第 1 步消耗一份草酰乙酸，第 8 步再生成一份。物质净变化为零，具体碳原子可以更换。",
+      "source": "第 12 讲第 17–18、49–52 页"
+    }
+  ]
+}

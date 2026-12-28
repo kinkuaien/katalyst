@@ -1,0 +1,24 @@
+// swift-tools-version: 5.9
+import PackageDescription
+import AppleProductTypes
+
+let package = Package(
+    name: "katalyst",
+    platforms: [.iOS("16.0")],
+    products: [
+        .iOSApplication(
+            name: "katalyst",
+            targets: ["AppModule"],
+            bundleIdentifier: "app.katalyst.biology",
+            displayVersion: "__VERSION__",
+            bundleVersion: "__BUILD__",
+            appIcon: .asset("AppIcon"),
+            accentColor: .presetColor(.mint),
+            supportedDeviceFamilies: [.phone, .pad],
+            supportedInterfaceOrientations: [.landscapeLeft, .landscapeRight, .portrait, .portraitUpsideDown]
+        )
+    ],
+    targets: [
+        .executableTarget(name: "AppModule", path: ".", resources: [.copy("Web/index.html")])
+    ]
+)

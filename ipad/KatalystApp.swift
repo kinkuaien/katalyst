@@ -1,0 +1,120 @@
+import SwiftUI
+import WebKit
+import UIKit
+
+@main
+struct KatalystApp: App {
+    var body: some Scene {
+        WindowGroup {
+            StudyView().preferredColorScheme(.dark)
+                .background(Color(red: 0.06, green: 0.09, blue: 0.13).ignoresSafeArea())
+        }
+    }
+}
+
+/// Only the bundled document can reach this view's message handler.
+struct StudyView: UIViewRepresentable {
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeUIView(context: Context) -> WKWebView {
+        let config = WKWebViewConfiguration()
+        config.websiteDataStore = .nonPersistent()
+        config.userContentController.addScriptMessageHandler(context.coordinator, contentWorld: .page, name: "katalyst")
+        let view = WKWebView(frame: .zero, configuration: config)
+        view.isOpaque = false
+        view.backgroundColor = .clear
+        view.scrollView.contentInsetAdjustmentBehavior = .never
+        view.scrollView.bounces = false
+        view.allowsLinkPreview = false
+        view.navigationDelegate = context.coordinator
+        let file = Bundle.module.url(forResource: "index", withExtension: "html")!
+        context.coordinator.document = file.standardizedFileURL
+        view.loadFileURL(file, allowingReadAccessTo: file)
+        return view
+    }
+
+    func updateUIView(_ view: WKWebView, context: Context) {}
+    static func dismantleUIView(_ view: WKWebView, coordinator: Coordinator) {
+        view.configuration.userContentController.removeScriptMessageHandler(forName: "katalyst", contentWorld: .page)
+        view.navigationDelegate = nil
+    }
+
+    @MainActor
+    final class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandlerWithReply {
+        var document: URL?
+        private var lastWrite: NSNumber?
+        private var ready = false
+        private lazy var saved: URL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("katalyst-study.json")
+
+        func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
+                     decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+            let url = navigationAction.request.url
+            if url?.isFileURL == true && url?.standardizedFileURL == document {
+                decisionHandler(.allow)
+            } else if let url, url.scheme == "https", url.host == "reactflow.dev", navigationAction.navigationType == .linkActivated {
+                decisionHandler(.cancel)
+                UIApplication.shared.open(url)
+            } else {
+                decisionHandler(.cancel)
+            }
+        }
+
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+            if let document { webView.loadFileURL(document, allowingReadAccessTo: document) }
+        }
+
+        func userContentController(_ userContentController: WKUserContentController,
+                                   didReceive message: WKScriptMessage,
+                                   replyHandler reply: @escaping (Any?, String?) -> Void) {
+            guard message.frameInfo.isMainFrame,
+                  message.frameInfo.request.url?.standardizedFileURL == document,
+                  let body = message.body as? [String: Any], let task = body["task"] as? String,
+                  let payload = body["payload"] as? String, let bytes = payload.data(using: .utf8) else {
+                reply(nil, "当前页面无法访问学习记录。"); return
+            }
+            do {
+                let fm = FileManager.default
+                switch task {
+                case "load":
+                    if !fm.fileExists(atPath: saved.path) { ready = true; lastWrite = 0; reply("null", nil); return }
+                    let existing = try Data(contentsOf: saved)
+                    let obj = try JSONSerialization.jsonObject(with: existing) as? [String: Any]
+                    guard let stamp = obj?["updated"] as? NSNumber, let raw = String(data: existing, encoding: .utf8) else {
+                        reply(nil, "记录需复核。已保留原文件。"); return
+                    }
+                    ready = true
+                    lastWrite = stamp
+                    reply(raw, nil)
+                case "save":
+                    let obj = try JSONSerialization.jsonObject(with: bytes) as? [String: Any]
+                    guard ready, let stamp = obj?["updated"] as? NSNumber, let expected = body["expected"] as? NSNumber, expected == lastWrite else {
+                        reply(nil, "进度冲突。请先导出再重启。"); return
+                    }
+                    try fm.createDirectory(at: saved.deletingLastPathComponent(), withIntermediateDirectories: true)
+                    try bytes.write(to: saved, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+                    lastWrite = stamp
+                    reply("ok", nil)
+                case "export":
+                    guard let view = message.webView, var owner = view.window?.rootViewController else {
+                        reply(nil, "无法打开分享菜单。"); return
+                    }
+                    while let next = owner.presentedViewController { owner = next }
+                    let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+                    let url = fm.temporaryDirectory.appendingPathComponent("katalyst v\(version).json")
+                    try bytes.write(to: url, options: .atomic)
+                    let share = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+                    share.popoverPresentationController?.sourceView = view
+                    share.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1)
+                    share.completionWithItemsHandler = { _,_,_,_ in try? FileManager.default.removeItem(at: url) }
+                    owner.present(share, animated: true)
+                    reply("ok", nil)
+                default:
+                    reply(nil, "未知操作。")
+                }
+            } catch {
+                reply(nil, "无法读写本机文件。请检查存储空间并保留备份。")
+            }
+        }
+    }
+}

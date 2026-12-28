@@ -1,0 +1,9 @@
+node_modules
+dist
+.serena
+artifacts
+releases
+.test-output
+src/data
+策划
+katalyst-项目启动提示词.md

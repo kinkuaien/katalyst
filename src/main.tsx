@@ -1,0 +1,21 @@
+import { createRoot } from 'react-dom/client'
+import { App } from './App'
+import { load } from './storage'
+import '@xyflow/react/dist/base.css'
+import './style.css'
+
+const root = createRoot(document.getElementById('root')!)
+load()
+  .then((memory) => root.render(<App initial={memory} />))
+  .catch((e) => {
+    root.render(
+      <main className="failed">
+        <h1>未能读取本地进度</h1>
+        <p>原记录已保留。请检查浏览器是否允许本地存储，或用保存记录时的版本打开。</p>
+        <p>{String(e)}</p>
+        <button className="primary" onClick={() => location.reload()}>
+          重新读取
+        </button>
+      </main>,
+    )
+  })
