@@ -3,7 +3,6 @@ import type { Memory, Pathway, Step, Session, Layer } from '../domain/types'
 import type { Ready } from '../storage'
 export type Modal =
   | 'overview'
-  | 'course'
   | 'journey'
   | 'start'
   | 'exit'
@@ -21,6 +20,7 @@ export type Modal =
 export type Revise = (fn: (draft: Memory) => void) => void
 export interface Context {
   m: Memory
+  study: (key: string, mode?: import('../domain/types').StudyMode, step?: number) => void
   path: Pathway
   step: Step
   session?: Session

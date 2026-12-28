@@ -208,6 +208,7 @@ export function point(m: Memory, key: string) {
   if (key !== 'sum') m.selected[s.path] = stepFor(key).code
 }
 export function switchPath(m: Memory, id: string) {
+  delete m.study
   m.scopes = { ...m.scopes, [m.path]: m.scope }
   m.path = id
   m.scope = m.scopes[id] ?? (id === 'glycolysis' ? 'glucose' : 'unit')

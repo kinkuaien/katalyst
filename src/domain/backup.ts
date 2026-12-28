@@ -1,3 +1,4 @@
+import { routes } from '../data/routes'
 import { sugars, totals } from '../data/sugars'
 import { z } from 'zod'
 import { data, paths, steps, prompts, program } from './catalog'
@@ -17,6 +18,13 @@ const draft = z.record(name, z.string().max(500))
 const routeName = name.refine((n) => Object.hasOwn(sugars, n))
 const pos = z.number().int().nonnegative().max(100)
 const record = z.object({
+  study: z
+    .object({
+      key: routeName,
+      mode: z.enum(['explore', 'tour', 'practice', 'canvas', 'exam', 'review', 'outline']),
+      step: pos,
+    })
+    .optional(),
   coursePositions: z
     .record(routeName, z.array(z.object({ x: z.number().finite(), y: z.number().finite() })).max(100))
     .optional(),
@@ -58,6 +66,17 @@ const record = z.object({
     .record(
       name,
       z.object({
+        drafts: z
+          .record(
+            z.string().regex(/^(0|[1-9][0-9]?)$/),
+            z.object({
+              answers: z.array(z.string().max(150)).length(5),
+              checked: z.boolean(),
+              hint: z.number().int().min(0).max(2),
+              assisted: z.boolean(),
+            }),
+          )
+          .optional(),
         ledger: z.array(z.string().max(4)).max(3),
         submitted: z.boolean(),
         index: z.number().int().min(0).max(100),
@@ -227,6 +246,13 @@ export function migrate(raw: unknown): Memory {
   const parsed = schema.safeParse(raw)
   assert(parsed.success, '记录格式不完整，数据没有替换。')
   const m = parsed.data!
+  if (m.study)
+    assert(
+      !m.session &&
+        routes.some((r) => r.key === m.study?.key && (!r.full || r.full === m.path)) &&
+        m.study.step < sugars[m.study.key].steps.length,
+      '通路位置无效。',
+    )
   const p = m.paper
   if (p) {
     const len = sugars[p.name].steps.length
@@ -250,6 +276,7 @@ export function migrate(raw: unknown): Memory {
         r.order.length > 0 &&
         r.index <= r.order.length &&
         r.answers.length === 5 &&
+        Object.keys(r.drafts ?? {}).every((k) => r.order.slice(r.index + 1).includes(+k)) &&
         new Set(r.order).size === r.order.length &&
         r.order.every((i) => !!sugar.steps[i]) &&
         r.missed.every((i) => r.order.includes(i)),

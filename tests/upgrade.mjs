@@ -84,7 +84,7 @@ try {
   await r.expect('.storage', '可离线启动')
   const fresh = await r.state()
   assert.equal(fresh.version, program)
-  assert.equal(await p.locator('.path-link').count(), 3)
+  assert.equal(await p.locator('.path-link[data-core]').count(), 3)
   assert.deepEqual(fresh.session, old.session)
   assert.deepEqual(fresh.events, old.events)
   assert.equal(fresh.selected.glycolysis, 'G08')

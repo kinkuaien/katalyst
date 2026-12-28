@@ -3880,3 +3880,437 @@ progress::-webkit-progress-value {
 .reaction-pair {
   overflow-wrap: anywhere;
 }
+/* Shared navigation and study surface */
+.path-tree {
+  margin-top: 4px;
+}
+.path-tree .course-find {
+  padding: 0 8px;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+.path-tree input {
+  height: 40px;
+  font-size: 14px;
+}
+.path-tree small {
+  font-size: 11px;
+  color: var(--sub);
+  white-space: nowrap;
+}
+.path-heading,
+.route-entry {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  gap: 7px;
+  min-height: 44px;
+  padding: 7px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.path-heading {
+  font-weight: 650;
+  color: #d1dfef;
+}
+.path-heading:disabled {
+  opacity: 1;
+}
+.path-heading[aria-expanded='false'] svg {
+  transform: rotate(-90deg);
+}
+.path-heading small,
+.route-entry small {
+  margin-left: auto;
+}
+.route-entry {
+  color: #b6c4d6;
+  padding-left: 13px;
+  --glyph: var(--nav);
+}
+.route-entry .glyph {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+.route-entry i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin: 0 7px;
+  background: #62798e;
+  flex-shrink: 0;
+}
+.route-entry:hover,
+.path-heading:hover {
+  background: #192839;
+}
+.route-entry[aria-current] {
+  color: var(--mint);
+  background: #193638;
+  --glyph: #193638;
+}
+.route-entry[aria-current] i {
+  background: var(--mint);
+}
+.nav-dialog .rail {
+  width: 100%;
+  max-height: 75vh;
+  background: none;
+  border: none;
+  padding: 0;
+}
+.progress-card progress {
+  width: 100%;
+  accent-color: var(--mint);
+}
+.study,
+.study-main,
+.route-body,
+.route-explore,
+.route-stage {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  position: relative;
+}
+.study,
+.route-body,
+.route-stage {
+  flex-direction: column;
+}
+.study-tools {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 0 14px;
+  gap: 4px;
+  overflow: auto;
+  scrollbar-width: none;
+  background: var(--nav);
+  border-bottom: 1px solid var(--line);
+}
+.study-tools button {
+  font-size: 13px;
+  gap: 7px;
+  white-space: nowrap;
+  min-height: 46px;
+  padding: 0 12px;
+  color: #aec2d6;
+}
+.study-tools button[aria-pressed='true'] {
+  color: var(--mint);
+  box-shadow: inset 0 -2px var(--mint);
+  background: linear-gradient(transparent, #65f3cc0f);
+}
+.study-tools .references {
+  font-size: 12px;
+  margin-left: auto;
+}
+.route-body {
+  background: var(--canvas);
+  overflow: hidden;
+}
+.route-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  justify-content: space-between;
+  padding: 12px 20px;
+  flex-shrink: 0;
+}
+.route-heading h2 {
+  font-size: 19px;
+  line-height: 1.45;
+  margin: 0;
+}
+.route-heading small {
+  white-space: nowrap;
+}
+.route-scroll {
+  width: min(100%, 740px);
+  margin: 0 auto;
+  flex: 1;
+  overflow: auto;
+  padding: 10px 20px 50px;
+  overscroll-behavior: contain;
+}
+.route-scroll.canvas {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 16px 16px;
+}
+.route-scroll.canvas .free-map,
+.route-stage .free-map {
+  flex: 1;
+  height: auto;
+  min-height: 180px;
+}
+.route-stage {
+  padding: 0 14px 14px;
+  gap: 10px;
+}
+.route-stage .route-node {
+  cursor: pointer;
+}
+.route-stage .active-step {
+  border-color: var(--mint);
+  box-shadow:
+    0 0 0 3px #65e6ca35,
+    0 6px 28px #081421;
+}
+.free-map[data-layer='酶与过程'] .route-node small:last-child,
+.free-map[data-layer='辅因子'] .route-node span,
+.free-map[data-layer='只看底物'] .route-node :is(small:last-child, span) {
+  visibility: hidden;
+}
+.route-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.route-controls button,
+.route-controls select,
+.assessment select {
+  min-width: 0;
+  height: 44px;
+  color: #d3e4f6;
+  background: var(--raised);
+  border-radius: 9px;
+  padding: 0 10px;
+  border: 1px solid var(--stroke);
+  font-size: 13px;
+}
+.route-controls button {
+  flex-shrink: 0;
+}
+.route-controls select:first-of-type {
+  flex: 1;
+}
+.route-info,
+.assessment {
+  padding: 20px;
+  background: var(--nav);
+  border: 1px solid var(--line);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.route-info {
+  overflow: auto;
+  flex: 0 0 var(--panel);
+  margin: 0 14px 14px 0;
+  border-radius: 14px;
+}
+.route-info b,
+.assessment h3 {
+  color: var(--mint);
+}
+.route-info p,
+.assessment p {
+  font-size: 14px;
+  color: #c1d1e2;
+  margin: 10px 0;
+}
+.route-info details,
+.assessment details {
+  margin-top: 15px;
+}
+.assessment {
+  border-radius: 14px;
+}
+.assessment h3 {
+  margin: 0;
+}
+.assessment .course-tools {
+  flex-wrap: wrap;
+}
+@media (max-width: 1050px) {
+  .study-tools button {
+    padding: 0 7px;
+  }
+  .route-controls {
+    gap: 3px;
+  }
+  .route-info {
+    flex-basis: 265px;
+  }
+}
+@media (max-width: 800px) {
+  .study-tools {
+    padding: 0 4px;
+    gap: 1px;
+  }
+  .study-tools button {
+    flex-direction: column;
+    flex: 1;
+    gap: 4px;
+    min-height: 54px;
+    font-size: 11px;
+    padding: 0 4px;
+  }
+  .study-tools .references {
+    font-size: 10px;
+    max-width: 58px;
+    white-space: normal;
+    line-height: 1.15;
+  }
+  .route-heading {
+    padding: 7px 12px;
+    gap: 4px;
+  }
+  .route-heading h2 {
+    font-size: 16px;
+  }
+  .route-heading small {
+    font-size: 10px;
+  }
+  .route-explore {
+    flex-direction: column;
+    overflow: auto;
+  }
+  .route-stage {
+    padding: 0 8px 6px;
+    min-height: 243px;
+    gap: 5px;
+  }
+  .route-info {
+    flex: 0 0 34%;
+    min-height: 130px;
+    margin: 0 8px 8px;
+    padding: 10px 14px;
+  }
+  .route-info h3 {
+    margin: 4px 0;
+    font-size: 16px;
+  }
+  .route-controls button,
+  .route-controls select {
+    padding: 0 6px;
+  }
+  .route-scroll {
+    padding: 0 10px 28px;
+  }
+}
+.during-session {
+  height: 47px;
+  justify-content: space-between;
+  color: var(--sub);
+  font-size: 13px;
+}
+.path-tree .course-find {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--nav);
+}
+.route-entry {
+  scroll-margin-top: 48px;
+}
+@media (max-width: 800px) {
+  .during-session {
+    height: 55px;
+  }
+}
+.route-entry.path-link span {
+  display: block;
+}
+.route-entry.path-link {
+  min-height: 44px;
+}
+.route-entry.path-link small {
+  flex-shrink: 0;
+}
+@media (min-width: 900px) and (max-width: 1179px) {
+  .app.expanded {
+    --rail: 172px;
+  }
+  .app.expanded .route-entry {
+    padding-left: 5px;
+    gap: 5px;
+  }
+}
+.path-tree .fold-chapters {
+  min-height: 35px;
+  width: 100%;
+  justify-content: space-between;
+  color: var(--sub);
+  font-size: 12px;
+  padding: 0 8px;
+}
+.path-tree .fold-chapters span {
+  display: inline;
+}
+.route-scroll.practice:has(.rebuild-split) {
+  width: 100%;
+  padding: 0 14px 14px;
+  display: flex;
+}
+.rebuild-split {
+  display: flex;
+  gap: 14px;
+  width: 100%;
+  min-height: 0;
+}
+.rebuild-graph {
+  flex: 1;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+.rebuild-graph .free-map {
+  flex: 1;
+  height: auto;
+}
+.rebuild-graph .route-node {
+  cursor: pointer;
+}
+.rebuild-split .sugar-lab {
+  flex: 0 0 clamp(320px, 34vw, 470px);
+  overflow: auto;
+  background: var(--nav);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 8px 15px 30px;
+}
+@media (max-width: 800px) {
+  .rebuild-split {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .rebuild-graph {
+    min-height: 170px;
+    flex: 0 0 31%;
+  }
+  .rebuild-split .sugar-lab {
+    flex: 1;
+    min-height: 0;
+  }
+  .route-scroll.practice:has(.rebuild-split) {
+    padding: 0 8px 6px;
+  }
+}
+@media (max-height: 550px) {
+  .rebuild-graph {
+    display: none;
+  }
+  .rebuild-split .sugar-lab {
+    flex: 1;
+  }
+}
+@media (max-width: 800px) {
+  .rebuild-graph .react-flow__minimap {
+    display: none;
+  }
+}
+.rebuild-graph .active-step {
+  color: var(--mint);
+  box-shadow: 0 0 0 3px #65e6ca35;
+}
+.rebuild-split progress {
+  margin: 8px 0;
+}

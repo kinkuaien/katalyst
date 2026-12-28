@@ -72,8 +72,8 @@ try {
     .getByRole('button', { name: /今日复习/ })
     .first()
     .click()
-  await p.getByText(/课件复测 · 尿素循环/).click()
-  await p.getByText('课件复测', { exact: true }).waitFor()
+  await p.getByText(/通路复测 · 尿素循环/).click()
+  await p.getByText('通路复测', { exact: true }).waitFor()
   console.log('PASS', Object.keys(advanced).length, '路线分子之旅、自由画布、考试与复习')
 } finally {
   await b.close()

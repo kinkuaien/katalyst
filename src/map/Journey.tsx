@@ -87,7 +87,7 @@ export function Journey() {
       </ModalBox>
     )
   return (
-    <ModalBox title="分子之旅" extra="journey">
+    <ModalBox title="串联演示" extra="journey">
       <div className="chapters">
         {data.pathways.map((p) => (
           <button
@@ -109,7 +109,7 @@ export function Journey() {
         }}
       >
         <option value="" disabled>
-          更多通路 · 选择课件路线
+          快速预览 · 切换通路
         </option>
         {[...new Set(routes.map((r) => r.chapter))].map((chapter) => (
           <optgroup key={chapter} label={chapter}>

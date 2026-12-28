@@ -8,10 +8,11 @@ import {
   MiniMap,
   MarkerType,
   useNodesState,
+  type ReactFlowInstance,
   type Node,
   type Edge,
 } from '@xyflow/react'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useEffect, useRef } from 'react'
 import { molecule, sugars } from '../data/sugars'
 import { useApp } from '../ui/context'
 function graph(name: string) {
@@ -93,35 +94,103 @@ function graph(name: string) {
   })
   return { nodes, edges }
 }
-export function FreeMap({ name, visit }: { name: string; visit: (i: number) => void }) {
+export function FreeMap({
+  name,
+  visit,
+  focus,
+  layer,
+  pending,
+}: {
+  name: string
+  visit: (i: number) => void
+  focus?: number
+  pending?: number[]
+  layer?: string
+}) {
   const { m, revise } = useApp()
   const [generation, reset] = useState(0)
   const layout = useMemo(() => graph(name), [name])
   const [nodes, setNodes, change] = useNodesState(
-    layout.nodes.map((node, i) => ({ ...node, position: m.coursePositions?.[name]?.[i] ?? node.position })),
+    layout.nodes.map((node, i) => ({
+      ...node,
+      position: focus !== undefined ? node.position : (m.coursePositions?.[name]?.[i] ?? node.position),
+    })),
   )
-  const stored = m.courseViews?.[name]
+  const explore = focus !== undefined
+  const stored = explore ? undefined : m.courseViews?.[name]
+  const [api, attach] = useState<ReactFlowInstance<Node, Edge>>()
+  const wrap = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = wrap.current
+    if (!api || !el || focus === undefined) return
+    const center = () => {
+      const { x, y } = layout.nodes[focus].position
+      const cols = Math.min(3, layout.nodes.length)
+      const width = (cols - 1) * 295 + 232,
+        height = layout.nodes.at(-1)!.position.y + 145
+      const zoom = Math.min(
+        1.05,
+        el.clientWidth >= 680 ? el.clientWidth / (width + 56) : el.clientWidth / 310,
+        el.clientHeight / 220,
+      )
+      const clamp = (center: number, total: number, span: number) => {
+        const half = span / (2 * zoom) - 26
+        return total <= 2 * half ? total / 2 : Math.max(half, Math.min(center, total - half))
+      }
+      void api.setCenter(clamp(x + 116, width, el.clientWidth), clamp(y + 72, height, el.clientHeight), {
+        zoom,
+      })
+    }
+    const ro = new ResizeObserver(center)
+    ro.observe(el)
+    center()
+    return () => ro.disconnect()
+  }, [api, layout, focus])
   return (
     <>
-      <div className="course-tools">
-        <small>拖动空白处平移，滚轮或双指缩放。拖动卡片排布，点按进入分子之旅。</small>
-        <button
-          onClick={() => {
-            setNodes(layout.nodes)
-            revise((d) => {
-              if (d.courseViews) delete d.courseViews[name]
-              if (d.coursePositions) delete d.coursePositions[name]
-            })
-            reset(generation + 1)
-          }}
-        >
-          复位
-        </button>
-      </div>
-      <div className="free-map">
+      {!explore && (
+        <div className="course-tools">
+          <small>拖动空白处平移，滚轮或双指缩放。拖动卡片排布，点按进入分子之旅。</small>
+          <button
+            onClick={() => {
+              setNodes(layout.nodes)
+              revise((d) => {
+                if (d.courseViews) delete d.courseViews[name]
+                if (d.coursePositions) delete d.coursePositions[name]
+              })
+              reset(generation + 1)
+            }}
+          >
+            复位
+          </button>
+        </div>
+      )}
+      <div ref={wrap} className="free-map" data-layer={layer}>
         <ReactFlow
           key={generation}
-          nodes={nodes}
+          onInit={attach}
+          nodesDraggable={!explore}
+          nodes={
+            explore
+              ? nodes.map((n, i) => ({
+                  ...n,
+                  ...(pending?.includes(i)
+                    ? {
+                        data: {
+                          label: (
+                            <>
+                              <small>第 {i + 1} 步</small>
+                              <strong>{i === focus ? '正在重建' : '待填写'}</strong>
+                              <span>···</span>
+                            </>
+                          ),
+                        },
+                      }
+                    : {}),
+                  className: n.className + (focus === i ? ' active-step' : ''),
+                }))
+              : nodes
+          }
           edges={layout.edges}
           onNodesChange={change}
           onNodeDragStop={(_, node) =>
@@ -136,12 +205,15 @@ export function FreeMap({ name, visit }: { name: string; visit: (i: number) => v
           minZoom={0.1}
           maxZoom={2.5}
           defaultViewport={stored}
-          fitView={!stored}
+          fitView={!explore && !stored}
           fitViewOptions={{ maxZoom: 1.2, padding: 0.25 }}
-          onMoveEnd={(_, v) =>
-            revise((d) => {
-              ;(d.courseViews ??= {})[name] = v
-            })
+          onMoveEnd={
+            explore
+              ? undefined
+              : (_, v) =>
+                  revise((d) => {
+                    ;(d.courseViews ??= {})[name] = v
+                  })
           }
           onNodeClick={(_, node) => visit(Number(node.id))}
         >

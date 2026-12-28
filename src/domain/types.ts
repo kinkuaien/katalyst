@@ -143,7 +143,9 @@ export type Round = {
   assisted: number
 }
 export type View = { x: number; y: number; zoom: number; w: number; h: number }
+export type StepDraft = { answers: string[]; checked: boolean; hint: number; assisted: boolean }
 export type SugarRound = {
+  drafts?: Record<number, StepDraft>
   ledger: string[]
   submitted: boolean
   index: number
@@ -154,7 +156,9 @@ export type SugarRound = {
   hint: number
   assisted: boolean
 }
+export type StudyMode = 'explore' | 'tour' | 'practice' | 'canvas' | 'exam' | 'review' | 'outline'
 export type Memory = {
+  study?: { key: string; mode: StudyMode; step: number }
   paper?: import('./courseStudy').Paper
   recall?: Record<string, import('./courseStudy').Recall>
   results?: { name: string; score: number; total: number; at: number; exam: boolean }[]

@@ -1,3 +1,5 @@
+import { routes } from './data/routes'
+import { Study } from './map/Study'
 import { CourseExam } from './map/CourseExam'
 import { Journey } from './map/Journey'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -33,7 +35,7 @@ export function App({ initial }: { initial: Memory }) {
   const small = useMedia('(max-width: 899px)')
   const reduced = useMedia('(prefers-reduced-motion: reduce)')
   const [panel, setPanel] = useState(() => !small || !!initial.session)
-  const [expanded, toggle] = useState(() => innerWidth >= 1180)
+  const [expanded, toggle] = useState(() => innerWidth >= 900)
   const [playing, play] = useState(false)
   const [ready, setReady] = useState<Ready>('checking')
   const [saving, saveText] = useState('保存中')
@@ -64,7 +66,22 @@ export function App({ initial }: { initial: Memory }) {
   const revise = useCallback<Revise>(
     (fn) => {
       const next = structuredClone(current.current)
+      const before = next.study
       fn(next)
+      if (
+        before?.mode === 'practice' &&
+        ((before.key === next.study?.key &&
+          ['explore', 'tour', 'canvas', 'outline'].includes(next.study.mode)) ||
+          (!next.study &&
+            next.tab === 'atlas' &&
+            routes.some((r) => r.key === before.key && r.full === next.path)))
+      ) {
+        const round = next.sugarRounds?.[before.key]
+        if (round && round.index < round.order.length) {
+          round.assisted = true
+          round.missed = [...new Set([...round.missed, ...round.order.slice(round.index)])]
+        }
+      }
       void put(next)
     },
     [put],
@@ -168,6 +185,30 @@ export function App({ initial }: { initial: Memory }) {
     if (s && !s.finished && !s.exposed) notify('已保存草稿。切换通路后，本轮不计独立重建。')
     setPanel(!small || !!code || !!pending(m, id))
   }
+  const study: Context['study'] = (key, mode = 'explore', index) => {
+    const route = routes.find((r) => r.key === key)
+    if (!route) return
+    if (s && examActive(s)) {
+      notify('限时练习中，请先交卷。')
+      show(null)
+      return
+    }
+    if (route.full && mode === 'explore') {
+      go(route.full)
+      return
+    }
+    play(false)
+    show(null)
+    revise((d) => {
+      const step = index ?? (d.study?.key === key ? d.study.step : 0)
+      park(d, true)
+      if (route.full && route.full !== d.path) switchPath(d, route.full)
+      d.study = { key, mode, step }
+      d.tab = 'atlas'
+      delete d.focus
+    })
+    if (s && !s.finished) notify('已保存原通路草稿。')
+  }
   function launch(session: Session) {
     play(false)
     show(null)
@@ -210,7 +251,16 @@ export function App({ initial }: { initial: Memory }) {
   }
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (m.paper || e.isComposing || e.altKey || e.metaKey || e.ctrlKey || modal || m.tab !== 'atlas')
+      if (
+        m.study ||
+        m.paper ||
+        e.isComposing ||
+        e.altKey ||
+        e.metaKey ||
+        e.ctrlKey ||
+        modal ||
+        m.tab !== 'atlas'
+      )
         return
       const target = e.target as HTMLElement
       if (target.matches('input,textarea,select,[contenteditable]')) {
@@ -245,7 +295,8 @@ export function App({ initial }: { initial: Memory }) {
         revise((d) => {
           d.tab = 'atlas'
         })
-      else if (small && panel) setPanel(false)
+      else if (m.study && m.study.mode !== 'explore') study(m.study.key)
+      else if (small && panel && !m.study) setPanel(false)
       else if (s) show('exit')
       else return
       event.preventDefault()
@@ -259,6 +310,7 @@ export function App({ initial }: { initial: Memory }) {
   })
   const ctx: Context = {
     m,
+    study,
     path,
     step,
     session: s,
@@ -310,10 +362,10 @@ export function App({ initial }: { initial: Memory }) {
               {m.tab === 'review' ? (
                 <Review />
               ) : (
-                <>
+                <Study>
                   <Atlas key={m.path} />
                   {panel && (s ? <Exercise key={s.id} /> : <Details />)}
-                </>
+                </Study>
               )}
             </div>
             {s && examActive(s) && <ExamClock end={s.endAt!} />}

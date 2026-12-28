@@ -19,7 +19,7 @@ const test = async (name, run) => {
   console.log('✓', name)
 }
 const route = async (index) => {
-  await p.locator('.path-link').nth(index).tap()
+  await p.locator('.path-link[data-core]').nth(index).tap()
   await settle()
 }
 async function answer(k, value, finish = false) {

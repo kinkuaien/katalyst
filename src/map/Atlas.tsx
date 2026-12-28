@@ -102,7 +102,7 @@ function AtlasTop() {
         <div className="layer-bar" role="group" aria-label="图层">
           <button className="tour-open" onClick={() => show('journey')}>
             <Orbit size={17} />
-            分子之旅
+            串联演示
           </button>
           {layers.map(([key, name, I]) => (
             <button key={key} aria-pressed={active(key)} data-layer={key} onClick={() => toggle(key)}>

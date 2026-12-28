@@ -10,10 +10,11 @@ const b = await launch(),
 try {
   const p = await b.newPage({ ...config, viewport: { width: 390, height: 844 } })
   p.setDefaultTimeout(4500)
-  const tap = (name) => p.getByRole('button', { name, exact: true }).click()
+  const tap = (name) =>
+    (name === '串联演示' ? p : p.getByRole('dialog')).getByRole('button', { name, exact: true }).click()
   await p.goto(web.url)
   const open = async (name) => {
-    await tap('分子之旅')
+    await tap('串联演示')
     await p.locator('.sugar-picker').selectOption(name)
     await p.locator('.sugar-lab .scene').waitFor()
   }

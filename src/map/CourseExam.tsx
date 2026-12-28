@@ -68,7 +68,7 @@ export function CourseExam() {
     ...new Set([...route.steps.map((t) => t.flow), '消耗 H₂O', 'ATP → ADP', '无净辅因子变化']),
   ].sort()
   return (
-    <ModalBox title={end ? '限时考试' : '课件复测'} extra="course" close={close}>
+    <ModalBox title={end ? '限时考试' : '通路复测'} extra="course" close={close}>
       <div className="sugar-lab" ref={root}>
         <div className="course-tools">
           <b>{name}</b>

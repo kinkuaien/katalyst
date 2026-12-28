@@ -1,4 +1,3 @@
-import { Course } from '../map/Course'
 import { Overview } from '../map/Overview'
 import { useEffect, useState } from 'react'
 import {
@@ -246,7 +245,7 @@ function Settings() {
       </div>
       <p className="fine">
         {Object.keys(m.sugarRounds ?? {}).length > 0 && (
-          <>课件重建 {Object.keys(m.sugarRounds ?? {}).length} 条 · </>
+          <>通路重建 {Object.keys(m.sugarRounds ?? {}).length} 条 · </>
         )}
         {m.rounds.length} 轮练习 · {m.events.length}{' '}
         条作答。看到「已保存」后再退出。切换网址或设备时请用文件迁移。
@@ -352,7 +351,6 @@ function Settings() {
 declare const __NOTICES__: string
 export function Dialogs() {
   const { modal, show, m, session: s, revise, launch } = useApp()
-  if (modal === 'course') return <Course />
   if (modal === 'overview') return <Overview />
   if (modal === 'settings') return <Settings />
   if (modal === 'start') return <Start />

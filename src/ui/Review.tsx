@@ -1,3 +1,4 @@
+import { routes } from '../data/routes'
 import { cardsFor, paper } from '../domain/courseStudy'
 import { pending, independentEnzymes } from '../domain/session'
 import { useState } from 'react'
@@ -88,7 +89,7 @@ export function Review() {
               })
             }}
           >
-            课件复测 · {more[0].name} · 待复习 {more.length} 项
+            通路复测 · {more[0].name} · 待复习 {more.length} 项
           </button>
         )}
         {Object.values(m.parked).map((s) => (
@@ -151,16 +152,29 @@ export function Review() {
           <Filter size={17} />
           <select aria-label="通路筛选" value={path} onChange={(e) => filterPath(e.target.value)}>
             <option value="">全部通路</option>
-            {[...new Set(groups.map((c) => c.name))].map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-            {data.pathways.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.zh}
-              </option>
-            ))}
+            <optgroup label="代谢通路">
+              {routes.map((r) => (
+                <option key={r.key} value={r.key}>
+                  {r.name}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="旧版续练">
+              {[...new Set(groups.map((c) => c.name))]
+                .filter((n) => !routes.some((r) => r.key === n))
+                .map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+            </optgroup>
+            <optgroup label="原主图练习">
+              {data.pathways.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.zh}
+                </option>
+              ))}
+            </optgroup>
           </select>
           <select aria-label="错因筛选" value={category} onChange={(e) => filterCategory(e.target.value)}>
             <option value="">全部类型</option>
@@ -201,7 +215,7 @@ export function Review() {
         )}
         {!category && groups.some((c) => !path || c.name === path) && (
           <details className="paper-result">
-            <summary>课件复习计划与成绩 · {groups.length} 项</summary>
+            <summary>通路复习计划与成绩 · {groups.length} 项</summary>
             {m.results
               ?.filter((r) => !path || r.name === path)
               .reverse()
