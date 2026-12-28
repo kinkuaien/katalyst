@@ -89,7 +89,7 @@ export function dateKey(time: number) {
     String(d.getDate()).padStart(2, '0'),
   ].join('-')
 }
-function nextDay(time: number, days = 1) {
+export function nextDay(time: number, days = 1) {
   const d = new Date(time)
   d.setDate(d.getDate() + days)
   d.setHours(0, 0, 0, 0)

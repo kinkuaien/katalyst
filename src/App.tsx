@@ -1,3 +1,4 @@
+import { CourseExam } from './map/CourseExam'
 import { Journey } from './map/Journey'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Header, Rail, MobileNav } from './ui/Shell'
@@ -209,7 +210,8 @@ export function App({ initial }: { initial: Memory }) {
   }
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.isComposing || e.altKey || e.metaKey || e.ctrlKey || modal || m.tab !== 'atlas') return
+      if (m.paper || e.isComposing || e.altKey || e.metaKey || e.ctrlKey || modal || m.tab !== 'atlas')
+        return
       const target = e.target as HTMLElement
       if (target.matches('input,textarea,select,[contenteditable]')) {
         if (e.key === 'Escape') target.blur()
@@ -234,6 +236,10 @@ export function App({ initial }: { initial: Memory }) {
       }
     }
     const back = (event: Event) => {
+      if (m.paper) {
+        event.preventDefault()
+        return
+      }
       if (modal) show(null)
       else if (m.tab === 'review')
         revise((d) => {
@@ -294,25 +300,31 @@ export function App({ initial }: { initial: Memory }) {
           (m.reduced || reduced ? 'reduced' : '')
         }
       >
-        <Header />
-        <div className="workspace">
-          {!small && <Rail />}
-          {m.tab === 'review' ? (
-            <Review />
-          ) : (
-            <>
-              <Atlas key={m.path} />
-              {panel && (s ? <Exercise key={s.id} /> : <Details />)}
-            </>
-          )}
-        </div>
-        {s && examActive(s) && <ExamClock end={s.endAt!} />}
-        {modal === 'journey' ? (
-          <Journey />
-        ) : modal === 'mobileNav' ? (
-          <MobileNav />
+        {m.paper ? (
+          <CourseExam />
         ) : (
-          modal && <Dialogs key={modal} />
+          <>
+            <Header />
+            <div className="workspace">
+              {!small && <Rail />}
+              {m.tab === 'review' ? (
+                <Review />
+              ) : (
+                <>
+                  <Atlas key={m.path} />
+                  {panel && (s ? <Exercise key={s.id} /> : <Details />)}
+                </>
+              )}
+            </div>
+            {s && examActive(s) && <ExamClock end={s.endAt!} />}
+            {modal === 'journey' ? (
+              <Journey />
+            ) : modal === 'mobileNav' ? (
+              <MobileNav />
+            ) : (
+              modal && <Dialogs key={modal} />
+            )}
+          </>
         )}
         <div className={'toast ' + (notice ? 'show' : '')} role="status">
           {notice}

@@ -1,0 +1,131 @@
+import {
+  Position,
+  ReactFlow,
+  Background,
+  Controls,
+  MiniMap,
+  MarkerType,
+  useNodesState,
+  type Node,
+  type Edge,
+} from '@xyflow/react'
+import { useMemo, useState } from 'react'
+import { molecule, sugars } from '../data/sugars'
+import { useApp } from '../ui/context'
+function graph(name: string) {
+  const steps = sugars[name].steps
+  const edges: Edge[] = []
+  const nodes: Node[] = steps.map((s, i) => {
+    const row = Math.floor(i / 3),
+      col = row % 2 ? 2 - (i % 3) : i % 3
+    const label = (ids: string[]) => ids.map((id) => molecule(id).short).join(' + ')
+    const predecessors = new Set<number>()
+    for (const id of s.inputs) {
+      for (let k = i - 1; k >= 0; k--)
+        if (steps[k].outputs.includes(id)) {
+          predecessors.add(k)
+          break
+        }
+    }
+    if (name === '脂肪动员' || name === '脂质消化与吸收' || name === '脂肪酸活化与肉碱穿梭') {
+      predecessors.clear()
+      if (i) predecessors.add(i - 1)
+    }
+    if (name === '糖原合成' && i === 4) predecessors.add(3)
+    if (name === '糖原分解' && i === 1) predecessors.add(0)
+    if (name === '乳酸循环' && i === 0) predecessors.add(steps.length - 1)
+    if (name === '苹果酸-天冬氨酸穿梭' && i === 0) predecessors.add(steps.length - 1)
+    for (const k of predecessors) {
+      edges.push({
+        id: k + '-' + i,
+        source: String(k),
+        target: String(i),
+        type: 'smoothstep',
+        markerEnd: { type: MarkerType.ArrowClosed, color: '#59cbb6' },
+        style: { stroke: '#59cbb6', strokeWidth: 2 },
+      })
+    }
+    return {
+      id: String(i),
+      sourcePosition: i % 3 === 2 ? Position.Bottom : row % 2 ? Position.Left : Position.Right,
+      targetPosition: i % 3 === 0 ? Position.Top : row % 2 ? Position.Right : Position.Left,
+      position: { x: col * 295, y: row * 228 },
+      className: 'route-node',
+      data: {
+        label: (
+          <>
+            <small>
+              {i + 1} · {s.place} · ×{s.runs}
+            </small>
+            <strong>
+              {label(s.inputs)} {s.rev ? '⇌' : '→'} {label(s.outputs)}
+            </strong>
+            <span>{s.cat[0]}</span>
+            <small>{s.flow}</small>
+          </>
+        ),
+      },
+    }
+  })
+  return { nodes, edges }
+}
+export function FreeMap({ name, visit }: { name: string; visit: (i: number) => void }) {
+  const { m, revise } = useApp()
+  const [generation, reset] = useState(0)
+  const layout = useMemo(() => graph(name), [name])
+  const [nodes, setNodes, change] = useNodesState(
+    layout.nodes.map((node, i) => ({ ...node, position: m.coursePositions?.[name]?.[i] ?? node.position })),
+  )
+  const stored = m.courseViews?.[name]
+  return (
+    <>
+      <div className="course-tools">
+        <small>拖动空白处平移，滚轮或双指缩放。拖动卡片排布，点按进入分子之旅。</small>
+        <button
+          onClick={() => {
+            setNodes(layout.nodes)
+            revise((d) => {
+              if (d.courseViews) delete d.courseViews[name]
+              if (d.coursePositions) delete d.coursePositions[name]
+            })
+            reset(generation + 1)
+          }}
+        >
+          复位
+        </button>
+      </div>
+      <div className="free-map">
+        <ReactFlow
+          key={generation}
+          nodes={nodes}
+          edges={layout.edges}
+          onNodesChange={change}
+          onNodeDragStop={(_, node) =>
+            revise((d) => {
+              ;(d.coursePositions ??= {})[name] = nodes.map((x) =>
+                x.id === node.id ? node.position : x.position,
+              )
+            })
+          }
+          nodesConnectable={false}
+          deleteKeyCode={null}
+          minZoom={0.1}
+          maxZoom={2.5}
+          defaultViewport={stored}
+          fitView={!stored}
+          fitViewOptions={{ maxZoom: 1.2, padding: 0.25 }}
+          onMoveEnd={(_, v) =>
+            revise((d) => {
+              ;(d.courseViews ??= {})[name] = v
+            })
+          }
+          onNodeClick={(_, node) => visit(Number(node.id))}
+        >
+          <Background />
+          <Controls showInteractive={false} />
+          <MiniMap zoomable pannable nodeColor="#68e5c8" style={{ width: 92, height: 64 }} />
+        </ReactFlow>
+      </div>
+    </>
+  )
+}

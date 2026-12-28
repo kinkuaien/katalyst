@@ -155,6 +155,11 @@ export type SugarRound = {
   assisted: boolean
 }
 export type Memory = {
+  paper?: import('./courseStudy').Paper
+  recall?: Record<string, import('./courseStudy').Recall>
+  results?: { name: string; score: number; total: number; at: number; exam: boolean }[]
+  coursePositions?: Record<string, { x: number; y: number }[]>
+  courseViews?: Record<string, { x: number; y: number; zoom: number }>
   sugarRounds?: Record<string, SugarRound>
   format: 1
   knowledge: string

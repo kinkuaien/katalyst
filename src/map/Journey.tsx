@@ -103,11 +103,13 @@ export function Journey() {
         }}
       >
         <option value="" disabled>
-          更多通路 · 糖代谢与甘油代谢
+          更多通路 · 糖代谢、生物氧化与脂质代谢
         </option>
-        {Object.keys(sugars).map((k) => (
-          <option key={k}>{k}</option>
-        ))}
+        {routes
+          .filter((r) => sugars[r.name])
+          .map(({ name: k }) => (
+            <option key={k}>{k}</option>
+          ))}
       </select>
       <div className="scene" key={index}>
         <div className="tour-meta">

@@ -18,8 +18,8 @@ export function CarbonScene({
         const angle = (2 * Math.PI * i) / n - Math.PI / 2
         const r = n === 1 ? 0 : n === 2 ? 15 : n === 3 ? 22 : n * 6.5
         return {
-          x: x + Math.cos(angle) * r,
-          y: (ids.length === 1 ? 113 : 62 + j * 106) + Math.sin(angle) * r,
+          x: x + (n > 8 ? (i - (n - 1) / 2) * 11 : Math.cos(angle) * r),
+          y: (ids.length === 1 ? 113 : 62 + j * 106) + (n > 8 ? (i % 2 ? 10 : -10) : Math.sin(angle) * r),
           id,
         }
       }),
@@ -105,7 +105,13 @@ export function CarbonScene({
             </g>
           ))}
           {set.map((p, i) => (
-            <circle key={i} cx={p.x} cy={p.y} r="13" fill={p.id === 'co2' ? '#ffc478' : 'url(#bead)'} />
+            <circle
+              key={i}
+              cx={p.x}
+              cy={p.y}
+              r={lookup(p.id).carbon > 8 ? 7 : 13}
+              fill={p.id === 'co2' ? '#ffc478' : 'url(#bead)'}
+            />
           ))}
         </g>
       ))}

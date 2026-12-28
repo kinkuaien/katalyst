@@ -1,3 +1,4 @@
+import { cardsFor } from '../domain/courseStudy'
 import {
   BookOpen,
   CircleCheck,
@@ -28,7 +29,7 @@ import { dueEvents, examDays, independentEnzymes, resume, pending } from '../dom
 
 export function Header() {
   const { m, small, show, rail, toggleRail, session: s, review, go, saving, revise, path } = useApp()
-  const count = dueEvents(m).length
+  const count = dueEvents(m).length + cardsFor(m).length
   const back = () => (s ? show('exit') : go(m.path))
   const restore = pending(m, path.id)
   return (

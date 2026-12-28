@@ -1,7 +1,10 @@
+import { InnerMembrane } from './InnerMembrane'
+import { FreeMap } from './FreeMap'
+import { markStep, paper } from '../domain/courseStudy'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { CarbonScene } from './CarbonScene'
 import { useApp } from '../ui/context'
-import { totals, matches, molecule, type Sugar } from '../data/sugars'
+import { membraneNames, totals, matches, molecule, type Sugar } from '../data/sugars'
 import type { SugarRound } from '../domain/types'
 type Mode = 'tour' | 'map' | 'practice'
 const start = (order: number[]): SugarRound => ({
@@ -32,7 +35,9 @@ export function SugarLab({
   switchMode: (m: Mode) => void
   back: () => void
 }) {
-  const { m, revise, saving } = useApp()
+  const [minutes, time] = useState(10)
+  const [canvas, toggleCanvas] = useState(false)
+  const { m, revise, saving, show, play } = useApp()
   const { steps, net } = sugar
   const [i, move] = useState(0)
   const [bank, showBank] = useState(false)
@@ -54,8 +59,9 @@ export function SugarLab({
     confirm(false)
     showBank(false)
   }, [mode, n])
-  function save(patch: Partial<SugarRound>) {
+  function save(patch: Partial<SugarRound>, score?: boolean) {
     revise((d) => {
+      if (score !== undefined) markStep(d, name, done ? steps.length : n, score)
       d.sugarRounds ??= {}
       d.sugarRounds[name] = { ...round, ...patch }
     })
@@ -68,8 +74,8 @@ export function SugarLab({
   const correct = s ? [...matches(s, answers), answers[4] === s.flow] : []
   const passed = checked && correct.every(Boolean)
   const fields = [
-    s?.cat[0] === '血液运输' ? '运输方式' : '催化酶',
-    '主产物（脱羧时含 CO₂）',
+    s?.cat[0] === '血液运输' ? '运输方式' : name === '脂质消化与吸收' ? '酶或介导物' : '催化酶',
+    membraneNames.includes(name) ? '电子或能量的下一站' : '主产物（脱羧时含 CO₂）',
     '反应方向',
     '本路线执行次数',
     '辅因子或关键变化',
@@ -104,6 +110,35 @@ export function SugarLab({
         </small>
       </div>
       <h3>{name}</h3>
+      <div className="course-tools lab-tools">
+        <button
+          onClick={() => {
+            if (mode === 'practice') revealRound()
+            switchMode('map')
+            toggleCanvas(true)
+          }}
+        >
+          自由画布
+        </button>
+        <select aria-label="考试时长" value={minutes} onChange={(e) => time(Number(e.target.value))}>
+          {[1, 5, 10, 15, 30, 45].map((v) => (
+            <option value={v} key={v}>
+              {v} 分钟
+            </option>
+          ))}
+        </select>
+        <button
+          onClick={() => {
+            play(false)
+            show(null)
+            revise((d) => {
+              d.paper = paper(name, [...all, steps.length], Date.now() + minutes * 60000)
+            })
+          }}
+        >
+          限时考试
+        </button>
+      </div>
       <div className="chapters sugar-tabs">
         {(['map', 'tour', 'practice'] as const).map((x, k) => (
           <button
@@ -111,6 +146,7 @@ export function SugarLab({
             aria-pressed={mode === x}
             onClick={() => {
               if (x !== 'practice') revealRound()
+              toggleCanvas(false)
               switchMode(x)
             }}
           >
@@ -118,7 +154,15 @@ export function SugarLab({
           </button>
         ))}
       </div>
-      {mode === 'map' ? (
+      {mode === 'map' && canvas ? (
+        <FreeMap
+          name={name}
+          visit={(k) => {
+            move(k)
+            switchMode('tour')
+          }}
+        />
+      ) : mode === 'map' ? (
         <>
           <p>{net}</p>
           {steps.map((t, k) => (
@@ -146,7 +190,10 @@ export function SugarLab({
         <form
           onSubmit={(e) => {
             e.preventDefault()
-            save({ submitted: true })
+            save(
+              { submitted: true },
+              !round.submitted && questions.every(([, v], k) => round.ledger[k] === String(v)),
+            )
           }}
         >
           <h3>收支核对</h3>
@@ -197,11 +244,20 @@ export function SugarLab({
           {mode === 'tour' ? (
             <>
               <div className="scene">
-                <CarbonScene key={n} step={s} out={s.outputs} lookup={molecule} />
+                {membraneNames.includes(name) ? (
+                  <InnerMembrane name={name} index={n} />
+                ) : (
+                  <CarbonScene key={n} step={s} out={s.outputs} lookup={molecule} />
+                )}
                 <b>
                   {formula(s.inputs, true)} {s.rev ? '⇌' : '→'} {formula(s.outputs, true)}
                 </b>
-                <small>单次反应 · 仅示意所追踪的碳数 · 本路线 ×{s.runs}</small>
+                <small>
+                  {membraneNames.includes(name)
+                    ? '追踪电子或能量流，不表示原子转化'
+                    : '单次反应 · 仅示意所追踪的碳数'}{' '}
+                  · 本路线 ×{s.runs}
+                </small>
                 <strong>{s.flow}</strong>
               </div>
               <button className="ghost" onClick={() => hide(!hidden)}>
@@ -211,7 +267,7 @@ export function SugarLab({
                 <p>这一步由哪种酶催化，或通过什么方式转运？</p>
               ) : (
                 <>
-                  <b>{s.cat.slice(0, 2).join(' · ')}</b>
+                  <b>{s.cat[0] === s.cat[1] ? s.cat[0] : s.cat.slice(0, 2).join(' · ')}</b>
                   <p>{s.note}</p>
                 </>
               )}
@@ -231,14 +287,21 @@ export function SugarLab({
                 底物　<b>{formula(s.inputs, true)}</b>
               </p>
               <small>
-                切换到地图或分子之旅，未完成步骤会列入重练。按单次反应填写，多个产物用 +
+                {name === '脂肪酸 β 氧化'
+                  ? '步骤按棕榈酰辅酶 A 第一轮，收支按全部七轮。'
+                  : '切换到地图或分子之旅，未完成步骤会列入重练。'}
+                按单次反应填写，多个产物用 +
                 分开。次数按整条路线计算。方向按酶促反应在生理条件下是否可逆选择。
               </small>
               <form
                 onSubmit={(e) => {
                   e.preventDefault()
                   if (passed) save({ ...start(order), index: index + 1, missed })
-                  else save({ checked: true, missed: correct.every(Boolean) ? missed : missedHere() })
+                  else
+                    save(
+                      { checked: true, missed: correct.every(Boolean) ? missed : missedHere() },
+                      correct.every(Boolean) && !missed.includes(n),
+                    )
                 }}
               >
                 {fields.map((label, k) => (

@@ -1,3 +1,4 @@
+import { cardsFor, paper } from '../domain/courseStudy'
 import { pending, independentEnzymes } from '../domain/session'
 import { useState } from 'react'
 import { ArrowRight, ChevronRight, Filter, History, Play, RotateCcw } from 'lucide-react'
@@ -24,6 +25,12 @@ export function Review() {
   const [tab, choose] = useState<'due' | 'weak' | 'history'>('due')
   const [opened, open] = useState('')
   const due = dueEvents(m)
+  const more = cardsFor(m)
+  const groups = Object.values(m.recall ?? {}).sort((a, b) => a.due - b.due)
+  const courseCards = (
+    tab === 'due' ? more : tab === 'weak' ? groups.filter((c) => !c.streak) : groups
+  ).filter((c) => !path || path === c.name)
+
   const all = latestEvents(m)
   const weak = all.filter((e) => !e.independent)
   const matches = (e: StudyEvent) => (!category || e.category === category) && (!path || e.path === path)
@@ -53,7 +60,9 @@ export function Review() {
             <h1>今日复习</h1>
             <p className="muted">
               {m.examPlan && days >= 0 ? '距考试 ' + days + ' 天 · ' : ''}今日已作答{' '}
-              {new Set(today.map((e) => e.serial)).size} 项
+              {new Set(today.map((e) => e.serial)).size +
+                groups.filter((c) => dateKey(c.at) === dateKey(Date.now())).length}{' '}
+              项
             </p>
           </div>
           {tab !== 'history' && !!batch.length && (
@@ -63,6 +72,25 @@ export function Review() {
             </button>
           )}
         </div>
+        {more.length > 0 && (
+          <button
+            className="resume"
+            onClick={() => {
+              const first = more[0]
+              revise((d) => {
+                d.paper = paper(
+                  first.name,
+                  more
+                    .filter((c) => c.name === first.name)
+                    .slice(0, minutes * 2)
+                    .map((c) => c.step),
+                )
+              })
+            }}
+          >
+            课件复测 · {more[0].name} · 待复习 {more.length} 项
+          </button>
+        )}
         {Object.values(m.parked).map((s) => (
           <button key={s.id} className="resume" onClick={() => revise((d) => resume(d, s.path, s.id))}>
             <RotateCcw size={20} />
@@ -110,10 +138,10 @@ export function Review() {
         </div>
         <div className="review-tabs">
           <button aria-pressed={tab === 'due'} onClick={() => choose('due')}>
-            到期 {due.length}
+            到期 {due.length + more.length}
           </button>
           <button aria-pressed={tab === 'weak'} onClick={() => choose('weak')}>
-            薄弱项 {weak.length}
+            薄弱项 {weak.length + groups.filter((c) => !c.streak).length}
           </button>
           <button aria-pressed={tab === 'history'} onClick={() => choose('history')}>
             错题与复测
@@ -123,6 +151,11 @@ export function Review() {
           <Filter size={17} />
           <select aria-label="通路筛选" value={path} onChange={(e) => filterPath(e.target.value)}>
             <option value="">全部通路</option>
+            {[...new Set(groups.map((c) => c.name))].map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
             {data.pathways.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.zh}
@@ -143,7 +176,50 @@ export function Review() {
             ))}
           </select>
         </div>
-        {!list.length ? (
+        {!category && courseCards.length > 0 && (
+          <div className="course-review">
+            {Array.from(new Set(courseCards.map((c) => c.name))).map((name) => {
+              const group = courseCards.filter((c) => c.name === name)
+              return (
+                <button
+                  className="resume"
+                  key={name}
+                  onClick={() =>
+                    revise((d) => {
+                      d.paper = paper(
+                        name,
+                        group.slice(0, minutes * 2).map((c) => c.step),
+                      )
+                    })
+                  }
+                >
+                  {name} · {group.length} 项 · 复测
+                </button>
+              )
+            })}
+          </div>
+        )}
+        {!category && groups.some((c) => !path || c.name === path) && (
+          <details className="paper-result">
+            <summary>课件复习计划与成绩 · {groups.length} 项</summary>
+            {m.results
+              ?.filter((r) => !path || r.name === path)
+              .reverse()
+              .map((r, i) => (
+                <p key={i}>
+                  {dateKey(r.at)} · {r.name} · {r.exam ? '考试' : '复测'} {r.score}/{r.total}
+                </p>
+              ))}
+            {groups
+              .filter((c) => !path || c.name === path)
+              .map((c) => (
+                <p key={c.name + c.step}>
+                  {c.name} · 第 {c.step + 1} 题 · 下次 {dateKey(c.due)} · 连续答对 {c.streak} 次
+                </p>
+              ))}
+          </details>
+        )}
+        {!list.length && courseCards.length && !category ? null : !list.length ? (
           <div className="empty">
             <History size={28} />
             <h2>{tab === 'due' ? '当前没有到期项' : '当前没有对应记录'}</h2>

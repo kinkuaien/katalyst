@@ -1,4 +1,4 @@
-import { sugars } from '../data/sugars'
+import { sugars, totals } from '../data/sugars'
 import { z } from 'zod'
 import { data, paths, steps, prompts, program } from './catalog'
 import { defaults } from './session'
@@ -14,7 +14,45 @@ const date = z.number().nonnegative().finite()
 const scope = z.enum(['glucose', 'unit'])
 const mode = z.enum(['single', 'gap', 'full', 'drill', 'review'])
 const draft = z.record(name, z.string().max(500))
+const routeName = name.refine((n) => Object.hasOwn(sugars, n))
+const pos = z.number().int().nonnegative().max(100)
 const record = z.object({
+  coursePositions: z
+    .record(routeName, z.array(z.object({ x: z.number().finite(), y: z.number().finite() })).max(100))
+    .optional(),
+  courseViews: z
+    .record(
+      routeName,
+      z.object({ x: z.number().finite(), y: z.number().finite(), zoom: z.number().min(0.05).max(4) }),
+    )
+    .optional(),
+  paper: z
+    .object({
+      name: routeName,
+      index: pos,
+      order: z.array(pos).min(1).max(100),
+      answers: z.array(z.array(z.string().max(150)).max(5)).max(100),
+      end: date,
+      finished: date.optional(),
+    })
+    .optional(),
+  recall: z
+    .record(
+      name,
+      z.object({
+        name: routeName,
+        step: pos,
+        due: date,
+        at: date,
+        streak: z.number().int().min(0).max(5),
+        attempts: z.number().int().positive(),
+      }),
+    )
+    .optional(),
+  results: z
+    .array(z.object({ name: routeName, score: pos, total: pos, at: date, exam: z.boolean() }))
+    .max(100)
+    .optional(),
   format: z.literal(1),
   sugarRounds: z
     .record(
@@ -189,6 +227,22 @@ export function migrate(raw: unknown): Memory {
   const parsed = schema.safeParse(raw)
   assert(parsed.success, '记录格式不完整，数据没有替换。')
   const m = parsed.data!
+  const p = m.paper
+  if (p) {
+    const len = sugars[p.name].steps.length
+    assert(
+      !m.session &&
+        p.index < p.order.length &&
+        p.order.length === p.answers.length &&
+        new Set(p.order).size === p.order.length &&
+        p.order.every(
+          (v, i) => v <= len && p.answers[i].length === (v === len ? totals[p.name].length : 5),
+        ),
+      '课件答卷无效。',
+    )
+  }
+  for (const [key, c] of Object.entries(m.recall ?? {}))
+    assert(key === c.name + '#' + c.step && c.step <= sugars[c.name].steps.length, '课件复习记录无效。')
   for (const [key, r] of Object.entries(m.sugarRounds ?? {})) {
     const sugar = sugars[key]
     assert(
@@ -201,6 +255,19 @@ export function migrate(raw: unknown): Memory {
         r.missed.every((i) => r.order.includes(i)),
       '糖代谢重建记录无效。',
     )
+  }
+  if (!m.recall && m.version.endsWith('0.6.0')) {
+    for (const [key, r] of Object.entries(m.sugarRounds ?? {})) {
+      for (const step of r.missed)
+        (m.recall ??= {})[key + '#' + step] = {
+          name: key,
+          step,
+          at: m.updated,
+          due: m.updated,
+          streak: 0,
+          attempts: 1,
+        }
+    }
   }
   // Version 2 only extends the catalog. All prior reaction and concept identifiers are unchanged.
   assert(

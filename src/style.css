@@ -3561,3 +3561,128 @@ progress::-webkit-progress-value {
   font-size: 14px;
   border-radius: 10px;
 }
+.dialog.course:has(.free-map) {
+  max-width: min(1120px, 98vw);
+}
+.free-map {
+  height: clamp(365px, 57vh, 780px);
+  width: 100%;
+  border: 1px solid var(--stroke);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #081220;
+  position: relative;
+}
+.free-map .route-node {
+  background: linear-gradient(145deg, #193847, #0c202f);
+  border: 1px solid #448881;
+  color: var(--ink);
+  border-radius: 14px;
+  width: 232px;
+  min-height: 143px;
+  padding: 10px;
+  display: grid;
+  gap: 5px;
+  text-align: center;
+  font-size: 14px;
+  cursor: grab;
+}
+.free-map .route-node.selected {
+  border-color: var(--mint);
+}
+.route-node strong,
+.course [role='timer'] {
+  color: var(--mint);
+  font: 600 16px var(--mono);
+}
+.free-map .react-flow__controls button {
+  background: #1f3549;
+  color: white;
+  min-height: 36px;
+  width: 36px;
+}
+.free-map .react-flow__controls svg {
+  fill: currentColor;
+}
+.free-map .react-flow__minimap {
+  background: #132431;
+}
+.lab-tools select {
+  color: var(--ink);
+  background: var(--raised);
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--stroke);
+}
+.lab-tools {
+  margin-top: 8px;
+}
+.paper-grid {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.paper-grid button {
+  background: var(--raised);
+  color: var(--sub);
+  min-width: 40px;
+  border-radius: 9px;
+}
+.paper-result {
+  border-bottom: 1px solid var(--stroke);
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+}
+.paper-result summary {
+  cursor: pointer;
+  min-height: 36px;
+  color: var(--mint);
+}
+.course-review {
+  display: grid;
+  gap: 8px;
+}
+.sugar-lab .lab-tools select {
+  width: auto;
+  flex: 1;
+  max-width: 180px;
+}
+.lab-tools button {
+  flex-shrink: 0;
+}
+.proton {
+  animation: ion 2.2s ease-in-out infinite;
+}
+.return-ion {
+  animation-direction: reverse;
+}
+@keyframes ion {
+  0% {
+    transform: translateY(76px);
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-76px);
+    opacity: 0;
+  }
+}
+.reduced .proton {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .proton {
+    animation: none;
+  }
+}
+.sugar-lab .course-tools .primary {
+  width: auto;
+  flex: 1;
+}
+.sugar-lab .course-tools button {
+  white-space: nowrap;
+}
