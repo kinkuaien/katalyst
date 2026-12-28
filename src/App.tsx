@@ -1,3 +1,4 @@
+import { Journey } from './map/Journey'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Header, Rail, MobileNav } from './ui/Shell'
 import { Details } from './ui/Details'
@@ -306,7 +307,13 @@ export function App({ initial }: { initial: Memory }) {
           )}
         </div>
         {s && examActive(s) && <ExamClock end={s.endAt!} />}
-        {modal === 'mobileNav' ? <MobileNav /> : modal && <Dialogs key={modal} />}
+        {modal === 'journey' ? (
+          <Journey />
+        ) : modal === 'mobileNav' ? (
+          <MobileNav />
+        ) : (
+          modal && <Dialogs key={modal} />
+        )}
         <div className={'toast ' + (notice ? 'show' : '')} role="status">
           {notice}
         </div>

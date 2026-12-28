@@ -3,6 +3,7 @@ import type { Memory, Pathway, Step, Session, Layer } from '../domain/types'
 import type { Ready } from '../storage'
 export type Modal =
   | 'overview'
+  | 'journey'
   | 'start'
   | 'exit'
   | 'settings'

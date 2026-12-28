@@ -3,6 +3,7 @@ import { ReactFlow, ViewportPortal } from '@xyflow/react'
 import type { ReactFlowInstance, Viewport } from '@xyflow/react'
 import {
   Atom,
+  Orbit,
   Zap,
   SlidersHorizontal,
   Minus,
@@ -99,6 +100,10 @@ function AtlasTop() {
         </div>
       ) : (
         <div className="layer-bar" role="group" aria-label="图层">
+          <button className="tour-open" onClick={() => show('journey')}>
+            <Orbit size={17} />
+            分子之旅
+          </button>
           {layers.map(([key, name, I]) => (
             <button key={key} aria-pressed={active(key)} data-layer={key} onClick={() => toggle(key)}>
               <I size={16} />
