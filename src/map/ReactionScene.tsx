@@ -1,3 +1,4 @@
+import { baseName } from '../data/detail'
 import { molecule, sugars, type SugarStep } from '../data/sugars'
 import { advanced } from '../data/advanced'
 
@@ -15,14 +16,16 @@ const ureaN: Record<string, string> = {
   氨: 'a',
   氨基甲酰磷酸: 'a',
   瓜氨酸: 'a',
+  氨基甲酸: 'a',
+  瓜氨酸腺苷酸: 'a',
   asp: 'b',
   精氨酸代琥珀酸: 'ab',
   精氨酸: 'ab',
   尿素: 'ab',
 }
 export function ReactionScene({ name, s, index }: { name: string; s: SugarStep; index: number }) {
-  const urea = name === '尿素循环'
-  const kind = advanced[name].kind
+  const urea = baseName(name) === '尿素循环'
+  const kind = advanced[baseName(name)]?.kind
   const phase =
     kind === 'signal'
       ? '器官间调节'
@@ -33,10 +36,10 @@ export function ReactionScene({ name, s, index }: { name: string; s: SugarStep; 
           : '主线进度'
   const count = sugars[name].steps.length
 
-  function group(id: string) {
+  function group(id: string, i: number) {
     const atoms = urea ? (ureaN[id] ?? '') : 'n'.repeat(nitrogen[id] ?? 0)
     return (
-      <div className="reactant" key={id}>
+      <div className="reactant" key={i}>
         <b>{molecule(id).short}</b>
         {atoms && (
           <div>

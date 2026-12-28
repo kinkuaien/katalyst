@@ -23,7 +23,7 @@ try {
   await tap('遮挡自测')
   await tap('回想下一站，查看答案')
   await tap('再练一次')
-  for (let i = 1; i < 5; i++) {
+  for (let i = 1; i < routes.find((r) => r.name === '尿素循环').steps.length; i++) {
     await tap('回想下一站，查看答案')
     await tap('记住了')
   }

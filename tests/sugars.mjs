@@ -18,7 +18,8 @@ try {
     await p.locator('.sugar-lab .scene').waitFor()
   }
   for (const [name, sugar] of Object.entries(sugars)) {
-    assert.ok(routes.find((r) => r.name === name))
+    const detailed = name.startsWith('逐步 · ')
+    assert.ok(routes.find((r) => r.name === name || r.key === name))
     await open(name)
     await tap('逐步地图')
     assert.equal(await p.locator('.sugar-line').count(), sugar.steps.length)
@@ -26,7 +27,8 @@ try {
     const form = p.locator('.sugar-lab form')
     for (const [j, s] of sugar.steps.entries()) {
       const atoms = (ids) => ids.reduce((a, id) => a + molecule(id).carbon, 0)
-      if (!advanced[name] && !membraneNames.includes(name)) assert.equal(atoms(s.inputs), atoms(s.outputs))
+      if (!detailed && !advanced[name] && !membraneNames.includes(name))
+        assert.equal(atoms(s.inputs), atoms(s.outputs))
       const values = [
         s.cat[0],
         s.outputs.map((id) => molecule(id).short).join('+'),

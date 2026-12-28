@@ -54,6 +54,7 @@ try {
   for (const name of Object.keys(advanced)) {
     await p.locator('.tour-open').click()
     await p.locator('.sugar-picker').selectOption(name)
+    await tap('二维对照')
     await p.locator('.reaction-scene').waitFor()
     await tap('遮挡自测')
     await p.locator('.reaction-quiz button').first().click()

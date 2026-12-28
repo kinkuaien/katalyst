@@ -1,5 +1,7 @@
+import { Stage3D } from './Stage3D'
 import { CarbonScene } from './CarbonScene'
 import { SugarLab } from './SugarLab'
+import { prefix, baseName } from '../data/detail'
 import { sugars } from '../data/sugars'
 import { routes } from '../data/routes'
 import { useState } from 'react'
@@ -34,7 +36,11 @@ function Scene({ index }: { index: number }) {
   const { step, path } = route[index]
   const out = [...step.outputs, ...(reaction(step).products.some(([id]) => id === 'co2') ? ['co2'] : [])]
   const hue = path.id === 'glycolysis' ? '#61f2cb' : path.id === 'bridge' ? '#ffc478' : '#ac9aff'
-  return <CarbonScene step={step} out={out} hue={hue} path={path} lookup={(id) => mets[id]} />
+  return (
+    <Stage3D inputs={step.inputs} outputs={out} place={reaction(step).compartment}>
+      <CarbonScene step={step} out={out} hue={hue} path={path} lookup={(id) => mets[id]} />
+    </Stage3D>
+  )
 }
 export function Journey() {
   const [extra, open] = useState('')
@@ -73,7 +79,7 @@ export function Journey() {
         <SugarLab
           name={extra}
           sugar={sugars[extra]}
-          pages={routes.find((r) => r.name === extra)!.pages}
+          pages={routes.find((r) => r.name === baseName(extra))!.pages}
           mode={mode}
           switchMode={switchMode}
           back={() => open('')}
@@ -108,14 +114,23 @@ export function Journey() {
         {[...new Set(routes.map((r) => r.chapter))].map((chapter) => (
           <optgroup key={chapter} label={chapter}>
             {routes
-              .filter((r) => r.chapter === chapter && sugars[r.name])
+              .filter((r) => r.chapter === chapter)
               .map((r) => (
-                <option key={r.name} value={r.name}>
-                  {r.name}
+                <option key={r.name} value={r.key}>
+                  {r.name} · {r.steps.length} 步
                 </option>
               ))}
           </optgroup>
         ))}
+        <optgroup label="旧版续练 · 保留原记录">
+          {routes
+            .filter((r) => r.key.startsWith(prefix) && sugars[r.name])
+            .map((r) => (
+              <option key={r.name} value={r.name}>
+                旧版 · {r.name}
+              </option>
+            ))}
+        </optgroup>
       </select>
       <div className="scene" key={index}>
         <div className="tour-meta">
@@ -129,10 +144,19 @@ export function Journey() {
         <Scene index={index} />
         <h3>{r.action}</h3>
         <div className="tour-meta">
-          <span>仅示意碳数 · 单次反应</span>
+          <span>青色底物 · 金色产物 · 非真实构型</span>
           <strong>{energy.join(' · ')}</strong>
         </div>
       </div>
+      <button
+        className="ghost"
+        onClick={() => {
+          switchMode('tour')
+          open(routes.find((r) => r.full === path.id)!.key)
+        }}
+      >
+        展开本通路 · {routes.find((r) => r.full === path.id)?.steps.length} 步
+      </button>
       <div className="tour-question">
         <b>{quiz ? '哪种酶催化这一步？' : '催化酶'}</b>
         <button

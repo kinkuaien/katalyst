@@ -25,11 +25,12 @@ function Path({ route, back }: { route: Route; back: () => void }) {
     repeat(redo)
     if (!redo) mark([])
   }
-  const sugar = sugars[route.name]
+  const sugar = sugars[route.key]
   if (lab && sugar)
     return (
       <SugarLab
-        name={route.name}
+        key={route.key}
+        name={route.key}
         pages={route.pages}
         sugar={sugar}
         mode={lab}
@@ -50,14 +51,14 @@ function Path({ route, back }: { route: Route; back: () => void }) {
       </div>
       <h3>{route.name}</h3>
       <small>
-        {route.location} · 课件第 {route.pages} 页
+        {route.location} · 课件第 {route.pages} 页 · {route.steps.length} 步（含补充机制）
       </small>
       {sugar && !quiz && (
         <div className="chapters sugar-tabs">
           <button onClick={() => setLab('map')}>逐步地图</button>
           <button onClick={() => setLab('tour')}>分子之旅</button>
           <button onClick={() => setLab('practice')}>
-            {m.sugarRounds?.[route.name] ? '继续重建' : '完整重建'}
+            {m.sugarRounds?.[route.key] ? '继续重建' : '完整重建'}
           </button>
         </div>
       )}
@@ -66,7 +67,7 @@ function Path({ route, back }: { route: Route; back: () => void }) {
           <small>
             {retry ? '再练' : '回忆'} {count + 1} / {order.length}　·　第 {current + 1} 步
           </small>
-          <b>{current ? route.steps[current - 1].to : route.start}</b>
+          <b>{route.steps[current].from}</b>
           <span>
             <ArrowDown size={17} />
             {route.steps[current].via}
@@ -117,13 +118,16 @@ function Path({ route, back }: { route: Route; back: () => void }) {
           )}
           <div className="course-card">
             <b>{route.start}</b>
-            {route.steps.map(({ via, to }, i) => (
+            {route.steps.map(({ via, to, from, note, flow, rev }, i) => (
               <div key={i}>
                 <span>
                   <ArrowDown size={17} />
-                  {via}
+                  {from} {rev ? '⇌' : '→'} {via}
                 </span>
                 <b>{to}</b>
+                <small>
+                  {flow} · {note}
+                </small>
               </div>
             ))}
           </div>
@@ -161,7 +165,7 @@ export function Course() {
     (r) =>
       (!chapter || r.chapter === chapter) &&
       (!q ||
-        JSON.stringify([r, sugars[r.name]]).toLowerCase().includes(q) ||
+        JSON.stringify([r, sugars[r.key]]).toLowerCase().includes(q) ||
         (+q >= Number(r.pages.split('–')[0]) && +q <= Number(r.pages.split('–')[1]))),
   )
   return (
@@ -188,7 +192,7 @@ export function Course() {
               </button>
             ))}
           </div>
-          <small aria-live="polite">{results.length} 条路线 · 按关键步骤串联，支持遮挡自测</small>
+          <small aria-live="polite">{results.length} 条路线 · 逐步练习，含机制补充，支持遮挡自测</small>
           {!results.length && <p>没有匹配的路线。试试切换到全部，或输入「乳酸」。</p>}
           {results.map((r) => (
             <button
@@ -202,7 +206,7 @@ export function Course() {
               <span>
                 {r.name}
                 <small>
-                  {r.chapter} · 第 {r.pages} 页{r.full || sugars[r.name] ? ' · 可完整重建' : ''}
+                  {r.chapter} · 第 {r.pages} 页 · {r.steps.length} 步 · 可完整重建
                 </small>
               </span>
               <ChevronRight size={17} />

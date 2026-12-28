@@ -1,4 +1,5 @@
-// Each transition is an instructional milestone, not necessarily a single reaction.
+import { lessonKey, molecule, sugars } from './sugars'
+const label = (ids: string[]) => ids.map((id) => molecule(id).zh).join(' + ')
 type Entry = [string, string, string, string, string, string?]
 const chapters: Record<string, Entry[]> = {
   糖代谢: [
@@ -406,8 +407,16 @@ const chapters: Record<string, Entry[]> = {
 }
 export const routes = Object.entries(chapters).flatMap(([chapter, entries]) =>
   entries.map(([name, pages, location, chain, note, full]) => {
-    const [start, ...parts] = chain.split('|')
-    const steps = parts.filter((_, i) => i % 2 === 0).map((via, i) => ({ via, to: parts[2 * i + 1] }))
-    return { chapter, name, pages, location, start, steps, note, full }
+    const key = lessonKey(name)
+    const lesson = sugars[key]
+    const steps = lesson.steps.map((x) => ({
+      from: label(x.inputs),
+      via: x.cat[0] + ' · ' + x.place + ' · ×' + x.runs,
+      to: label(x.outputs),
+      flow: x.flow,
+      note: x.note,
+      rev: x.rev,
+    }))
+    return { chapter, name, key, pages, location, start: steps[0].from, steps, note, full, keywords: chain }
   }),
 )

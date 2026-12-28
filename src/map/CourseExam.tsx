@@ -1,3 +1,4 @@
+import { prefix } from '../data/detail'
 import { advanced } from '../data/advanced'
 import { useEffect, useState, useLayoutEffect, useRef } from 'react'
 import { ModalBox } from '../ui/Common'
@@ -48,12 +49,12 @@ export function CourseExam() {
     ? [
         s.cat[0] === '血液运输'
           ? '运输方式'
-          : advanced[name]
+          : advanced[name] || name.startsWith(prefix)
             ? '酶、介导物或过程'
             : name === '脂质消化与吸收'
               ? '酶或介导物'
               : '催化酶',
-        advanced[name]
+        advanced[name] || name.startsWith(prefix)
           ? '图中下一站（多项用 + 分隔）'
           : membraneNames.includes(name)
             ? '电子或能量的下一站'

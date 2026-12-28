@@ -1,3 +1,5 @@
+import { Stage3D } from './Stage3D'
+import { prefix } from '../data/detail'
 import { ReactionScene } from './ReactionScene'
 import { advanced } from '../data/advanced'
 import { InnerMembrane } from './InnerMembrane'
@@ -37,7 +39,7 @@ export function SugarLab({
   switchMode: (m: Mode) => void
   back: () => void
 }) {
-  const [minutes, time] = useState(10)
+  const [minutes, time] = useState(sugar.steps.length > 35 ? 45 : 10)
   const [canvas, toggleCanvas] = useState(false)
   const { m, revise, saving, show, play } = useApp()
   const { steps, net } = sugar
@@ -81,12 +83,12 @@ export function SugarLab({
   const fields = [
     s?.cat[0] === '血液运输'
       ? '运输方式'
-      : advanced[name]
+      : advanced[name] || name.startsWith(prefix)
         ? '酶、介导物或过程'
         : name === '脂质消化与吸收'
           ? '酶或介导物'
           : '催化酶',
-    advanced[name]
+    advanced[name] || name.startsWith(prefix)
       ? '图中下一站（多项用 + 分隔）'
       : membraneNames.includes(name)
         ? '电子或能量的下一站'
@@ -121,10 +123,11 @@ export function SugarLab({
           返回概览
         </button>
         <small>
-          课件 {pages} 页 · {saving}
+          课件 {pages} 页 · 含补充说明 · {saving}
         </small>
       </div>
       <h3>{name}</h3>
+      {name.startsWith(prefix) && <small>按图示追踪主要变化 · 转运和并行支路分别计步</small>}
       <div className="course-tools lab-tools">
         <button
           onClick={() => {
@@ -136,7 +139,7 @@ export function SugarLab({
           自由画布
         </button>
         <select aria-label="考试时长" value={minutes} onChange={(e) => time(Number(e.target.value))}>
-          {[1, 5, 10, 15, 30, 45].map((v) => (
+          {[1, 5, 10, 15, 30, 45, 60, 90].map((v) => (
             <option value={v} key={v}>
               {v} 分钟
             </option>
@@ -259,18 +262,21 @@ export function SugarLab({
           {mode === 'tour' ? (
             <>
               <div className="scene">
-                {advanced[name] ? (
-                  <ReactionScene name={name} s={s} index={n} />
-                ) : membraneNames.includes(name) ? (
-                  <InnerMembrane name={name} index={n} />
-                ) : (
-                  <CarbonScene key={n} step={s} out={s.outputs} lookup={molecule} />
-                )}
+                <Stage3D key={n} inputs={s.inputs} outputs={s.outputs} place={s.place}>
+                  {' '}
+                  {advanced[name] || name.startsWith(prefix) ? (
+                    <ReactionScene name={name} s={s} index={n} />
+                  ) : membraneNames.includes(name) ? (
+                    <InnerMembrane name={name} index={n} />
+                  ) : (
+                    <CarbonScene key={n} step={s} out={s.outputs} lookup={molecule} />
+                  )}
+                </Stage3D>{' '}
                 <b>
                   {formula(s.inputs, true)} {s.rev ? '⇌' : '→'} {formula(s.outputs, true)}
                 </b>
                 <small>
-                  {advanced[name]
+                  {advanced[name] || name.startsWith(prefix)
                     ? '路线示意，非完整配平方程'
                     : membraneNames.includes(name)
                       ? '追踪电子或能量流，不表示原子转化'
@@ -286,12 +292,16 @@ export function SugarLab({
                   hide(!hidden)
                 }}
               >
-                {hidden ? '揭晓答案' : advanced[name] ? '遮挡自测' : '遮住酶名自测'}
+                {hidden
+                  ? '揭晓答案'
+                  : advanced[name] || name.startsWith(prefix)
+                    ? '遮挡自测'
+                    : '遮住酶名自测'}
               </button>
               {hidden ? (
                 <>
                   <p>这一步由哪种酶、介导物或过程完成？</p>
-                  {advanced[name] && (
+                  {(advanced[name] || name.startsWith(prefix)) && (
                     <div className="reaction-quiz">
                       {[
                         ...new Set([

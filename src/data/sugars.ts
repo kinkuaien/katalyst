@@ -1,3 +1,4 @@
+import { expand, prefix } from './detail'
 import { advanced, expanded, extraTotals, vocabulary } from './advanced'
 import { enzyme, mets, paths, reaction } from '../domain/catalog'
 import { clean } from '../domain/grading'
@@ -853,4 +854,18 @@ export const totals: Record<string, [string, number][]> = {
     ['一份甘油转为 DHAP 消耗 ATP', 1],
     ['生成 NADH', 1],
   ],
+}
+
+terms['丁酰CoA'] = ['丁酰辅酶A', 'C4-CoA', 4, '丁酰CoA']
+terms['葡萄糖-1,6-二磷酸'] = ['葡萄糖-1,6-二磷酸', 'G1,6BP', 6]
+terms['草酰琥珀酸'] = ['草酰琥珀酸', 'Oxalosuccinate', 6]
+terms['柠檬酰CoA'] = ['柠檬酰辅酶A', 'Citryl-CoA', 6, '柠檬酰CoA']
+expand(sugars, totals, step, gly)
+export const lessonKey = (name: string) => (Object.hasOwn(sugars, prefix + name) ? prefix + name : name)
+for (const [name, lesson] of Object.entries(sugars)) {
+  if (!name.startsWith(prefix)) continue
+  for (const x of lesson.steps)
+    for (const id of [...x.inputs, ...x.outputs]) {
+      if (!mets[id] && !terms[id]) terms[id] = [id, id, Number(/^C(\d+)/.exec(id)?.[1] ?? 0)]
+    }
 }

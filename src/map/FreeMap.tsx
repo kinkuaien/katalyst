@@ -1,3 +1,4 @@
+import { prefix, baseName } from '../data/detail'
 import { advanced } from '../data/advanced'
 import {
   Position,
@@ -36,6 +37,15 @@ function graph(name: string) {
     if (name === '糖原分解' && i === 1) predecessors.add(0)
     if (name === '乳酸循环' && i === 0) predecessors.add(steps.length - 1)
     if (name === '苹果酸-天冬氨酸穿梭' && i === 0) predecessors.add(steps.length - 1)
+    if (name.startsWith(prefix)) {
+      if (i && !predecessors.size) predecessors.add(i - 1)
+      if (baseName(name) === '尿素循环' && s.inputs.includes('鸟氨酸')) predecessors.add(steps.length - 1)
+      if (
+        i === 0 &&
+        ['三羧酸循环', '甲硫氨酸循环', '葡萄糖-丙氨酸循环', '乳酸循环', '视觉循环'].includes(baseName(name))
+      )
+        predecessors.add(steps.length - 1)
+    }
     if (advanced[name] && i > 0 && !predecessors.size) predecessors.add(i - 1)
     if (advanced[name]?.kind === 'cycle' && i === 0 && name !== '尿素循环')
       predecessors.add(steps.length - 1)
@@ -58,7 +68,13 @@ function graph(name: string) {
       position: { x: col * 295, y: row * 228 },
       className:
         'route-node' +
-        (name === '尿素循环' ? (i < 2 ? ' matrix-step' : i === 2 ? ' exchange-step' : ' cyto-step') : ''),
+        (baseName(name) === '尿素循环'
+          ? s.place.includes('基质')
+            ? ' matrix-step'
+            : s.place.includes('内膜')
+              ? ' exchange-step'
+              : ' cyto-step'
+          : ''),
       data: {
         label: (
           <>
