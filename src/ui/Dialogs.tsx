@@ -245,6 +245,9 @@ function Settings() {
         </label>
       </div>
       <p className="fine">
+        {Object.keys(m.sugarRounds ?? {}).length > 0 && (
+          <>课件重建 {Object.keys(m.sugarRounds ?? {}).length} 条 · </>
+        )}
         {m.rounds.length} 轮练习 · {m.events.length}{' '}
         条作答。看到「已保存」后再退出。切换网址或设备时请用文件迁移。
       </p>

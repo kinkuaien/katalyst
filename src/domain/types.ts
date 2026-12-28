@@ -143,7 +143,19 @@ export type Round = {
   assisted: number
 }
 export type View = { x: number; y: number; zoom: number; w: number; h: number }
+export type SugarRound = {
+  ledger: string[]
+  submitted: boolean
+  index: number
+  order: number[]
+  answers: string[]
+  missed: number[]
+  checked: boolean
+  hint: number
+  assisted: boolean
+}
 export type Memory = {
+  sugarRounds?: Record<string, SugarRound>
   format: 1
   knowledge: string
   version: string

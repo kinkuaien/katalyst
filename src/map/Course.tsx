@@ -1,3 +1,5 @@
+import { SugarLab } from './SugarLab'
+import { sugars } from '../data/sugars'
 import { useState, useRef, useLayoutEffect } from 'react'
 import { ArrowLeft, ArrowDown, ChevronRight, Search } from 'lucide-react'
 import { routes } from '../data/routes'
@@ -6,7 +8,8 @@ import { useApp } from '../ui/context'
 const chapters = [...new Set(routes.map((r) => r.chapter))]
 type Route = (typeof routes)[number]
 function Path({ route, back }: { route: Route; back: () => void }) {
-  const { go } = useApp()
+  const { go, m } = useApp()
+  const [lab, setLab] = useState<'map' | 'tour' | 'practice'>()
   const [quiz, toggle] = useState(false)
   const [count, set] = useState(0)
   const [shown, reveal] = useState(false)
@@ -22,6 +25,18 @@ function Path({ route, back }: { route: Route; back: () => void }) {
     repeat(redo)
     if (!redo) mark([])
   }
+  const sugar = sugars[route.name]
+  if (lab && sugar)
+    return (
+      <SugarLab
+        name={route.name}
+        pages={route.pages}
+        sugar={sugar}
+        mode={lab}
+        switchMode={setLab}
+        back={() => setLab(undefined)}
+      />
+    )
   return (
     <>
       <div className="course-tools">
@@ -37,6 +52,15 @@ function Path({ route, back }: { route: Route; back: () => void }) {
       <small>
         {route.location} · 课件第 {route.pages} 页
       </small>
+      {sugar && !quiz && (
+        <div className="chapters sugar-tabs">
+          <button onClick={() => setLab('map')}>逐步地图</button>
+          <button onClick={() => setLab('tour')}>分子之旅</button>
+          <button onClick={() => setLab('practice')}>
+            {m.sugarRounds?.[route.name] ? '继续重建' : '完整重建'}
+          </button>
+        </div>
+      )}
       {quiz && !done ? (
         <div className="course-card" aria-live="polite">
           <small>
@@ -137,7 +161,7 @@ export function Course() {
     (r) =>
       (!chapter || r.chapter === chapter) &&
       (!q ||
-        JSON.stringify(r).toLowerCase().includes(q) ||
+        JSON.stringify([r, sugars[r.name]]).toLowerCase().includes(q) ||
         (+q >= Number(r.pages.split('–')[0]) && +q <= Number(r.pages.split('–')[1]))),
   )
   return (
@@ -178,7 +202,7 @@ export function Course() {
               <span>
                 {r.name}
                 <small>
-                  {r.chapter} · 第 {r.pages} 页{r.full ? ' · 可完整重建' : ''}
+                  {r.chapter} · 第 {r.pages} 页{r.full || sugars[r.name] ? ' · 可完整重建' : ''}
                 </small>
               </span>
               <ChevronRight size={17} />

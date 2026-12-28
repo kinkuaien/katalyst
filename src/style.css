@@ -3494,3 +3494,70 @@ progress::-webkit-progress-value {
   justify-content: center;
   margin-top: 16px;
 }
+.sugar-tabs {
+  margin: 12px 0;
+}
+.sugar-lab .scene,
+.sugar-lab > b {
+  display: block;
+  text-align: center;
+  color: var(--mint);
+  line-height: 1.65;
+}
+.sugar-lab p {
+  margin: 12px 0;
+  line-height: 1.6;
+  font-size: 15px;
+}
+.sugar-lab progress,
+.sugar-lab .primary {
+  width: 100%;
+  accent-color: var(--mint);
+}
+.sugar-line {
+  display: grid;
+  width: 100%;
+  padding: 12px;
+  text-align: left;
+  justify-content: start;
+  border-left: 2px solid #469d96;
+  background: #122232;
+  margin: 5px 0;
+  line-height: 1.4;
+}
+.sugar-line b {
+  color: var(--mint);
+}
+.sugar-line span {
+  font-size: 13px;
+  color: var(--sub);
+}
+.sugar-lab label {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+.sugar-lab input,
+.sugar-lab select {
+  min-width: 0;
+  width: 100%;
+  font-size: 16px;
+  color: var(--ink);
+  background: #0a1420;
+  border: 1px solid #385063;
+  border-radius: 9px;
+  padding: 10px;
+  min-height: 44px;
+}
+.sugar-picker {
+  margin-top: 8px;
+  width: 100%;
+  padding: 0 12px;
+  height: 44px;
+  border: 1px solid var(--stroke);
+  background: var(--raised);
+  color: var(--mint);
+  font-size: 14px;
+  border-radius: 10px;
+}

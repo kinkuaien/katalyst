@@ -1,6 +1,6 @@
 {
   "name": "katalyst",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -23,7 +23,7 @@
     "test:upgrade": "node tests/upgrade.mjs",
     "test:delivery": "node tests/delivery.mjs",
     "test:desktop": "node tests/desktop.mjs",
-    "test:all": "npm test && npm run build && npm run e2e && node tests/journey.mjs && node --import tsx tests/course.mjs && npm run test:pathways && npm run test:offline && npm run test:resilience && npm run test:desktop && npm run test:upgrade",
+    "test:all": "npm test && npm run build && npm run e2e && node tests/journey.mjs && node --import tsx tests/course.mjs && node --import tsx tests/sugars.mjs && npm run test:pathways && npm run test:offline && npm run test:resilience && npm run test:desktop && npm run test:upgrade",
     "format": "prettier --write src tests scripts index.html"
   },
   "dependencies": {

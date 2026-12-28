@@ -1,3 +1,4 @@
+import { sugars } from '../data/sugars'
 import { z } from 'zod'
 import { data, paths, steps, prompts, program } from './catalog'
 import { defaults } from './session'
@@ -15,6 +16,22 @@ const mode = z.enum(['single', 'gap', 'full', 'drill', 'review'])
 const draft = z.record(name, z.string().max(500))
 const record = z.object({
   format: z.literal(1),
+  sugarRounds: z
+    .record(
+      name,
+      z.object({
+        ledger: z.array(z.string().max(4)).max(3),
+        submitted: z.boolean(),
+        index: z.number().int().min(0).max(100),
+        order: z.array(z.number().int().nonnegative()).max(100),
+        answers: z.array(z.string().max(150)).max(6),
+        missed: z.array(z.number().int().nonnegative()).max(100),
+        checked: z.boolean(),
+        hint: z.number().int().min(0).max(2),
+        assisted: z.boolean(),
+      }),
+    )
+    .optional(),
   knowledge: name,
   version: name,
   tab: z.enum(['atlas', 'review']),
@@ -172,6 +189,19 @@ export function migrate(raw: unknown): Memory {
   const parsed = schema.safeParse(raw)
   assert(parsed.success, '记录格式不完整，数据没有替换。')
   const m = parsed.data!
+  for (const [key, r] of Object.entries(m.sugarRounds ?? {})) {
+    const sugar = sugars[key]
+    assert(
+      sugar &&
+        r.order.length > 0 &&
+        r.index <= r.order.length &&
+        r.answers.length === 5 &&
+        new Set(r.order).size === r.order.length &&
+        r.order.every((i) => !!sugar.steps[i]) &&
+        r.missed.every((i) => r.order.includes(i)),
+      '糖代谢重建记录无效。',
+    )
+  }
   // Version 2 only extends the catalog. All prior reaction and concept identifiers are unchanged.
   assert(
     m.knowledge === data.version || m.knowledge === '2026.12.28.1',
