@@ -3686,3 +3686,120 @@ progress::-webkit-progress-value {
 .sugar-lab .course-tools button {
   white-space: nowrap;
 }
+.reaction-scene {
+  padding: 14px 0;
+  background: radial-gradient(ellipse, #113443, transparent 70%);
+}
+.reaction-pair {
+  display: grid;
+  grid-template-columns: 1fr 16% 1fr;
+  align-items: center;
+  min-height: 154px;
+}
+.reactant {
+  padding: 12px 4px;
+  margin: 5px;
+  border-radius: 18px;
+  color: #e2f9ff;
+  border: 1px solid #4c8295;
+  background: #112637;
+  overflow-wrap: anywhere;
+}
+.reactant i {
+  display: inline-grid;
+  place-items: center;
+  background: #98d4ff;
+  color: #082339;
+  border-radius: 50%;
+  height: 24px;
+  width: 24px;
+  font: 700 15px var(--mono);
+  margin: 5px 2px 0;
+}
+.reactant .atom-a {
+  background: #fcbd64;
+}
+.reactant .atom-b {
+  background: #8ad3ff;
+}
+.atom-key span {
+  font-size: 12px;
+  color: #fcbd64;
+}
+.atom-key span + span {
+  color: #8ad3ff;
+}
+.reaction-pair > span {
+  font-size: 26px;
+  position: relative;
+}
+.reaction-pair > span i {
+  position: absolute;
+  left: 0;
+  top: 95%;
+  height: 6px;
+  width: 6px;
+  background: var(--mint);
+  box-shadow: 0 0 9px var(--mint);
+  border-radius: 50%;
+  animation: flow-marker 2.3s ease-in-out infinite;
+}
+@keyframes flow-marker {
+  0% {
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    left: 96%;
+    opacity: 0;
+  }
+}
+.reduced .reaction-pair > span i {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reaction-pair > span i {
+    display: none;
+  }
+}
+.reaction-stages {
+  display: flex;
+  gap: 3px;
+  padding: 0 10px;
+}
+.reaction-stages i {
+  height: 4px;
+  flex: 1;
+  border-radius: 3px;
+  background: #33485c;
+}
+.reaction-stages i[data-past='true'] {
+  background: var(--mint);
+}
+.reaction-quiz {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.reaction-quiz button {
+  flex: 1 1 110px;
+  background: var(--raised);
+  padding: 6px 10px;
+  border-radius: 9px;
+  font-size: 14px;
+}
+.reaction-quiz p {
+  width: 100%;
+}
+.free-map .matrix-step {
+  border-color: #dcad65;
+}
+.free-map .exchange-step {
+  border-color: #8ac7ff;
+  background: #182849;
+}
+.free-map .cyto-step {
+  border-color: #65d5c4;
+}

@@ -1,3 +1,4 @@
+import { advanced } from '../data/advanced'
 import { useEffect, useState, useLayoutEffect, useRef } from 'react'
 import { ModalBox } from '../ui/Common'
 import { useApp } from '../ui/context'
@@ -45,8 +46,18 @@ export function CourseExam() {
   const title = (j: number) => (j === route.steps.length ? '收支核对' : '第 ' + (j + 1) + ' 步')
   const fields = s
     ? [
-        s.cat[0] === '血液运输' ? '运输方式' : name === '脂质消化与吸收' ? '酶或介导物' : '催化酶',
-        membraneNames.includes(name) ? '电子或能量的下一站' : '主产物（多个用 + 分开，含脱羧的 CO₂）',
+        s.cat[0] === '血液运输'
+          ? '运输方式'
+          : advanced[name]
+            ? '酶、介导物或过程'
+            : name === '脂质消化与吸收'
+              ? '酶或介导物'
+              : '催化酶',
+        advanced[name]
+          ? '图中下一站（多项用 + 分隔）'
+          : membraneNames.includes(name)
+            ? '电子或能量的下一站'
+            : '主产物（多个用 + 分开，含脱羧的 CO₂）',
         '方向',
         '本路线执行次数',
         '辅因子或关键变化',

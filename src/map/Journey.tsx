@@ -103,13 +103,19 @@ export function Journey() {
         }}
       >
         <option value="" disabled>
-          更多通路 · 糖代谢、生物氧化与脂质代谢
+          更多通路 · 选择课件路线
         </option>
-        {routes
-          .filter((r) => sugars[r.name])
-          .map(({ name: k }) => (
-            <option key={k}>{k}</option>
-          ))}
+        {[...new Set(routes.map((r) => r.chapter))].map((chapter) => (
+          <optgroup key={chapter} label={chapter}>
+            {routes
+              .filter((r) => r.chapter === chapter && sugars[r.name])
+              .map((r) => (
+                <option key={r.name} value={r.name}>
+                  {r.name}
+                </option>
+              ))}
+          </optgroup>
+        ))}
       </select>
       <div className="scene" key={index}>
         <div className="tour-meta">

@@ -1,3 +1,4 @@
+import { advanced, expanded, extraTotals, vocabulary } from './advanced'
 import { enzyme, mets, paths, reaction } from '../domain/catalog'
 import { clean } from '../domain/grading'
 
@@ -41,6 +42,15 @@ const terms: Record<string, [string, string, number, ...string[]]> = {
   stub: ['单残基分支', 'Stub', 6],
   limit: ['极限糊精', 'Limit', 6],
 }
+for (const lesson of Object.values(advanced))
+  for (const row of lesson.rows) {
+    for (const id of [...row[0].split(' '), ...row[1].split(' ')]) {
+      if (!mets[id] && !terms[id]) {
+        const [short, ...aliases] = vocabulary[id] ?? [id]
+        terms[id] = [id, short, 0, ...aliases]
+      }
+    }
+  }
 export const molecule = (id: string) =>
   mets[id] ?? {
     zh: terms[id][0],
@@ -205,7 +215,16 @@ const succ = step(
 export const membraneNames = ['NADH 呼吸链', '琥珀酸呼吸链', '氧化磷酸化']
 const mdh = '苹果酸脱氢酶/MDH'
 const ast = '天冬氨酸氨基转移酶/AST/GOT/谷草转氨酶'
+const alanine = expanded['葡萄糖-丙氨酸循环']
+alanine.steps = [
+  ...inMuscle.slice(0, -1),
+  ...alanine.steps,
+  ...neo.map((s) => ({ ...s, place: '肝 · ' + s.place.replace('肝或肾 · ', '') })),
+  blood('glc', '肝 → 肌肉'),
+]
+expanded['α-酮酸的去路'].steps.push(...neo.slice(1))
 export const sugars: Record<string, Sugar> = {
+  ...expanded,
   脂质消化与吸收: {
     steps: [
       step(
@@ -721,7 +740,11 @@ export const sugars: Record<string, Sugar> = {
   },
 }
 export function matches(s: SugarStep, answers: string[]) {
-  const products = answers[1]?.split(/[+＋、;]/).map(clean) ?? []
+  const products =
+    answers[1]
+      ?.replace(/NH[4₄][+＋]/gi, 'NH₄⁺')
+      .split(/[+＋、;]/)
+      .map(clean) ?? []
   const ok = s.outputs.every((id) => {
     const t = molecule(id)
     const i = products.findIndex(
@@ -740,6 +763,7 @@ export function matches(s: SugarStep, answers: string[]) {
 }
 
 export const totals: Record<string, [string, number][]> = {
+  ...extraTotals,
   脂质消化与吸收: [
     ['每份甘油三酯典型胰脂肪酶水解释放脂肪酸', 2],
     ['生成单酰甘油', 1],

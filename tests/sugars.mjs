@@ -1,3 +1,4 @@
+import { advanced } from '../src/data/advanced.ts'
 import assert from 'node:assert/strict'
 import { launch, site, config } from './helpers.mjs'
 import { membraneNames, sugars, molecule, matches, totals } from '../src/data/sugars.ts'
@@ -25,7 +26,7 @@ try {
     const form = p.locator('.sugar-lab form')
     for (const [j, s] of sugar.steps.entries()) {
       const atoms = (ids) => ids.reduce((a, id) => a + molecule(id).carbon, 0)
-      if (!membraneNames.includes(name)) assert.equal(atoms(s.inputs), atoms(s.outputs))
+      if (!advanced[name] && !membraneNames.includes(name)) assert.equal(atoms(s.inputs), atoms(s.outputs))
       const values = [
         s.cat[0],
         s.outputs.map((id) => molecule(id).short).join('+'),

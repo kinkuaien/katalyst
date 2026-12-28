@@ -1,3 +1,4 @@
+import { advanced } from '../data/advanced'
 import {
   Position,
   ReactFlow,
@@ -35,6 +36,11 @@ function graph(name: string) {
     if (name === '糖原分解' && i === 1) predecessors.add(0)
     if (name === '乳酸循环' && i === 0) predecessors.add(steps.length - 1)
     if (name === '苹果酸-天冬氨酸穿梭' && i === 0) predecessors.add(steps.length - 1)
+    if (advanced[name] && i > 0 && !predecessors.size) predecessors.add(i - 1)
+    if (advanced[name]?.kind === 'cycle' && i === 0 && name !== '尿素循环')
+      predecessors.add(steps.length - 1)
+    if (name === '尿素循环' && i === 1) predecessors.add(5)
+    if (name === '空腹时的血糖维持' && i === 4) predecessors.add(5)
     for (const k of predecessors) {
       edges.push({
         id: k + '-' + i,
@@ -50,7 +56,9 @@ function graph(name: string) {
       sourcePosition: i % 3 === 2 ? Position.Bottom : row % 2 ? Position.Left : Position.Right,
       targetPosition: i % 3 === 0 ? Position.Top : row % 2 ? Position.Right : Position.Left,
       position: { x: col * 295, y: row * 228 },
-      className: 'route-node',
+      className:
+        'route-node' +
+        (name === '尿素循环' ? (i < 2 ? ' matrix-step' : i === 2 ? ' exchange-step' : ' cyto-step') : ''),
       data: {
         label: (
           <>

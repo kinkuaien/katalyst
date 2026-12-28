@@ -1,3 +1,5 @@
+import { ReactionScene } from './ReactionScene'
+import { advanced } from '../data/advanced'
 import { InnerMembrane } from './InnerMembrane'
 import { FreeMap } from './FreeMap'
 import { markStep, paper } from '../domain/courseStudy'
@@ -42,6 +44,8 @@ export function SugarLab({
   const [i, move] = useState(0)
   const [bank, showBank] = useState(false)
   const [hidden, hide] = useState(false)
+  const [answer, choose] = useState('')
+
   const [reset, confirm] = useState(false)
   const anchor = useRef<HTMLDivElement>(null)
   const all = steps.map((_, j) => j)
@@ -58,6 +62,7 @@ export function SugarLab({
     if (body) body.scrollTop = 0
     confirm(false)
     showBank(false)
+    choose('')
   }, [mode, n])
   function save(patch: Partial<SugarRound>, score?: boolean) {
     revise((d) => {
@@ -74,8 +79,18 @@ export function SugarLab({
   const correct = s ? [...matches(s, answers), answers[4] === s.flow] : []
   const passed = checked && correct.every(Boolean)
   const fields = [
-    s?.cat[0] === '血液运输' ? '运输方式' : name === '脂质消化与吸收' ? '酶或介导物' : '催化酶',
-    membraneNames.includes(name) ? '电子或能量的下一站' : '主产物（脱羧时含 CO₂）',
+    s?.cat[0] === '血液运输'
+      ? '运输方式'
+      : advanced[name]
+        ? '酶、介导物或过程'
+        : name === '脂质消化与吸收'
+          ? '酶或介导物'
+          : '催化酶',
+    advanced[name]
+      ? '图中下一站（多项用 + 分隔）'
+      : membraneNames.includes(name)
+        ? '电子或能量的下一站'
+        : '主产物（脱羧时含 CO₂）',
     '反应方向',
     '本路线执行次数',
     '辅因子或关键变化',
@@ -244,7 +259,9 @@ export function SugarLab({
           {mode === 'tour' ? (
             <>
               <div className="scene">
-                {membraneNames.includes(name) ? (
+                {advanced[name] ? (
+                  <ReactionScene name={name} s={s} index={n} />
+                ) : membraneNames.includes(name) ? (
                   <InnerMembrane name={name} index={n} />
                 ) : (
                   <CarbonScene key={n} step={s} out={s.outputs} lookup={molecule} />
@@ -253,18 +270,53 @@ export function SugarLab({
                   {formula(s.inputs, true)} {s.rev ? '⇌' : '→'} {formula(s.outputs, true)}
                 </b>
                 <small>
-                  {membraneNames.includes(name)
-                    ? '追踪电子或能量流，不表示原子转化'
-                    : '单次反应 · 仅示意所追踪的碳数'}{' '}
+                  {advanced[name]
+                    ? '路线示意，非完整配平方程'
+                    : membraneNames.includes(name)
+                      ? '追踪电子或能量流，不表示原子转化'
+                      : '单次反应 · 仅示意所追踪的碳数'}{' '}
                   · 本路线 ×{s.runs}
                 </small>
                 <strong>{s.flow}</strong>
               </div>
-              <button className="ghost" onClick={() => hide(!hidden)}>
-                {hidden ? '揭晓答案' : '遮住酶名自测'}
+              <button
+                className="ghost"
+                onClick={() => {
+                  choose('')
+                  hide(!hidden)
+                }}
+              >
+                {hidden ? '揭晓答案' : advanced[name] ? '遮挡自测' : '遮住酶名自测'}
               </button>
               {hidden ? (
-                <p>这一步由哪种酶催化，或通过什么方式转运？</p>
+                <>
+                  <p>这一步由哪种酶、介导物或过程完成？</p>
+                  {advanced[name] && (
+                    <div className="reaction-quiz">
+                      {[
+                        ...new Set([
+                          s.cat[0],
+                          ...steps.map((t) => t.cat[0]),
+                          '转氨基作用',
+                          '膜转运',
+                          '自发水解',
+                        ]),
+                      ]
+                        .slice(0, 3)
+                        .sort()
+                        .map((v) => (
+                          <button key={v} aria-pressed={answer === v} onClick={() => choose(v)}>
+                            {v}
+                          </button>
+                        ))}
+                      {answer && (
+                        <p role="status">
+                          {answer === s.cat[0] ? '答对了。' + s.note : '再想想。' + s.flow}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </>
               ) : (
                 <>
                   <b>{s.cat[0] === s.cat[1] ? s.cat[0] : s.cat.slice(0, 2).join(' · ')}</b>
@@ -291,7 +343,7 @@ export function SugarLab({
                   ? '步骤按棕榈酰辅酶 A 第一轮，收支按全部七轮。'
                   : '切换到地图或分子之旅，未完成步骤会列入重练。'}
                 按单次反应填写，多个产物用 +
-                分开。次数按整条路线计算。方向按酶促反应在生理条件下是否可逆选择。
+                分开。次数按整条路线计算。酶促步骤按生理可逆性，其他过程按图示方向。
               </small>
               <form
                 onSubmit={(e) => {
@@ -344,7 +396,7 @@ export function SugarLab({
               </button>
               {bank && (
                 <div className="bank">
-                  <p>点选酶名或运输方式</p>
+                  <p>点选酶名、介导物或过程</p>
                   {[...new Set(steps.map((t) => t.cat[0]))].sort().map((v) => (
                     <button key={v} onClick={() => change(0, v)}>
                       {v}
