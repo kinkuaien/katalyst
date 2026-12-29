@@ -1,9 +1,50 @@
 import XCTest
+import UIKit
 
 /// Only use a disposable simulator. The test creates a deliberately wrong answer.
 final class KatalystChecks: XCTestCase {
     @MainActor
-    func testLocalRestart() {
+    func testAppearance() {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "app.katalyst.biology")
+        func themeButton(_ title: String) -> XCUIElement {
+            let predicate = NSPredicate(format: "label BEGINSWITH %@", title)
+            let control = app.descendants(matching: .any).matching(predicate).firstMatch
+            XCTAssertTrue(control.waitForExistence(timeout: 60), title)
+            return control
+        }
+        func screen(_ name: String) {
+            // A restored exercise can expose its toolbar before the diagram is ready.
+            if app.buttons["缩小总图"].exists && app.webViews.textFields.firstMatch.exists {
+                let step = NSPredicate(format: "label CONTAINS '待重建' OR label CONTAINS '已揭示'")
+                XCTAssertTrue(app.buttons.matching(step).firstMatch.waitForExistence(timeout: 30))
+            }
+            let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            shot.lifetime = .keepAlways
+            shot.name = name
+            add(shot)
+        }
+
+        XCUIDevice.shared.orientation = .portrait
+        app.launch()
+        let moon = themeButton("切换到夜间模式")
+        screen("Day")
+        moon.tap()
+        _ = themeButton("切换到日间模式")
+        screen("Night")
+        app.terminate()
+        app.launch()
+        let sun = themeButton("切换到日间模式")
+        screen("NightAgain")
+        sun.tap()
+        _ = themeButton("切换到夜间模式")
+        screen("DayAgain")
+        app.terminate()
+    }
+
+    @MainActor
+    func testLocalRestart() throws {
+        try XCTSkipIf(UIDevice.current.userInterfaceIdiom != .pad, "The landscape sidebar test uses iPad layout.")
         continueAfterFailure = false
         let app = XCUIApplication(bundleIdentifier: "app.katalyst.biology")
         app.launch()

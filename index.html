@@ -3,10 +3,30 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#10171f" />
+    <meta name="theme-color" content="#ffffff" />
+    <style>
+      html[data-night] {
+        color-scheme: dark;
+        background-color: var(--canvas, #0e1b25);
+      }
+    </style>
+    <script>
+      // Set the surface before the offline bundle and its fonts arrive.
+      try {
+        const night =
+          window.KatalystAndroid?.nightMode?.() ??
+          (window.webkit?.messageHandlers?.katalyst
+            ? matchMedia('(prefers-color-scheme: dark)').matches
+            : localStorage.getItem('katalyst.appearance') === 'night')
+        if (night) {
+          document.documentElement.setAttribute('data-night', '')
+          document.querySelector('meta[name="theme-color"]').content = '#142530'
+        }
+      } catch {}
+    </script>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="katalyst" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <title>katalyst · 代谢地图</title>
     <link rel="icon" href="data:," />
     <!-- offline -->

@@ -19,6 +19,8 @@ import {
   ChevronDown,
   Droplets,
   MapPin,
+  ScanSearch,
+  ChevronRight,
   LockKeyhole,
   Timer,
   Check,
@@ -29,7 +31,17 @@ import { Diagram } from './Diagram'
 import { layouts } from './layout'
 import { useApp, pad, modeName } from '../ui/context'
 import { Icon } from '../ui/Common'
-import { adjacent, scopeTitle, tally, mets, signed, stepFor } from '../domain/catalog'
+import {
+  adjacent,
+  scopeTitle,
+  tally,
+  mets,
+  signed,
+  stepFor,
+  enzyme,
+  equation,
+  termName,
+} from '../domain/catalog'
 import { examActive, filled } from '../domain/session'
 import type { Layer, View } from '../domain/types'
 
@@ -113,6 +125,7 @@ function AtlasTop() {
             className="detail-open"
             onClick={() => study(lesson.key, 'explore', m.mapViews?.[lesson.key]?.step ?? 0)}
           >
+            <ScanSearch size={16} />
             分步详图
           </button>
           {layers.map(([key, name, I]) => (
@@ -208,6 +221,23 @@ function PracticeNav() {
         </button>
       ))}
     </div>
+  )
+}
+// On a portrait phone the inspector is initially closed. Use the spare
+// vertical space to identify the currently highlighted reaction.
+function CurrentStep() {
+  const { m, path, step, session, small, panel, setPanel } = useApp()
+  if (!small || panel || session || m.focus || m.selected[path.id] === 'reset') return null
+  const catalyst = enzyme(step)
+  return (
+    <button className="step-peek" onClick={() => setPanel(true)} aria-label="展开当前反应详情">
+      <span className="step-code">{step.code.slice(1)}</span>
+      <span>
+        <strong>{termName(catalyst, m.lang)}</strong>
+        <span>{equation(step, m.scope).join(' ')}</span>
+      </span>
+      <ChevronRight size={17} />
+    </button>
   )
 }
 export function Atlas() {
@@ -350,6 +380,7 @@ export function Atlas() {
           </ViewportPortal>
         </ReactFlow>
       </div>
+      <CurrentStep />
       <div className="canvas-footer">
         {s ? <PracticeNav /> : <Playback />}
         <div className="zoom-controls">

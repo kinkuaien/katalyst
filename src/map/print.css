@@ -1,18 +1,7 @@
-/* Scientific drawing surface. Keep the study controls on the dark shell. */
-.diagram,
-.route-drawing,
-.overview-map {
-  --print-ink: #20282e;
-  --print-key: #af302d;
-  --print-energy: #076b51;
-  --print-blue: #14668a;
-  --print-shared: #73428b;
-  --print-gold: #856000;
-  --print-meta: #53616b;
-}
+/* Diagram typography and labels, shared across the map views. */
 .route-drawing button.map-pool.branch,
 .diagram button.metabolite.branch {
-  color: #006987;
+  color: var(--print-branch);
 }
 .route-drawing button.map-pool.shared,
 .diagram button.metabolite.shared {
@@ -29,7 +18,7 @@
   gap: 3px;
 }
 .map-tools button {
-  color: #c3d9e4;
+  color: var(--ink);
   font-size: 13px;
   background: none;
   border: none;
@@ -41,7 +30,7 @@
 }
 .map-tools button:hover,
 .map-tools button:focus-visible {
-  background: #1e3542;
+  background: var(--soft);
   color: var(--mint);
 }
 .map-links {
@@ -58,7 +47,7 @@
   display: flex;
   justify-content: flex-start;
   gap: 7px;
-  color: #d8edf5;
+  color: var(--ink);
   background: transparent;
   min-height: 36px;
   border: none;
@@ -79,15 +68,11 @@
 .map-links button:hover {
   color: var(--mint);
 }
-.dedicated-map .route-info .step-regulation {
-  color: #ffdb7f;
-  font-weight: 650;
-}
 .map-key dl {
-  background: white;
+  background: var(--paper);
   margin: 0;
   padding: 10px 17px;
-  color: #212b32;
+  color: var(--print-ink);
 }
 .map-key dl div {
   display: flex;
@@ -95,7 +80,7 @@
   font-size: 14px;
   gap: 18px;
   padding: 10px 0;
-  border-bottom: 1px solid #dce3e6;
+  border-bottom: 1px solid var(--line);
 }
 .map-key dl div:last-child {
   border: 0;
@@ -115,7 +100,7 @@
   border: 4px double currentColor;
 }
 .map-key dl div:last-child dt {
-  background: #edf0f1;
+  background: var(--soft);
 }
 .map-key .modal-body p {
   font-size: 14px;
@@ -158,20 +143,12 @@
   }
 }
 /* Reaction maps and original three in-place exercises */
-.atlas .map-box {
-  background: white;
-  border-radius: 9px;
-  margin: 1px 13px 0;
-}
-.atlas:before {
-  display: none;
-}
 .diagram {
   --amber: var(--print-energy);
   --violet: var(--print-energy);
   --wire-base: var(--print-ink);
   --wire-key: var(--print-key);
-  --wire-quiet: #6b7a84;
+  --wire-quiet: var(--wire-faint);
   --wire-matter: var(--print-blue);
   color: var(--print-ink);
 }
@@ -184,14 +161,14 @@
 }
 .diagram .carbon,
 .route-drawing .carbon {
-  color: #49796e;
+  color: var(--print-energy);
 }
 .diagram button.metabolite.focus {
-  outline: 1px solid #58a594;
+  outline: 1px solid var(--mint);
 }
 .diagram button.metabolite.focus strong,
 .diagram button.metabolite:enabled:hover strong {
-  background: linear-gradient(0deg, #c9f0e4 35%, transparent 35%);
+  background: linear-gradient(0deg, var(--halo) 35%, transparent 35%);
 }
 .diagram .mol-text small,
 .diagram .qty {
@@ -204,18 +181,19 @@
   font-size: 15px;
 }
 .diagram button.metabolite.masked {
-  border: 2px dashed #81929d;
-  background: #f4f7f9;
-  color: #455662;
+  border: 2px dashed var(--wire-faint);
+  background: var(--raised);
+  color: var(--print-meta);
 }
 .diagram .wires {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .diagram .number {
+  border-radius: 50%;
   height: 29px;
   width: 29px;
-  background: #fff;
+  background: var(--paper);
   color: var(--print-meta);
   border: 1.3px solid currentColor;
 }
@@ -240,7 +218,7 @@
   letter-spacing: 0;
 }
 .diagram .edge-hit .enz.obscure {
-  color: #445361;
+  color: var(--print-meta);
 }
 .diagram .edge-hit .token {
   color: var(--print-energy);
@@ -252,32 +230,29 @@
 .diagram .edge-hit .token.co2 {
   color: var(--print-blue);
 }
-.diagram .edge-hit .number:after {
-  display: none;
-}
 .diagram .edge-hit.selected .number {
-  background: #075d53;
-  color: white;
-  border-color: #075d53;
-  box-shadow: 0 0 0 4px #c6eee5;
+  background: var(--mint);
+  color: var(--on-mint);
+  border-color: var(--mint);
+  box-shadow: 0 0 0 4px var(--halo);
 }
 .diagram .edge-hit.key-step.selected .number {
   background: var(--print-key);
   border-color: var(--print-key);
-  box-shadow: 0 0 0 4px #f7ded5;
+  box-shadow: 0 0 0 4px var(--halo-key);
 }
 .diagram .edge-hit.solved:not(.selected) .number {
-  color: #07634f;
-  background: #e1f5ec;
+  color: var(--mint);
+  background: var(--tea);
 }
 .diagram .edge-hit.mistake:not(.selected) .number {
-  color: #9d332f;
-  background: #ffeae8;
+  color: var(--print-key);
+  background: var(--blush);
 }
 .diagram .edge-hit.makes .number,
 .diagram .edge-hit.uses .number {
-  background: #e9f5f3;
-  color: #125e4e;
+  background: var(--tea);
+  color: var(--mint);
 }
 .diagram .edge-hit.muted,
 .diagram .wires.muted {
@@ -293,9 +268,9 @@
   font-size: 13px;
   line-height: 1.45;
   font-weight: 620;
-  color: #805901;
+  color: var(--print-gold);
   font-style: normal;
-  background: #fff7d5;
+  background: var(--honey);
   padding-inline: 4px;
   letter-spacing: 0;
 }
@@ -321,13 +296,13 @@
   top: calc(50% - 7px);
 }
 .diagram .map-outlet {
-  border: 1px solid #b49d54;
-  color: #67531c;
+  border: 1px solid var(--marker);
+  color: var(--print-gold);
   font-weight: 570;
   font-size: 13px;
   letter-spacing: 0;
   border-radius: 1px;
-  background: white;
+  background: var(--paper);
   min-height: 29px;
   min-width: 108px;
   padding: 3px 7px;
@@ -352,7 +327,7 @@
 }
 .diagram .map-outlet:hover,
 .diagram .map-outlet:focus-visible {
-  background: #fff1ba;
+  background: var(--mark);
 }
 .gly-outlets {
   position: absolute;
@@ -361,7 +336,7 @@
   height: 100%;
   pointer-events: none;
   fill: none;
-  stroke: #63747b;
+  stroke: var(--wire-faint);
   stroke-width: 1.45;
   stroke-dasharray: 4 3;
 }
@@ -373,7 +348,7 @@
   content: '';
   position: absolute;
   inset: 7px 5px;
-  border: 5px double #af4941;
+  border: 5px double var(--wire-control);
   pointer-events: none;
 }
 .diagram.tca:after {
@@ -381,7 +356,7 @@
   position: absolute;
   top: 28px;
   left: 33px;
-  color: #a23831;
+  color: var(--print-key);
   font-size: 16px;
   font-weight: 630;
   pointer-events: none;
@@ -404,9 +379,9 @@
 .diagram .cofactor-row button,
 .diagram .to-tca,
 .diagram .from-gly {
-  background: #fff;
-  color: #175f60;
-  border: 1px solid #98bdb9;
+  background: var(--paper);
+  color: var(--mint);
+  border: 1px solid var(--stroke);
   border-radius: 3px;
 }
 .diagram [data-step='T01'] .regulation {
@@ -443,7 +418,7 @@
   color: var(--print-ink);
 }
 .diagram.bridge .matrix {
-  color: #a63734;
+  color: var(--print-key);
 }
 .diagram.bridge .zone span,
 .diagram.bridge .transport-title,
@@ -461,11 +436,11 @@
   font-size: 14px;
 }
 .diagram.bridge .cofactor-guide {
-  border-color: #a9b7bf;
+  border-color: var(--stroke);
 }
 .diagram.bridge .cofactor-row button[aria-pressed='true'] {
-  color: #075d53;
-  background: #d8f2ec;
+  color: var(--mint);
+  background: var(--tea);
 }
 .diagram.bridge .role-text {
   font-size: 14px;
@@ -479,12 +454,7 @@
 }
 .diagram :focus-visible,
 .route-drawing button:focus-visible {
-  outline: 3px solid #026a9e;
-}
-@media (max-width: 760px) {
-  .atlas .map-box {
-    margin: 0 7px;
-  }
+  outline: 3px solid var(--blue);
 }
 
 .diagram.compact .edge-hit .enz svg {
@@ -492,7 +462,7 @@
 }
 
 .map-head-end .return-main {
-  color: #b5ddd8;
+  color: var(--mint);
   background: transparent;
   padding: 0 5px;
   min-height: 34px;

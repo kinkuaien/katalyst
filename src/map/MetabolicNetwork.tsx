@@ -16,12 +16,12 @@ import { sugars, molecule } from '../data/sugars'
 import { chooseQuestion, focusNetwork, mapRound, markRevealed, recordRound } from '../domain/rebuild'
 import type { MapDrill } from '../domain/types'
 import { useApp, pad } from '../ui/context'
-import { Icon, ModalBox } from '../ui/Common'
+import { Icon, ModalBox, ThemeKey } from '../ui/Common'
 import { atlasMax, atlasMin, detailScale, siteFor } from './networkLayout'
 import { Junctions } from './MapKey'
-import { controlPoint } from './marks'
+import { ReactionDetails } from './ReactionDetails'
 import { NetworkSurface, NetworkLocator, ZoomLevel } from './NetworkSurface'
-import { masks, term } from './RouteDrawing'
+import { masks } from './RouteDrawing'
 import { SugarLab } from './SugarLab'
 import { useNetworkCamera, type Frame } from './useNetworkCamera'
 
@@ -44,7 +44,6 @@ export function MetabolicNetwork() {
   const at = choices.indexOf(current)
   const camera = useNetworkCamera(pos, site, current)
   const aside = useRef<HTMLElement>(null)
-  const label = (ids: string[]) => ids.map((id) => term(id, m.lang)).join(' + ')
   const inputs = map.gates[current].inputs
     .map((i) => {
       const slot = mask.slots[i]
@@ -140,6 +139,7 @@ export function MetabolicNetwork() {
       <span className="network-status" role="status">
         {saving}
       </span>
+      <ThemeKey />
       <div className="network-modes" role="group" aria-label="总图学习方式">
         <button aria-pressed={!practice} onClick={() => changeMode(false)}>
           <ScanEye size={16} />
@@ -313,23 +313,7 @@ export function MetabolicNetwork() {
                   />
                 ) : (
                   <>
-                    <div aria-live="polite">
-                      <small>
-                        {step.place}　·　×{step.runs}　·　{step.rev ? '可逆' : '单向'}
-                      </small>
-                      <h3>
-                        <span>{label(step.inputs)}</span> <span>{step.rev ? '⇌' : '→'}</span>{' '}
-                        <span>{label(step.outputs)}</span>
-                      </h3>
-                      <dl>
-                        <dt>酶或过程</dt>
-                        <dd>{[...new Set(step.cat.slice(0, 2))].join(' · ')}</dd>
-                        <dt>辅因子与变化</dt>
-                        <dd>{step.flow}</dd>
-                      </dl>
-                      {controlPoint(step) && <p className="step-regulation">{controlPoint(step)}</p>}
-                      <p>{step.note}</p>
-                    </div>
+                    <ReactionDetails step={step} index={current} />
                     <Junctions routeKey={key} ids={[...step.outputs, ...step.inputs]} follow={open} />
                     <details>
                       <summary>读图提示与通路总收支</summary>

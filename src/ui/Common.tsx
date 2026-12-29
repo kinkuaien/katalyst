@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import type { ReactNode, ButtonHTMLAttributes } from 'react'
-import { X, ChevronLeft, ChevronRight, ArrowUpRight, ExternalLink } from 'lucide-react'
+import { Moon, Sun, X, ChevronLeft, ChevronRight, ArrowUpRight, ExternalLink } from 'lucide-react'
 import { useApp } from './context'
 import { adjacent, reference } from '../domain/catalog'
 import type { Reaction } from '../domain/types'
@@ -16,6 +16,14 @@ export function Icon({
     <button className={'icon ' + className} aria-label={label} title={label} type="button" {...props}>
       {children}
     </button>
+  )
+}
+export function ThemeKey() {
+  const { night, toggleTheme } = useApp()
+  return (
+    <Icon className="theme-key" label={night ? '切换到日间模式' : '切换到夜间模式'} onClick={toggleTheme}>
+      {night ? <Sun /> : <Moon />}
+    </Icon>
   )
 }
 export function Logo() {
@@ -102,10 +110,13 @@ export function ModalBox({
   const ref = useRef<HTMLDialogElement>(null)
   const { show } = useApp()
   const cancel = close ?? (() => show(null))
-  useEffect(() => {
+  // Restore a saved full-screen atlas before the home screen is painted.
+  useLayoutEffect(() => {
     const el = ref.current!
     const prev = document.activeElement
     el.showModal()
+    // Enter a full-screen sheet at its heading, not on an unrelated action.
+    el.querySelector<HTMLElement>('.modal-head h2[tabindex]')?.focus({ preventScroll: true })
     return () => {
       el.close()
       if (prev instanceof HTMLElement && prev.isConnected) prev.focus({ preventScroll: true })
@@ -129,7 +140,7 @@ export function ModalBox({
       }}
     >
       <div className="modal-head">
-        <h2>{title}</h2>
+        <h2 tabIndex={extra === 'network-dialog' ? -1 : undefined}>{title}</h2>
         {actions}
         <Icon label="关闭对话框" onClick={cancel}>
           <X />

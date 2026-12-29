@@ -5,7 +5,10 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.View;
 import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.webkit.*;
 import android.widget.Toast;
 import java.io.*;
@@ -21,8 +24,13 @@ public final class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        if (Build.VERSION.SDK_INT < 35) {
+            WindowManager.LayoutParams params = getWindow().getAttributes();
+            params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(params);
+        }
         web = new WebView(this);
-        web.setBackgroundColor(0xff10171f);
+        applyAppearance(getPreferences(MODE_PRIVATE).getBoolean("night", false));
         android.widget.FrameLayout frame = new android.widget.FrameLayout(this);
         frame.addView(web, new android.widget.FrameLayout.LayoutParams(-1, -1));
         if (Build.VERSION.SDK_INT >= 35) {
@@ -76,7 +84,38 @@ public final class MainActivity extends Activity {
         web.loadUrl(HOME);
     }
 
+    @SuppressWarnings("deprecation")
+    private void applyAppearance(boolean night) {
+        int surface = night ? 0xff142530 : 0xffffffff;
+        web.setBackgroundColor(surface);
+        getWindow().getDecorView().setBackgroundColor(surface);
+        if (Build.VERSION.SDK_INT < 35) {
+            getWindow().setStatusBarColor(surface);
+            getWindow().setNavigationBarColor(surface);
+        }
+        if (Build.VERSION.SDK_INT >= 30) {
+            int flags = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                    | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            WindowInsetsController controller = getWindow().getInsetsController();
+            if (controller != null) controller.setSystemBarsAppearance(night ? 0 : flags, flags);
+        } else {
+            int flags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            View decor = getWindow().getDecorView();
+            int current = decor.getSystemUiVisibility();
+            decor.setSystemUiVisibility(night ? current & ~flags : current | flags);
+        }
+    }
+
     public final class Exporter {
+        @JavascriptInterface public boolean nightMode() {
+            return getPreferences(MODE_PRIVATE).getBoolean("night", false);
+        }
+        @JavascriptInterface public void setNightMode(boolean night) {
+            getPreferences(MODE_PRIVATE).edit().putBoolean("night", night).apply();
+            runOnUiThread(() -> {
+                if (!isFinishing() && !isDestroyed()) applyAppearance(night);
+            });
+        }
         @JavascriptInterface public void exportJSON(String json) {
             runOnUiThread(() -> {
                 if (pending != null || isFinishing() || isDestroyed()) return;

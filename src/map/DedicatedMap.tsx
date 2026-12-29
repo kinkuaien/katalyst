@@ -20,12 +20,12 @@ import { useApp, pad } from '../ui/context'
 import { Icon } from '../ui/Common'
 import { pending } from '../domain/session'
 import { MapTools, Junctions } from './MapKey'
-import { controlPoint } from './marks'
+import { ReactionDetails } from './ReactionDetails'
 import { SugarLab } from './SugarLab'
 import { planFor } from './plans'
 import { arrange } from './plans/geometry'
 import { RouteLocator } from './RouteLocator'
-import { RouteDrawing, term, layerOptions, masks } from './RouteDrawing'
+import { RouteDrawing, layerOptions, masks } from './RouteDrawing'
 import { useRouteCamera, minZoom, maxZoom } from './useRouteCamera'
 
 type Route = (typeof routes)[number]
@@ -113,7 +113,6 @@ export function DedicatedMap({ route, practice }: { route: Route; practice: bool
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
   })
-  const label = (ids: string[]) => ids.map((id) => term(id, m.lang)).join(' + ')
   const inputs = map.gates[current].inputs
     .map((i) => {
       const hidden = mask.slots[i]
@@ -348,16 +347,7 @@ export function DedicatedMap({ route, practice }: { route: Route; practice: bool
             />
           ) : (
             <>
-              <small>
-                第 {current + 1} 步　·　{step.place}　·　×{step.runs}
-              </small>
-              <h3 aria-live="polite">
-                {label(step.inputs)} {step.rev ? '⇌' : '→'} {label(step.outputs)}
-              </h3>
-              <b>{[...new Set(step.cat.slice(0, 2))].join(' · ')}</b>
-              <p className="step-flow">{step.flow}</p>
-              {controlPoint(step) && <p className="step-regulation">{controlPoint(step)}</p>}
-              <p>{step.note}</p>
+              <ReactionDetails step={step} index={current} />
               <button className="primary" onClick={() => study(key, 'tour', current)}>
                 <Orbit size={17} />
                 观看这一步

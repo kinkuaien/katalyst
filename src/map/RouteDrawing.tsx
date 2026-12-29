@@ -3,7 +3,7 @@ import { molecule, type SugarStep } from '../data/sugars'
 import { hiddenFields } from '../domain/rebuild'
 import type { Language, MapDrill, SugarRound } from '../domain/types'
 import { pad, useApp } from '../ui/context'
-import { pens as palette, controlPoint, changeType, poolMark } from './marks'
+import { screenPens as palette, controlPoint, changeType, poolMark } from './marks'
 import { Carbon } from './Diagram'
 import { printExtent, inkPath, outletPath, type Box, type RouteLayout } from './plans/geometry'
 
@@ -120,8 +120,8 @@ export function RouteDrawing({
             return (
               <g key={i}>
                 <title>{title}</title>
-                <polyline points={d} stroke="#ae4242" strokeWidth={5} />
-                <polyline points={d} stroke="white" strokeWidth={2} />
+                <polyline points={d} stroke="var(--wire-control)" strokeWidth={5} />
+                <polyline points={d} stroke="var(--paper)" strokeWidth={2} />
               </g>
             )
           })}
@@ -169,11 +169,26 @@ export function RouteDrawing({
           <path
             key={o.key}
             d={outletPath(o, extents)}
-            stroke="#63747b"
+            stroke="var(--print-meta)"
             strokeWidth={1.5}
             strokeDasharray="4 4"
           />
         ))}
+        {selected &&
+          !practice &&
+          map.lines.map((line, i) =>
+            line.step === active && line.kind === 'material' ? (
+              <path
+                key={'wash-' + i}
+                d={inkPath(line, extents)}
+                fill="none"
+                stroke={regulated(active) ? palette.key : 'var(--mint)'}
+                strokeWidth={12}
+                opacity={0.13}
+                strokeLinecap="round"
+              />
+            ) : null,
+          )}
         {map.lines.map((line, i) => {
           const { step, port, kind } = line
           const selected = step === active

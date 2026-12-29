@@ -1,10 +1,26 @@
 import { memo } from 'react'
 import type { Memory } from '../domain/types'
 import { routes } from '../data/routes'
-import { ink } from './marks'
+import { ink as paperInk, screenInk } from './marks'
 import { network, boundary, pageSize, typography } from './network'
 const { width, height } = pageSize
 const symbols = ['base', 'key', 'flow', 'material', 'signal', 'shared', 'quiet'] as const
+const screenType = {
+  title: screenInk.key,
+  chapter: screenInk.key,
+  location: screenInk.key,
+  molecule: screenInk.base,
+  enzyme: screenInk.base,
+  entry: 'var(--ink)',
+  note: screenInk.quiet,
+  aside: screenInk.quiet,
+  branch: screenInk.branch,
+  shared: screenInk.shared,
+  key: screenInk.key,
+  signal: screenInk.signal,
+  flow: screenInk.flow,
+  material: screenInk.material,
+} satisfies Record<keyof typeof typography, string>
 type Options = {
   training?: Memory
   selected?: string
@@ -15,6 +31,8 @@ type Options = {
 // All text and pens are native SVG, so the same drawing remains sharp when
 // magnified or viewed as a standalone vector page.
 export const NetworkPage = memo(function NetworkPage({ selected, open, locate, training }: Options) {
+  const ink = open ? screenInk : paperInk
+  const surface = open ? 'var(--paper)' : 'white'
   return (
     <svg
       className="network-sheet"
@@ -51,10 +69,10 @@ export const NetworkPage = memo(function NetworkPage({ selected, open, locate, t
             </marker>
           ))}
       </defs>
-      <rect width={width} height={height} fill="white" />
+      <rect width={width} height={height} fill={open ? 'transparent' : surface} />
       <g fill="none" aria-hidden="true">
-        <path d={boundary} stroke="#ae4242" strokeWidth={7} />
-        <path d={boundary} stroke="white" strokeWidth={3} />
+        <path d={boundary} stroke={open ? 'var(--wire-control)' : '#ae4242'} strokeWidth={7} />
+        <path d={boundary} stroke={surface} strokeWidth={3} />
         {network.lines.map(({ d, color, both, dotted, end }, i) => {
           const marker = 'url(#network-' + color + ')'
           return (
@@ -62,7 +80,7 @@ export const NetworkPage = memo(function NetworkPage({ selected, open, locate, t
               key={i}
               className="network-line"
               d={d}
-              stroke={training ? '#a3b3bf' : ink[color]}
+              stroke={training ? 'var(--wire-faint)' : ink[color]}
               strokeWidth={training ? 1.9 : color === 'key' ? 2.6 : dotted ? 1.7 : 2}
               strokeLinejoin="round"
               strokeDasharray={dotted ? '5 5' : undefined}
@@ -86,13 +104,14 @@ export const NetworkPage = memo(function NetworkPage({ selected, open, locate, t
                 width={36}
                 height={12}
                 rx="6"
-                fill="#99aeb7"
+                fill="var(--wire-faint)"
               />
             )
           else return null
         }
         const round = key ? training?.sugarRounds?.[key] : undefined
-        const [size, weight, color] = typography[style]
+        const [size, weight, printColour] = typography[style]
+        const color = open ? screenType[style] : printColour
         const span = Math.ceil(([...text].reduce((n, c) => n + (/[ -~]/.test(c) ? 0.57 : 1), 0) * size) / 2)
         const entry = key ? routes.find((r) => r.key === key) : undefined
         const focused = !!key && key === selected
@@ -134,11 +153,15 @@ export const NetworkPage = memo(function NetworkPage({ selected, open, locate, t
                 y={y - 18}
                 width={span * 2 + 12}
                 height={37}
-                fill={focused ? '#ffecac' : 'transparent'}
+                rx={6}
+                fill={!open ? 'transparent' : focused ? 'var(--mark)' : 'var(--honey)'}
+                fillOpacity={focused ? 1 : 0.54}
+                stroke={focused ? 'var(--marker)' : 'none'}
+                strokeWidth={2}
               />
               <path
                 d={'M' + (x - span) + ' ' + (y + 14) + 'h' + 2 * span}
-                stroke="#aa801b"
+                stroke={open ? 'var(--marker)' : '#aa801b'}
                 strokeWidth={2.3}
               />
               {round && (
@@ -146,7 +169,7 @@ export const NetworkPage = memo(function NetworkPage({ selected, open, locate, t
                   d={
                     'M' + (x - span) + ' ' + (y + 14) + 'h' + (2 * span * round.index) / round.order.length
                   }
-                  stroke="#007660"
+                  stroke="var(--mint)"
                   strokeWidth={4}
                 />
               )}
@@ -156,7 +179,13 @@ export const NetworkPage = memo(function NetworkPage({ selected, open, locate, t
         return (
           <g key={i}>
             {style === 'aside' && (
-              <rect x={x - span - 7} y={y - 14} width={span * 2 + 14} height={28} fill="#ecf0f1" />
+              <rect
+                x={x - span - 7}
+                y={y - 14}
+                width={span * 2 + 14}
+                height={28}
+                fill={open ? 'var(--soft)' : '#ecf0f1'}
+              />
             )}
             {label}
           </g>

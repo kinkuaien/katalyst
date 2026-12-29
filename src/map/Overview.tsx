@@ -88,7 +88,7 @@ export function Overview() {
               refY="5"
               orient="auto"
             >
-              <path d="M0 0L10 5L0 10Z" fill="#20282e" />
+              <path d="M0 0L10 5L0 10Z" fill="var(--print-ink)" />
             </marker>
             <marker
               id="key-arrow"
@@ -99,7 +99,7 @@ export function Overview() {
               refY="5"
               orient="auto"
             >
-              <path d="M0 0L10 5L0 10Z" fill="#ad302d" />
+              <path d="M0 0L10 5L0 10Z" fill="var(--print-key)" />
             </marker>
           </defs>
           <rect x="530" y="7" width="542" height="343" className="mitochondrial" />
@@ -148,7 +148,7 @@ export function Overview() {
           </text>
           <path
             d="M466 67H488Q550 67 550 129V158"
-            stroke="#14668a"
+            stroke="var(--print-blue)"
             strokeWidth="2.4"
             fill="none"
             strokeDasharray="5 5"

@@ -29,6 +29,8 @@ export interface Context {
   revise: Revise
   modal: Modal
   show: (modal: Modal) => void
+  night: boolean
+  toggleTheme: () => void
   small: boolean
   rail: boolean
   toggleRail: () => void

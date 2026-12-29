@@ -160,6 +160,7 @@ function Challenge() {
   )
 }
 function Settings() {
+  const { night, toggleTheme } = useApp()
   const { m, saving, offline, revise, restore } = useApp()
   const [preview, previewData] = useState<Memory>()
   const [error, fail] = useState('')
@@ -290,6 +291,10 @@ function Settings() {
           {error}
         </p>
       )}
+      <label className="switch-line">
+        夜间模式
+        <input type="checkbox" checked={night} onChange={toggleTheme} />
+      </label>
       <label className="switch-line">
         减弱动效
         <input

@@ -88,6 +88,11 @@ function Molecule({ n, compact }: { n: Position; compact: boolean }) {
           !n.from ||
           canReveal(s, n.from)))
   const focus = m.focus === n.met
+  const code = m.selected[path.id]
+  const current = !s && !m.focus && steps[code]
+  // GAP appears both immediately after the split and in the combined pool.
+  const outgoing = current && current.outputs.includes(n.met) && (n.from === code || path.anchor === n.met)
+  const incoming = current && current.inputs.includes(n.met) && (n.met !== 'gap' || n.key === 'pool')
   const unit = (s?.scope ?? m.scope) === 'unit'
   const qty = unit && !n.key.includes('pool') ? 1 : (n.count ?? 1)
   const name = termName(molecule, m.lang)
@@ -123,6 +128,7 @@ function Molecule({ n, compact }: { n: Position; compact: boolean }) {
         special ? 'terminal' : '',
         !s ? poolMark(n.met) : '',
         focus ? 'focus' : '',
+        outgoing ? 'reaction-out' : incoming ? 'reaction-in' : '',
         n.narrow ? 'narrow' : '',
         !visible ? 'masked' : '',
       ].join(' ')}
@@ -201,6 +207,9 @@ function Arrows({ code, link }: EdgeProps) {
       fill="none"
       strokeWidth={selected ? 2.9 : 1.9}
     >
+      {selected &&
+        shown &&
+        link.d.map((d, i) => <path key={'wash-' + i} d={d} strokeWidth={12} opacity={0.12} />)}
       {link.d.map((d, i) => (
         <path
           key={i}

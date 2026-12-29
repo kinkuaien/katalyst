@@ -13,14 +13,28 @@ export const ink = {
   signal: '#856000',
   quiet: '#4c5d66',
 }
-export const pens = {
+// Resolve interactive glyphs at paint time so the same study remains open
+// while switching colours. Printed maps always use the literal inks above.
+export const screenInk: Record<keyof typeof ink, string> = {
+  base: 'var(--print-ink)',
+  key: 'var(--print-key)',
+  flow: 'var(--print-energy)',
+  material: 'var(--print-blue)',
+  branch: 'var(--print-branch)',
+  shared: 'var(--print-shared)',
+  signal: 'var(--print-gold)',
+  quiet: 'var(--print-meta)',
+}
+const wirePalette = (ink: typeof screenInk) => ({
   base: ink.base,
   key: ink.key,
   signal: ink.signal,
   carrier: ink.shared,
   context: ink.material,
   quiet: ink.quiet,
-}
+})
+export const pens = wirePalette(ink)
+export const screenPens = wirePalette(screenInk)
 export function regulation(code: string) {
   return reaction(code)
     .regulations.map(

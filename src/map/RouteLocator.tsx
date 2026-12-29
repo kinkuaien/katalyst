@@ -99,7 +99,7 @@ export function RouteLocator({ map, width, height, current, choices, locate, off
       <svg width={tw} height={th} aria-hidden="true">
         <g transform={'translate(' + X(0) + ' ' + Y(0) + ') scale(' + scale + ')'}>
           {map.lines.map((wire, i) => (
-            <path key={i} d={wire.path} stroke="#414c55" strokeWidth={1 / scale} fill="none" />
+            <path key={i} d={wire.path} stroke="var(--print-meta)" strokeWidth={1 / scale} fill="none" />
           ))}
           {map.pools.map(({ box: b }, i) => (
             <rect
@@ -109,7 +109,7 @@ export function RouteLocator({ map, width, height, current, choices, locate, off
               width={b.w}
               height={b.h}
               rx="12"
-              fill="#445763"
+              fill="var(--print-ink)"
             />
           ))}
         </g>
@@ -118,12 +118,19 @@ export function RouteLocator({ map, width, height, current, choices, locate, off
           y={Y(-y / zoom)}
           width={(scale * width) / zoom}
           height={(scale * height) / zoom}
-          fill="#00816d15"
-          stroke="#0c786a"
+          fill="var(--mint)"
+          fillOpacity={0.09}
+          stroke="var(--mint)"
           strokeWidth={1.2}
           rx="2"
         />
-        <circle cx={X(currentBox.x)} cy={Y(currentBox.y)} r="3.5" fill="#ac2926" stroke="#ffffff" />
+        <circle
+          cx={X(currentBox.x)}
+          cy={Y(currentBox.y)}
+          r="3.5"
+          fill="var(--print-key)"
+          stroke="var(--paper)"
+        />
       </svg>
     </button>
   )

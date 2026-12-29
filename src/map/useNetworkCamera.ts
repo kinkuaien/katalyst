@@ -7,6 +7,7 @@ import {
   atlas,
   atlasMin,
   atlasMax,
+  detailScale,
   nearestGate,
   nearViewport,
   paperView,
@@ -34,8 +35,16 @@ function routeView(site: Site, w: number, h: number) {
     y: h / 2 - ((site.top + site.bottom) / 2) * zoom,
   }
 }
-function readableStep(site: Site, w: number, h: number, current: number) {
-  const local = framing(site.map, w, h, current)
+function readableStep(site: Site, w: number, h: number, current: number, resized?: Viewport) {
+  // When rotating, start at the saved scale and centre. Move only as far
+  // as needed to keep the current reaction clear of the inspector.
+  const local = resized
+    ? {
+        zoom: resized.zoom * site.scale,
+        x: resized.x + site.x * resized.zoom,
+        y: resized.y + site.y * resized.zoom,
+      }
+    : framing(site.map, w, h, current)
   // A wide junction can place the gate near one edge. Fit its own labels
   // before trying to include adjacent steps. Leave very distant branches
   // pannable instead of shrinking every touch target to a few pixels.
@@ -51,7 +60,10 @@ function readableStep(site: Site, w: number, h: number, current: number) {
   }
   const horizontal = extent(all, 'x', 'w'),
     vertical = extent(all, 'y', 'h')
-  const zoom = Math.max(0.5, Math.min(local.zoom, (w - 16) / horizontal.span, (h - 16) / vertical.span))
+  const zoom = Math.min(
+    local.zoom,
+    Math.max(0.5, Math.min((w - 16) / horizontal.span, (h - 16) / vertical.span)),
+  )
   const place = (p: number, span: number, whole: typeof horizontal, core: typeof horizontal) => {
     const visible = whole.span * zoom <= span - 15 ? whole : core
     const ideal = span / 2 - ((span / 2 - p) * zoom) / local.zoom
@@ -145,7 +157,8 @@ export function useNetworkCamera(pos: NetworkPosition, site: Site, current: numb
       const gate = site.map.gates[current].box
       const x = (site.x + gate.x * site.scale) * next.zoom + next.x,
         y = (site.y + gate.y * site.scale) * next.zoom + next.y
-      if (Math.min(x, w - x, y, h - y) < 12) next = readableStep(site, w, h, current)
+      if (next.zoom * site.scale >= detailScale) next = readableStep(site, w, h, current, next)
+      else if (Math.min(x, w - x, y, h - y) < 12) next = readableStep(site, w, h, current)
     }
     const view = restrict(next, w, h)
     void flow.setViewport(view)

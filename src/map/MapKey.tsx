@@ -3,7 +3,7 @@ import { molecule } from '../data/sugars'
 import { paths } from '../domain/catalog'
 import { ModalBox } from '../ui/Common'
 import { useApp } from '../ui/context'
-import { connections, poolMark, ink } from './marks'
+import { connections, poolMark, screenInk as ink } from './marks'
 
 export function MapTools() {
   const { show } = useApp()

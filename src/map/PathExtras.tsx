@@ -28,7 +28,7 @@ export function RingCenter() {
           cy="146"
           r="140"
           fill="none"
-          stroke="#b8c9c9"
+          stroke="var(--stroke)"
           strokeWidth="1"
           strokeDasharray="1 6"
         />
@@ -42,7 +42,7 @@ export function RingCenter() {
               cx={146 + 140 * Math.sin(a)}
               cy={146 - 140 * Math.cos(a)}
               r={selected ? 5.5 : 3.1}
-              fill={complete || selected ? '#00685d' : '#9faeb0'}
+              fill={complete || selected ? 'var(--mint)' : 'var(--wire-faint)'}
             />
           )
         })}
@@ -104,19 +104,29 @@ export function BridgeNotes() {
     <>
       <div className="membrane-zone" />
       <svg className="transport" aria-hidden="true" viewBox="0 0 800 722">
-        <path d="M12 155H383M417 155H788V709H12V155" fill="none" stroke="#ae4242" strokeWidth="1.75" />
-        <path d="M18 161H383M417 161H782V703H18V161" fill="none" stroke="#ae4242" strokeWidth="1.5" />
-        <path d="M383 140V176M417 140V176" stroke="#ac3535" strokeWidth="2" />
+        <path
+          d="M12 155H383M417 155H788V709H12V155"
+          fill="none"
+          stroke="var(--wire-control)"
+          strokeWidth="1.75"
+        />
+        <path
+          d="M18 161H383M417 161H782V703H18V161"
+          fill="none"
+          stroke="var(--wire-control)"
+          strokeWidth="1.5"
+        />
+        <path d="M383 140V176M417 140V176" stroke="var(--print-key)" strokeWidth="2" />
         <path
           d="M400 88V216"
           fill="none"
-          stroke="#14668a"
+          stroke="var(--print-blue)"
           strokeWidth="2.4"
           strokeDasharray="5 4"
           markerEnd={visible ? 'url(#arrow-matter)' : undefined}
         />
         {visible && (
-          <g fill="none" stroke="#14668a" strokeWidth="1.8">
+          <g fill="none" stroke="var(--print-blue)" strokeWidth="1.8">
             <path d="M177 318H345Q394 318 400 365M177 474H345Q394 474 400 424" strokeDasharray="4 5" />
             <path
               d="M414 346C450 322 463 318 498 318H626M414 444C450 470 463 474 498 474H626"
@@ -194,9 +204,9 @@ export function Membrane() {
   if (!canReveal(session, 'T06') || !active('regulation')) return null
   return (
     <g>
-      <path d="M56 577C45 666 125 723 183 715" fill="none" stroke="#ae4242" strokeWidth="6" />
-      <path d="M56 577C45 666 125 723 183 715" fill="none" stroke="#ffffff" strokeWidth="3" />
-      <text x="32" y="735" fill="#9d332f" fontSize="15" textAnchor="start">
+      <path d="M56 577C45 666 125 723 183 715" fill="none" stroke="var(--wire-control)" strokeWidth="6" />
+      <path d="M56 577C45 666 125 723 183 715" fill="none" stroke="var(--paper)" strokeWidth="3" />
+      <text x="32" y="735" fill="var(--print-key)" fontSize="15" textAnchor="start">
         内膜 · II
       </text>
     </g>

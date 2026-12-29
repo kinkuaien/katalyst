@@ -1,15 +1,18 @@
 import { createRoot } from 'react-dom/client'
+import { loadTheme } from './ui/appearance'
 import { App } from './App'
 import { load } from './storage'
 import '@xyflow/react/dist/base.css'
+import './palette.css'
 import './style.css'
 import './map/dedicated.css'
 import './map/print.css'
 import './map/network.css'
+import './map/reading.css'
 
 const root = createRoot(document.getElementById('root')!)
-load()
-  .then((memory) => root.render(<App initial={memory} />))
+Promise.all([load(), loadTheme()])
+  .then(([memory, night]) => root.render(<App initial={memory} initialNight={night} />))
   .catch((e) => {
     root.render(
       <main className="failed">

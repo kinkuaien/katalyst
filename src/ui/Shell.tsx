@@ -25,7 +25,7 @@ import {
   RotateCcw,
   TriangleAlert,
 } from 'lucide-react'
-import { Glyph, Icon, Logo, ModalBox } from './Common'
+import { Glyph, Icon, Logo, ModalBox, ThemeKey } from './Common'
 import { useApp, modeName, offlineNames } from './context'
 import { paths, program } from '../domain/catalog'
 import { dueEvents, examDays, independentEnzymes, resume, pending } from '../domain/session'
@@ -94,6 +94,7 @@ export function Header() {
           <Languages size={18} />
           <span>{m.lang === 'bi' ? '双语' : m.lang === 'en' ? 'EN' : '中文'}</span>
         </button>
+        <ThemeKey />
         <Icon label="设置" onClick={() => show('settings')}>
           <Settings />
         </Icon>

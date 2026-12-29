@@ -13,7 +13,7 @@
   B00000000000000000000013 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KatalystChecks.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
   B00000000000000000000020 = {isa = PBXNativeTarget; buildConfigurationList = B00000000000000000000021; buildPhases = (B00000000000000000000023,B00000000000000000000024,); buildRules = (); dependencies = (); name = KatalystChecks; productName = KatalystChecks; productReference = B00000000000000000000013; productType = "com.apple.product-type.bundle.ui-testing"; };
   B00000000000000000000021 = {isa = XCConfigurationList; buildConfigurations = (B00000000000000000000022,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
-  B00000000000000000000022 = {isa = XCBuildConfiguration; buildSettings = { GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = app.katalyst.checks; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = 2; }; name = Debug; };
+  B00000000000000000000022 = {isa = XCBuildConfiguration; buildSettings = { GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = app.katalyst.checks; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Debug; };
   B00000000000000000000023 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (B00000000000000000000025,); runOnlyForDeploymentPostprocessing = 0; };
   B00000000000000000000024 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
   B00000000000000000000025 = {isa = PBXBuildFile; fileRef = B00000000000000000000012; };

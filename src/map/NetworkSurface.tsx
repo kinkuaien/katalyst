@@ -14,7 +14,7 @@ import {
 import { NetworkPage } from './NetworkPage'
 import { masks, RouteDrawing } from './RouteDrawing'
 import { RouteLocator } from './RouteLocator'
-import { ink, poolMark } from './marks'
+import { screenInk as ink, poolMark } from './marks'
 import { inkPath, type Box } from './plans/geometry'
 import { pageSize } from './network'
 
@@ -58,7 +58,7 @@ const Sketch = memo(function Sketch({
     const short = names && !practice ? molecule(id).short : ''
     const label = short.length <= 10 ? short : ''
     const mark = !practice ? poolMark(id) : ''
-    const color = mark ? ink[mark] : '#2f4854'
+    const color = mark ? ink[mark] : 'var(--print-ink)'
     const weight = Array.from(label).reduce((n, c) => n + (/[ -~]/.test(c) ? 0.65 : 1), 0)
     const size = Math.min(36, 172 / weight)
     return { label, color, box, size, w: label ? size * weight + 12 : 86, h: label ? size + 6 : 24 }
@@ -99,7 +99,7 @@ const Sketch = memo(function Sketch({
               <polyline
                 key={i}
                 points={outline.map((p) => p.join(',')).join(' ')}
-                stroke="#be6f69"
+                stroke="var(--wire-control)"
                 strokeWidth={6}
               />
             ))}
@@ -107,7 +107,7 @@ const Sketch = memo(function Sketch({
             <path
               key={i}
               d={inkPath(line, extent)}
-              stroke={line.kind === 'material' || practice ? '#475e6b' : '#927147'}
+              stroke={line.kind === 'material' || practice ? 'var(--print-meta)' : 'var(--print-gold)'}
               strokeWidth={6}
               strokeDasharray={line.kind === 'material' || practice ? undefined : '11 11'}
             />
@@ -122,7 +122,7 @@ const Sketch = memo(function Sketch({
               textAnchor="middle"
               fontSize={size}
               fontWeight={650}
-              stroke="#fff"
+              stroke="var(--paper)"
               strokeWidth="6"
               paintOrder="stroke"
               fill={color}
@@ -139,8 +139,8 @@ const Sketch = memo(function Sketch({
             cx={b.x}
             cy={b.y}
             r={current === i ? 21 : 14}
-            fill={current === i ? '#ac312e' : 'white'}
-            stroke={current === i ? '#ac312e' : '#147661'}
+            fill={current === i ? 'var(--print-key)' : 'var(--paper)'}
+            stroke={current === i ? 'var(--print-key)' : 'var(--mint)'}
             strokeWidth={5}
           />
         ))}
@@ -196,7 +196,7 @@ function SharedPools({ site }: { site: Site }) {
             key={o.key}
             d={`M${x} ${y}C${(x + tx) / 2} ${y} ${(x + tx) / 2} ${ty} ${tx} ${ty}`}
             fill="none"
-            stroke="#9169a7"
+            stroke="var(--print-shared)"
             strokeWidth={1.35}
             vectorEffect="non-scaling-stroke"
             strokeDasharray="4 5"

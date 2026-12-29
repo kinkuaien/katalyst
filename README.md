@@ -1,10 +1,29 @@
 # katalyst
 
-[打开网页版](https://katalyst-3ff.pages.dev/) · [下载安装包和完整离线版](https://github.com/kinkuaien/katalyst/releases/latest) · [项目方案](docs/策划/katalyst%20项目方案.md) · [开发与验收](docs/策划/开发与验收.md) · [手机截图](docs/验收) · [更新日志](CHANGELOG.md)
+[打开网页版](https://katalyst-3ff.pages.dev/) · [项目方案](https://github.com/kinkuaien/katalyst/blob/main/docs/策划/katalyst%20项目方案.md) · [开发与验收](https://github.com/kinkuaien/katalyst/blob/main/docs/策划/开发与验收.md) · [界面截图与验证](https://github.com/kinkuaien/katalyst/blob/main/docs/验收/README.md) · [更新日志](CHANGELOG.md)
 
-Android 可直接安装 APK。iPhone 和 iPad 共用未签名 IPA，需自行签名。完整压缩包解压后可直接打开 HTML，也可用其中的 web 目录部署网站。根目录中的 SVG 是总图，`maps` 目录中的 55 张 SVG 详图可单独阅读和打印。只需要图谱时，可在发行页下载 `katalyst v0.13.0.maps.zip`。
+katalyst 用一张可缩放的代谢关系总图连接 55 条通路、669 个学习步骤。先沿箭头读反应，再遮住中间物、酶或辅因子，在原位填回答案。浏览、练习、考试和复习均可离线使用。
 
-当前版本为 **katalyst v0.13.0**。打开即见糖酵解十步图，默认选中第 3 步 PFK-1。左侧「代谢通路」列出全部 55 条路线。点「全程地图」查看 19 个反应如何衔接。
+## 下载 katalyst v0.14.0
+
+| 平台或内容 | 下载 | 使用方法 |
+| --- | --- | --- |
+| Android 9 及以上 | [已签名 APK](https://github.com/kinkuaien/katalyst/releases/download/v0.14.0/katalyst.v0.14.0.apk) | 通用包，直接安装 |
+| iPhone 和 iPad | [未签名 IPA](https://github.com/kinkuaien/katalyst/releases/download/v0.14.0/katalyst.v0.14.0.ipa) | iOS 或 iPadOS 16 及以上，arm64，签名后安装 |
+| iPad 的 Swift Playground | [SwiftPM 项目](https://github.com/kinkuaien/katalyst/releases/download/v0.14.0/katalyst.v0.14.0.swiftpm.zip) | 解压，用 Swift Playground 打开 |
+| 电脑离线学习 | [单文件 HTML](https://github.com/kinkuaien/katalyst/releases/download/v0.14.0/katalyst.v0.14.0.html) | 下载后用浏览器打开 |
+| 阅读与打印 | [总图 SVG](https://github.com/kinkuaien/katalyst/releases/download/v0.14.0/katalyst.v0.14.0.svg) · [全部 56 张图](https://github.com/kinkuaien/katalyst/releases/download/v0.14.0/katalyst.v0.14.0.maps.zip) | 图谱包包含总图和 55 张详图 |
+| 完整发行包 | [完整 ZIP](https://github.com/kinkuaien/katalyst/releases/download/v0.14.0/katalyst.v0.14.0.zip) · [校验值](https://github.com/kinkuaien/katalyst/releases/download/v0.14.0/SHA256SUMS) | 含离线网页、安装包、图谱、源码和局域网启动器 |
+
+打开即见糖酵解十步图，默认选中第 3 步 PFK-1。左侧「代谢通路」列出全部 55 条路线。点「全程地图」查看 19 个反应如何衔接。
+
+## 日间和夜间配色
+
+首次打开使用浅灰蓝底色。点顶栏或总图里的月亮切换到夜间模式，点太阳切换回日间模式。窄屏手机也可以在「设置」里开关「夜间模式」。配色保存在当前设备的应用或浏览器中，独立于学习备份。切换时保留缩放位置、当前题和草稿。导出的 SVG 仍使用适合打印的白底。
+
+| 日间 · 糖酵解第 3 步 | 夜间 · 同一反应 |
+| --- | --- |
+| ![浅灰蓝底的糖酵解详图](docs/验收/katalyst%20v0.14.0/日间/katalyst%20v0.14.0.png) | ![深蓝灰底的糖酵解详图](docs/验收/katalyst%20v0.14.0/夜间/katalyst%20v0.14.0.png) |
 
 ## 代谢通路
 
@@ -123,15 +142,15 @@ Android 可直接安装 APK。iPhone 和 iPad 共用未签名 IPA，需自行签
 
 ## 手机和平板安装
 
-- Android 9 及以上可安装已签名的 `katalyst v0.13.0.apk`。建议先更新 Android System WebView。应用未申请联网权限。
-- iPhone 和 iPad 共用 `katalyst v0.13.0.ipa`，需 iOS 或 iPadOS 16 及以上。此包未签名，须用适用于设备的证书和描述文件签名后安装。
+- Android 9 及以上可安装已签名的 [katalyst v0.14.0.apk](https://github.com/kinkuaien/katalyst/releases/download/v0.14.0/katalyst.v0.14.0.apk)。建议先更新 Android System WebView。应用未申请联网权限。
+- iPhone 和 iPad 共用 [katalyst v0.14.0.ipa](https://github.com/kinkuaien/katalyst/releases/download/v0.14.0/katalyst.v0.14.0.ipa)，需 iOS 或 iPadOS 16 及以上。此包未签名，须用适用于设备的证书和描述文件签名后安装。
 - 安装后可直接从桌面打开，三段练习均可离线使用。各端进度独立。在设置中确认「已保存」后，点「导出记录」，把 JSON 传到新设备，点「恢复备份」并核对预览。恢复会覆盖目标设备进度，先备份已有记录。
 
 ## 其他使用方式
 
 [打开公网版](https://katalyst-3ff.pages.dev/)。用 Safari 添加到主屏幕，从图标联网打开一次，确认显示「可离线启动」。从局域网版迁移请先导出备份。
 
-1. **离线练习**　把 `katalyst v0.13.0.swiftpm.zip` 传到 iPad，在「文件」中轻点解压，用 Apple 的 Swift Playground 打开里面的 `.swiftpm`，点运行。横屏使用，先确认设置中写着本机离线可用。应用和知识库均在包内。每次从同一份项目进入，可保留本机进度。可参考 [Apple 的运行说明](https://support.apple.com/guide/playgrounds-ipad/itc650868b1f/ipados)。
+1. **离线练习**　把 [katalyst v0.14.0.swiftpm.zip](https://github.com/kinkuaien/katalyst/releases/download/v0.14.0/katalyst.v0.14.0.swiftpm.zip) 传到 iPad，在「文件」中轻点解压，用 Apple 的 Swift Playground 打开里面的 `.swiftpm`，点运行。横屏使用，先确认设置中写着本机离线可用。应用和知识库均在包内。每次从同一份项目进入，可保留本机进度。可参考 [Apple 的运行说明](https://support.apple.com/guide/playgrounds-ipad/itc650868b1f/ipados)。
 2. **局域网试用**　在 Mac 双击版本目录中的 `.command`，保持终端打开。在同一可信网络上，用 iPad 扫描终端二维码，或在 Safari 打开显示的网址，点「设置 → 下载 iPad 离线包」或访问路径 `/ipad` 可下载离线包。需要 Mac 安装 Node.js 22.18 以上版本。用 Control + C 停止服务。该服务只读取应用文件和离线包，不提供学习记录、源码或目录浏览。普通 HTTP 地址需要 Mac 在线才能重新打开。
 3. **主屏幕网页**　将 `web` 内全部文件放到自己管理的 HTTPS 静态站点，在 Safari 打开后添加到主屏幕。用新图标联网启动一次，等待设置中显示「可离线启动」。未显示前不要依赖离线冷启动。
 4. **Mac 单文件**　直接用浏览器打开同名 HTML。浏览器的站点或文件存储规则可能不同。文件位置、新版本、设备或入口改变前，先从设置导出记录。
@@ -176,8 +195,9 @@ npm run preview -- --lan
 - `src/data/knowledge.json` 保存三条主地图。扩展路线定义在同目录的 sugars.ts、advanced.ts、nucleotides.ts 和 integration.ts。`src/map/layout.ts` 保存原三张主图的坐标，`src/map/plans/` 保存 55 张详图的反应布局、区室和连接。`src/domain` 包含计量、判题、复习和迁移规则。
 - `npm run export:maps` 可重新生成 SVG 总图及全部通路详图，未嵌入用户学习记录。
 - `npm run check` 会核对每一步与底物、产物的连接，检查分支连通性、闭环锚点、节点重叠和连线穿越。`npm run build` 后执行 `npm run test:maps`，浏览器会在总图和各自的分步详图中分别答完 669 步，核对 55 份收支，并在手机和平板视口验证遮挡位置、触屏缩放和草稿续答。
-- `npm run test:all` 会运行判题、WebKit、Chrome 离线重启、异常恢复与跨版本检查。跨版本测试使用 `releases/` 下的 v0.1.0、v0.9.0、v0.10.0、v0.11.0 和 v0.12.0 的 web 目录，也可通过 `OLD_SITE` 指定首版 web 文件夹。发行验收设置 `REQUIRE_UPGRADE=1` 可阻止跳过这项检查。
+- `npm run build` 后可用 `npm run preview:images` 从空白的 WebKit 环境生成本版截图。`tests/appearance.mjs` 检查总图是否贴合屏幕、日夜配色、图例、步骤定位和练习恢复。
+- `npm run test:all` 会运行判题、WebKit、Chrome 离线重启、异常恢复与跨版本检查。跨版本测试使用 `releases/` 下的 v0.1.0、v0.9.0、v0.10.0、v0.11.0、v0.12.0 和 v0.13.0 的 web 目录，也可通过 `OLD_SITE` 指定首版 web 文件夹。发行验收设置 `REQUIRE_UPGRADE=1` 可阻止跳过这项检查。
 - `tests/answers.mjs` 与单元测试使用独立答案。检查脚本会拒绝来源不完整、系数错误或断开的主链。课程反应式省略部分质子，计量范围只含直接收支。
 - `npm run build` 将运行时依赖、字体、许可与知识打入单文件，并为 PWA 生成可核验的缓存清单。缓存校验与学习记录分开。先用 Xcode 构建 Apple 包，用 JDK 21 和 Android SDK 36（Build Tools 36.0.0）构建 APK。首次构建 APK 时会生成签名密钥，请将 `~/.android/katalyst-signing/` 整个目录加密备份，后续覆盖升级须使用同一密钥。发行前检查两个安装包，然后运行 `npm run release` 留下不可覆盖的版本目录和源码快照。发行脚本使用 Python 3 标准库生成完整包和独立图谱包，保留中文文件名。
 - `ipad` 中的 SwiftUI 容器只加载内置页面。`tests/ipad` 是独立 XCUITest。只对干净的测试模拟器安装和运行，测试会故意产生错题。开发机可在 SwiftPM 项目目录内运行 `xcodebuild -scheme katalyst -destination 'platform=iOS Simulator,id=<设备编号>' -derivedDataPath <临时目录> build`，再用 `xcrun simctl install` 安装，回到源码目录运行 `xcodebuild test -project tests/ipad/KatalystChecks.xcodeproj -scheme KatalystChecks -parallel-testing-enabled NO -destination 'platform=iOS Simulator,id=<设备编号>'`。
-- 实测覆盖 WebKit、Chrome、13 英寸 iPad Air 模拟器。真机上的 Apple Pencil、Swift Playground 解压运行、Safari 添加主屏幕和跨版本保留应用沙盒仍需真机验证。
+- 本版配色在 WebKit、Chrome、Android 14、iPhone 17 和 11 英寸 iPad Air 模拟器上核对过。真机上的 Apple Pencil、Swift Playground 解压运行、Safari 添加主屏幕和跨版本保留应用沙盒仍需真机验证。

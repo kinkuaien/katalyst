@@ -1,0 +1,315 @@
+/* Both inspectors read from the same reaction. The flexible halves also
+   handle long compound names, multiple substrates and a localized label. */
+.reaction-details {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.reaction-meta {
+  color: var(--muted);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.reaction-meta > span {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  min-height: 23px;
+}
+.reaction-meta > :first-child {
+  font-weight: 680;
+  color: var(--mint);
+}
+.route-info .reaction-details h3 {
+  margin: 10px 0 12px;
+  padding: 17px 8px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  text-align: center;
+  font-size: 16px;
+  line-height: 1.42;
+  background: var(--wash);
+  border-radius: 12px;
+}
+.reaction-direction {
+  display: flex;
+  align-items: center;
+  color: var(--mint);
+}
+.reaction-direction > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.reaction-terms {
+  text-wrap: balance;
+}
+.reaction-terms > span,
+.reaction-plus,
+.reaction-short {
+  display: block;
+}
+.reaction-plus {
+  font: 15px/1.25 var(--mono);
+  color: var(--sub);
+}
+.reaction-short {
+  margin-top: 3px;
+  font: 13px/1.35 var(--mono);
+  color: var(--mint);
+}
+.reaction-details dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px 12px;
+  padding: 4px 0 14px;
+  border-bottom: 1px solid var(--line);
+}
+.reaction-details dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+.reaction-details dd {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  font-weight: 650;
+}
+.reaction-details .key-enzyme {
+  color: var(--print-key);
+}
+.reaction-details .step-flow.energy {
+  color: var(--print-energy);
+}
+.reaction-details .step-flow.substance {
+  color: var(--print-blue);
+}
+.route-info .reaction-details .step-regulation {
+  color: var(--print-gold);
+  background: var(--honey);
+  font-weight: 620;
+  width: fit-content;
+  padding: 3px 9px;
+  margin: 12px 0 0;
+  border-radius: 6px;
+}
+.route-info .reaction-details p:last-child {
+  margin: 11px 0;
+  font-size: 14px;
+  line-height: 1.75;
+}
+.route-info .map-links button span {
+  color: var(--print-branch);
+  background: var(--ice);
+  min-width: 49px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  text-align: center;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  max-width: 45%;
+}
+.route-info .map-links button {
+  color: var(--ink);
+  min-height: 41px;
+  padding-block: 5px;
+  font-weight: 580;
+}
+.route-info .map-links button svg {
+  color: var(--muted);
+}
+.route-info .map-links button:hover {
+  color: var(--mint);
+  background: var(--wash);
+}
+.route-info .sugar-lab progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 5px;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 0;
+  color: var(--mint);
+  background: var(--soft);
+}
+.route-info progress::-webkit-progress-bar {
+  background: var(--soft);
+}
+.route-info progress::-webkit-progress-value {
+  background: var(--mint);
+  border-radius: 4px;
+}
+.route-info progress::-moz-progress-bar {
+  background: var(--mint);
+  border-radius: 4px;
+}
+.route-info .sugar-lab progress + p {
+  padding: 10px 12px;
+  background: var(--wash);
+  border-radius: 9px;
+  line-height: 1.45;
+  font-weight: 560;
+}
+.route-info .sugar-lab .question-help {
+  color: var(--muted);
+}
+.route-info .sugar-lab form label:focus-within {
+  color: var(--mint);
+}
+@media (max-width: 800px), (max-height: 540px) {
+  .route-info .reaction-details h3 {
+    font-size: 15px;
+    gap: 5px;
+    padding: 8px 6px;
+    margin: 5px 0 8px;
+    border-radius: 8px;
+  }
+  .reaction-details dl {
+    gap: 4px 10px;
+    padding: 0 0 7px;
+  }
+  .reaction-details dd,
+  .route-info .reaction-details p:last-child {
+    font-size: 14px;
+  }
+  .reaction-short {
+    margin-top: 1px;
+    font-size: 12px;
+  }
+  .route-info .reaction-details .step-regulation {
+    margin-top: 7px;
+  }
+  .route-info .sugar-lab progress + p {
+    padding: 7px 9px;
+  }
+}
+@media (max-height: 680px) and (max-width: 510px) {
+  .reaction-meta {
+    font-size: 11px;
+    gap: 3px 8px;
+  }
+  .reaction-details dd {
+    font-size: 13px;
+  }
+  .route-info .reaction-details h3 {
+    font-size: 14px;
+  }
+}
+
+/* The diagram runs to the edges. A quiet point grid gives a reference when
+   panning without imposing cells on molecular positions. */
+:is(.atlas .map-box, .dedicated-map .fixed-map, .network-map, .free-map) {
+  background-color: var(--paper);
+  background-image: radial-gradient(circle, var(--dot) 0.75px, transparent 1px);
+  background-size: 23px 23px;
+}
+/* Keep the moving viewport on its own layer. Older Android WebViews
+   otherwise leave a strip of the previous frame along the toolbar. */
+.atlas .map-box {
+  contain: paint;
+  transform: translateZ(0);
+  border-block: 1px solid var(--line);
+}
+.network-map .react-flow__attribution,
+.map-box .react-flow__attribution,
+.free-map .react-flow__attribution {
+  background: var(--paper);
+  color: var(--sub);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+.react-flow__attribution a {
+  color: inherit;
+}
+.map-regulator,
+.diagram .regulation,
+.map-zone > span {
+  border-radius: 5px;
+}
+.route-drawing .map-pool.highlight:not(.empty) .pool-name,
+.diagram .reaction-in .mol-text,
+.diagram .reaction-out .mol-text {
+  position: relative;
+  isolation: isolate;
+}
+.route-drawing .map-pool.highlight:not(.empty) .pool-name:before,
+.diagram .reaction-in .mol-text:before,
+.diagram .reaction-out .mol-text:before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -5px -9px;
+  border-radius: 8px;
+  background: var(--wash);
+  box-shadow: inset 0 0 0 1.4px var(--halo);
+}
+.route-drawing .destination.highlight:not(.empty) .pool-name:before,
+.diagram .reaction-out .mol-text:before {
+  background: var(--tea);
+}
+.diagram.compact .mol-text:before {
+  inset: -4px -7px;
+}
+.route-drawing .map-pool.empty {
+  border-radius: 9px;
+}
+.route-drawing .map-pool.empty.highlight {
+  border-style: dashed;
+  background: var(--wash);
+  box-shadow: 0 0 0 4px var(--tea);
+}
+.route-drawing .map-pool.empty.highlight .blank-sign {
+  color: var(--on-mint);
+  background: var(--accent);
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  font-size: 19px;
+  display: grid;
+  place-content: center;
+}
+.route-drawing .gate-caption strong {
+  font-weight: 580;
+}
+.route-drawing .control-step .gate-caption strong,
+.route-drawing .active-step .gate-caption strong {
+  font-weight: 720;
+}
+.diagram .edge-hit.selected .enz > span,
+.route-drawing .map-gate.active-step .gate-caption strong {
+  color: var(--mint);
+}
+.diagram .edge-hit.selected.key-step .enz > span,
+.route-drawing .map-gate.active-step.control-step .gate-caption strong {
+  color: var(--print-key);
+}
+:is(.fixed-map, .network-map) button.route-locator {
+  border: 1px solid var(--stroke);
+  box-shadow: 0 3px 12px var(--float);
+}
+.diagram .map-outlet {
+  border-radius: 6px;
+  background: var(--honey);
+  border-color: transparent;
+}
+.diagram button.map-outlet:hover {
+  background: var(--mark);
+}
+@media (hover: hover) {
+  .map-pool:not(.empty):enabled:hover .pool-name strong {
+    text-decoration-color: var(--mint);
+  }
+  .atlas .layer-bar button:enabled:hover:before {
+    border-color: var(--stroke);
+  }
+}

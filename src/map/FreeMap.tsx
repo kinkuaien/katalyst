@@ -17,7 +17,7 @@ import { useMemo, useState, useEffect, useRef } from 'react'
 import { routes } from '../data/routes'
 import { planFor } from './plans'
 import { canvasLayout } from './plans/canvas'
-import { controlPoint, ink, changeType, poolMark } from './marks'
+import { controlPoint, screenInk as ink, changeType, poolMark } from './marks'
 import { molecule, sugars } from '../data/sugars'
 import { useApp } from '../ui/context'
 // Older summaries have their own, shorter step lists and position arrays.
@@ -320,10 +320,10 @@ export function FreeMap({
           <MiniMap
             zoomable
             pannable
-            nodeColor="#345367"
-            bgColor="#ffffff"
-            maskColor="#dce5eaa6"
-            maskStrokeColor="#157d72"
+            nodeColor="var(--print-meta)"
+            bgColor="var(--paper)"
+            maskColor="var(--minimap-mask)"
+            maskStrokeColor="var(--mint)"
             maskStrokeWidth={1.2}
             style={{ width: 92, height: 64 }}
           />

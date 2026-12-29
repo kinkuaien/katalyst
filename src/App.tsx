@@ -11,6 +11,7 @@ import { AppContext } from './ui/context'
 import type { Context, Modal, Revise } from './ui/context'
 import { ExamClock, Exercise } from './ui/Exercise'
 import { Dialogs } from './ui/Dialogs'
+import { saveTheme } from './ui/appearance'
 import { Review } from './ui/Review'
 import { paths, steps, adjacent } from './domain/catalog'
 import type { Memory, Session } from './domain/types'
@@ -29,9 +30,10 @@ function useMedia(query: string) {
   return result
 }
 
-export function App({ initial }: { initial: Memory }) {
+export function App({ initial, initialNight }: { initial: Memory; initialNight: boolean }) {
   const current = useRef(initial)
   const [m, set] = useState(initial)
+  const [night, setNight] = useState(initialNight)
   const [modal, setModal] = useState<Modal>(initial.network?.open ? 'network' : null)
   const small = useMedia('(max-width: 899px)')
   const reduced = useMedia('(prefers-reduced-motion: reduce)')
@@ -351,6 +353,11 @@ export function App({ initial }: { initial: Memory }) {
   })
   const ctx: Context = {
     m,
+    night,
+    toggleTheme: () => {
+      saveTheme(!night)
+      setNight(!night)
+    },
     study,
     path,
     step,

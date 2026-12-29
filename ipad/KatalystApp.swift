@@ -4,10 +4,13 @@ import UIKit
 
 @main
 struct KatalystApp: App {
+    @AppStorage("nightMode") private var night = false
+
     var body: some Scene {
         WindowGroup {
-            StudyView().preferredColorScheme(.dark)
-                .background(Color(red: 0.06, green: 0.09, blue: 0.13).ignoresSafeArea())
+            StudyView()
+                .background((night ? Color(red: 0.078, green: 0.145, blue: 0.188) : .white).ignoresSafeArea())
+                .preferredColorScheme(night ? .dark : .light)
         }
     }
 }
@@ -76,6 +79,12 @@ struct StudyView: UIViewRepresentable {
             do {
                 let fm = FileManager.default
                 switch task {
+                case "appearance":
+                    let prefs = UserDefaults.standard
+                    if payload == "night" || payload == "day" {
+                        prefs.set(payload == "night", forKey: "nightMode")
+                    }
+                    reply(prefs.bool(forKey: "nightMode") ? "night" : "day", nil)
                 case "load":
                     if !fm.fileExists(atPath: saved.path) { ready = true; lastWrite = 0; reply("null", nil); return }
                     let existing = try Data(contentsOf: saved)
