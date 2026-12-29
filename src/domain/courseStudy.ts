@@ -62,9 +62,11 @@ export function solutions(name: string, i: number) {
     : totals[name].map((x) => String(x[1]))
 }
 
-export function correctFields(name: string, i: number, a: string[]) {
+export function correctFields(name: string, i: number, a: string[], placedProducts = false) {
   const s = sugars[name].steps[i]
-  return s ? [...matches(s, a), s.flow === a[4]] : totals[name].map((x, j) => String(x[1]) === a[j])
+  return s
+    ? [...matches(s, a, placedProducts), s.flow === a[4]]
+    : totals[name].map((x, j) => String(x[1]) === a[j])
 }
 export function finish(m: Memory, now = Date.now()) {
   const p = m.paper

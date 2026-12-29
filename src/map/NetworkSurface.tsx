@@ -12,13 +12,18 @@ import {
   type Site,
 } from './networkLayout'
 import { NetworkPage } from './NetworkPage'
+import { paperScale } from './networkReading'
 import { masks, RouteDrawing } from './RouteDrawing'
 import { RouteLocator } from './RouteLocator'
 import { screenInk as ink, poolMark } from './marks'
 import { inkPath, type Box } from './plans/geometry'
 import { pageSize } from './network'
 
+import type { ChoiceBoard } from './useChoiceBoard'
+
 type Props = {
+  board?: ChoiceBoard
+  highlight: boolean
   site: Site
   touching: RefObject<boolean>
   w: number
@@ -27,6 +32,7 @@ type Props = {
   choices: number[]
   mask: ReturnType<typeof masks>
   locate: (key: string) => void
+  trace: (key: string) => void
   open: (key: string, index?: number) => void
   pick: (key: string, index: number) => void
   reveal: (site: Site, b: Box) => void
@@ -41,26 +47,33 @@ export function ZoomLevel() {
 const Sketch = memo(function Sketch({
   a,
   practice,
-  names,
+  density,
+  highlight,
+  english,
   current,
   open,
 }: {
   a: Site
   practice: boolean
-  names: boolean
+  density: number
+  english: boolean
+  highlight: boolean
   current: number
   open: Props['open']
 }) {
   const { map, route, scale } = a
   const width = map.width - map.x1,
     height = map.height - map.y1
+  const numbered = current >= 0 && density >= 0.29
+  const arrow = highlight && !practice && density >= 0.29 ? 'atlas-tip-' + a.id : undefined
   const pools = map.pools.map(({ id, box }) => {
-    const short = names && !practice ? molecule(id).short : ''
-    const label = short.length <= 10 ? short : ''
+    const mol = density && !practice ? molecule(id) : undefined
+    const short = !mol ? '' : !english && mol.zh.length <= (density >= 0.29 ? 4 : 3) ? mol.zh : mol.short
     const mark = !practice ? poolMark(id) : ''
-    const color = mark ? ink[mark] : 'var(--print-ink)'
-    const weight = Array.from(label).reduce((n, c) => n + (/[ -~]/.test(c) ? 0.65 : 1), 0)
-    const size = Math.min(36, 172 / weight)
+    const color = mark ? ink[mark] : highlight ? 'var(--mint)' : 'var(--print-ink)'
+    const weight = Array.from(short).reduce((n, c) => n + (/[ -~]/.test(c) ? 0.7 : 1.03), 0)
+    const size = Math.min(42, Math.max(27, 12 / density), (box.w - 14) / weight)
+    const label = size * density >= 9.2 ? short : ''
     return { label, color, box, size, w: label ? size * weight + 12 : 86, h: label ? size + 6 : 24 }
   })
   const extent = new Map(pools.map((p) => [p.box, p]))
@@ -93,6 +106,22 @@ const Sketch = memo(function Sketch({
         height="100%"
         aria-hidden="true"
       >
+        {arrow && (
+          <defs>
+            <marker
+              id={arrow}
+              viewBox="0 0 12 12"
+              refX={11}
+              refY={6}
+              markerWidth={19}
+              markerHeight={19}
+              orient="auto-start-reverse"
+              markerUnits="userSpaceOnUse"
+            >
+              <path d="M0 1 L11 6 L0 11 L2 6 Z" fill="var(--mint)" />
+            </marker>
+          </defs>
+        )}
         <g fill="none">
           {!practice &&
             map.compartments.map(({ outline }, i) => (
@@ -103,12 +132,40 @@ const Sketch = memo(function Sketch({
                 strokeWidth={6}
               />
             ))}
+          {highlight &&
+            map.lines.map((line, i) =>
+              line.kind === 'material' ? (
+                <path
+                  key={'trace' + i}
+                  d={inkPath(line, extent)}
+                  stroke="var(--mint)"
+                  strokeWidth={density ? 21 : 28}
+                  strokeLinecap="round"
+                  opacity={0.16}
+                />
+              ) : null,
+            )}
           {map.lines.map((line, i) => (
             <path
+              className={'sketch-wire ' + line.kind}
+              markerEnd={
+                arrow && line.kind === 'material' && line.port >= 0 ? 'url(#' + arrow + ')' : undefined
+              }
+              markerStart={
+                arrow && line.kind === 'material' && line.port < 0 && sugars[route.key].steps[line.step].rev
+                  ? 'url(#' + arrow + ')'
+                  : undefined
+              }
               key={i}
               d={inkPath(line, extent)}
-              stroke={line.kind === 'material' || practice ? 'var(--print-meta)' : 'var(--print-gold)'}
-              strokeWidth={6}
+              stroke={
+                line.kind === 'material' || practice
+                  ? highlight
+                    ? 'var(--mint)'
+                    : 'var(--print-meta)'
+                  : 'var(--print-gold)'
+              }
+              strokeWidth={highlight ? (density ? 5.8 : 10) : 5}
               strokeDasharray={line.kind === 'material' || practice ? undefined : '11 11'}
             />
           ))}
@@ -134,15 +191,28 @@ const Sketch = memo(function Sketch({
           ),
         )}
         {map.gates.map(({ box: b }, i) => (
-          <circle
-            key={i}
-            cx={b.x}
-            cy={b.y}
-            r={current === i ? 21 : 14}
-            fill={current === i ? 'var(--print-key)' : 'var(--paper)'}
-            stroke={current === i ? 'var(--print-key)' : 'var(--mint)'}
-            strokeWidth={5}
-          />
+          <g key={i}>
+            <circle
+              cx={b.x}
+              cy={b.y}
+              r={numbered ? 23 : current === i ? 21 : 14}
+              fill={current === i ? 'var(--mint)' : 'var(--paper)'}
+              stroke="var(--mint)"
+              strokeWidth={numbered ? 3.5 : highlight ? 7 : 5}
+            />
+            {numbered && (
+              <text
+                x={b.x}
+                y={b.y + 9}
+                textAnchor="middle"
+                fontSize={27}
+                fontWeight={700}
+                fill={i === current ? 'var(--on-mint)' : 'var(--mint)'}
+              >
+                {i + 1}
+              </text>
+            )}
+          </g>
         ))}
       </svg>
     </div>
@@ -160,12 +230,14 @@ const Detail = memo(function Detail({ a, level, props }: { a: Site; level: numbe
         steps={sugars[route.key].steps}
         markerPrefix={'atlas-' + a.id + '-'}
         active={a === site ? current : -1}
+        board={a === site ? props.board : undefined}
         practice={m.network?.mode === 'practice'}
         mask={a === site ? mask : masks(map, route.key)}
         jump={(i) => pick(route.key, i)}
         reveal={(b) => reveal(a, b)}
         layer="全部"
         lang={m.lang}
+        highlight={props.highlight && a === site}
         zoom={level}
         carbon={active('carbon')}
         follow={open}
@@ -220,27 +292,52 @@ export function NetworkSurface(props: Props) {
     return (
       <NetworkPage
         selected={site.route.key}
+        trace={props.trace}
+        highlight={props.highlight}
+        scale={paperScale(zoom)}
         open={open}
         locate={locate}
         training={practice ? m : undefined}
       />
     )
   return (
-    <div className="atlas-ground" role="group" aria-label={practice ? '总图遮挡重建' : '总图分步详图'}>
+    <div
+      className="atlas-ground"
+      data-focus={props.highlight ? site.route.key : undefined}
+      role="group"
+      aria-label={practice ? '总图遮挡重建' : '总图分步详图'}
+    >
       {!practice && site.scale * zoom < detailScale && <SharedPools site={site} />}
       {atlas().map((a) => {
         if (!nearViewport(a, v, w, h) && (!frozen || !nearViewport(a, frozen, w, h))) return null
         const { route } = a
         const selected = site === a
         const z = zoom * a.scale
+        const density = z < 0.22 ? 0 : z < 0.29 ? 0.22 : z < 0.36 ? 0.29 : 0.36
+        const level = z < 0.62 ? 0.5 : z < 0.75 ? 0.66 : z < 0.92 ? 0.8 : z < 1.35 ? 1 : 1.5
         const detail = z >= detailScale && (!practice || selected)
-        const size = Math.min(13, a.width / (a.link.text.length + 5), Math.max(4, 17 / v.zoom))
+        const size = Math.min(13, (a.width - 8) / (a.link.text.length + 5), 17 / zoom)
+        const tiny = size * zoom < 9.5
+        const captionHeight = Math.min(16, 28 / zoom)
         return (
           <div
             className="atlas-place"
             key={route.key}
             data-route-key={route.key}
             data-level={detail ? 'steps' : 'outline'}
+            data-labels={
+              detail
+                ? level < 0.62
+                  ? 'pools'
+                  : level < 0.75
+                    ? 'enzymes'
+                    : level < 0.92
+                      ? 'changes'
+                      : 'full'
+                : density
+                  ? 'short'
+                  : 'geometry'
+            }
             data-current={selected || undefined}
           >
             <button
@@ -259,18 +356,28 @@ export function NetworkSurface(props: Props) {
                   })
               }}
               onClick={() => open(route.key)}
-              style={{ left: a.left + 4, top: a.top + 2, width: a.width - 8, height: 16, fontSize: size }}
+              style={{
+                left: a.left + 4,
+                top: a.top + 18 - captionHeight,
+                width: a.width - 8,
+                height: captionHeight,
+                fontSize:
+                  tiny && selected ? Math.min((a.width - 8) / (a.link.text.length + 1), 10.5 / zoom) : size,
+                borderBottomWidth: Math.min(0.55, 1.35 / zoom),
+              }}
             >
-              <strong>{a.link.text}</strong>
-              <span>{route.steps.length} 步</span>
+              {(!tiny || selected) && <strong>{a.link.text}</strong>}
+              {!tiny && <span>{route.steps.length} 步</span>}
             </button>
             {detail ? (
-              <Detail a={a} props={props} level={z < 0.72 ? 0.56 : z < 1.35 ? 1 : 1.5} />
+              <Detail a={a} props={props} level={level} />
             ) : (
               <Sketch
                 a={a}
                 practice={practice}
-                names={z >= 0.21}
+                english={m.lang === 'en'}
+                density={!selected && props.highlight ? 0 : density}
+                highlight={selected && props.highlight}
                 current={selected ? current : -1}
                 open={open}
               />
@@ -281,9 +388,18 @@ export function NetworkSurface(props: Props) {
     </div>
   )
 }
-export function NetworkLocator({ site, current, choices, w, h, open }: Props) {
+export function NetworkLocator({ site, current, choices, w, h, open, board }: Props) {
   const { zoom } = useViewport()
-  if (zoom * site.scale < detailScale) return null
+  if (zoom * site.scale < detailScale)
+    return board ? (
+      <button
+        type="button"
+        className="return-to-slots nopan nodrag"
+        onClick={() => open(site.route.key, current)}
+      >
+        放大到第 {current + 1} 步填空
+      </button>
+    ) : null
   return (
     <RouteLocator
       map={site.map}

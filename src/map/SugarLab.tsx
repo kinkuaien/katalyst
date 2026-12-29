@@ -1,3 +1,6 @@
+import { ChoiceRack, ChoiceToggle } from './ChoiceRack'
+import type { ChoiceBoard } from './useChoiceBoard'
+import type { ChoiceField } from '../domain/choiceBank'
 import { Stage3D } from './Stage3D'
 import { prefix } from '../data/detail'
 import { ReactionScene } from './ReactionScene'
@@ -21,6 +24,7 @@ import { membraneNames, totals, matches, molecule, type Sugar } from '../data/su
 import type { MapDrill, SugarRound } from '../domain/types'
 type Mode = 'tour' | 'map' | 'practice'
 export type MapPractice = {
+  board: ChoiceBoard
   round: SugarRound
   kind?: MapDrill
   origin: number
@@ -28,6 +32,9 @@ export type MapPractice = {
   jump: (i: number) => void
   setKind: (kind?: MapDrill, step?: number) => void
 }
+const quantities = [...new Set(Object.values(totals).flatMap((items) => items.map(([, n]) => n)))].sort(
+  (a, b) => a - b,
+)
 const formula = (ids: string[], long = false) =>
   ids.map((id) => (long ? molecule(id).zh : molecule(id).short)).join(' + ')
 export function SugarLab({
@@ -85,10 +92,11 @@ export function SugarLab({
     showBank(false)
     choose('')
   }, [mode, n, kind])
-  function save(patch: Partial<SugarRound>, score?: boolean) {
+  function save(patch: Partial<Omit<SugarRound, 'order'>> | SugarRound, score?: boolean) {
     revise((d) => {
       if (score !== undefined) gradeRound(d, name, done ? steps.length : n, score, kind)
-      recordRound(d, name, { ...round, ...patch }, kind, mapPractice?.origin)
+      const next = 'order' in patch ? patch : { ...round, ...patch }
+      recordRound(d, name, next, kind, mapPractice?.origin)
     })
   }
   function selectQuestion(target: number) {
@@ -98,14 +106,25 @@ export function SugarLab({
   function advance() {
     save(nextQuestion(round))
   }
+  function setAmount(k: number, value: string) {
+    const ledger = questions.map((_, j) => (j === k ? value : (round.ledger[j] ?? '')))
+    save({ ledger, submitted: false })
+  }
   function change(k: number, v: string) {
     const a = [...answers]
     a[k] = v
-    save({ answers: a, checked: false })
+    const next = { ...round, answers: a, checked: false }
+    if (k === 1) delete next.placedProducts
+    save(next)
   }
-  const correct = s ? [...matches(s, answers), answers[4] === s.flow] : []
+  const correct = s ? [...matches(s, answers, round.placedProducts), answers[4] === s.flow] : []
+  const swapped = s && round.placedProducts && !correct[1] && matches(s, answers)[1]
   const right = correct.every((ok, k) => ok || !testField(kind, k))
   const passed = checked && right
+  const board = mapPractice?.board
+  const dragMode = board?.enabled
+  const fieldKey = (k: number): ChoiceField | undefined =>
+    k === 0 ? 'enzyme' : k === 1 ? 'product' : k === 4 ? 'flow' : undefined
   const fields = [
     s?.cat[0] === '血液运输'
       ? '运输方式'
@@ -151,7 +170,7 @@ export function SugarLab({
           <small>点按待填写的步骤可跳题，已填内容自动保存。</small>
         </div>
       )}
-      <div className="sugar-lab" ref={anchor}>
+      <div className="sugar-lab" data-drag={dragMode || undefined} ref={anchor}>
         {!embedded && (
           <>
             <div className="course-tools">
@@ -275,26 +294,40 @@ export function SugarLab({
               )
             }}
           >
-            <h3>收支核对</h3>
+            <div className="answer-head">
+              <h3>收支核对</h3>
+              {board && <ChoiceToggle board={board} />}
+            </div>
             <small>按题目所示口径填写数量，消耗也填正数。</small>
             {questions.map(([label, v], k) => (
-              <label key={label}>
-                <span>
-                  {label}
-                  {round.submitted && (round.ledger[k] === String(v) ? ' ✓' : ' · 再想想')}
-                </span>
-                <input
-                  inputMode="numeric"
-                  maxLength={4}
-                  value={round.ledger[k] ?? ''}
-                  onChange={(e) => {
-                    const ledger = questions.map((_, j) =>
-                      j === k ? e.target.value : (round.ledger[j] ?? ''),
-                    )
-                    save({ ledger, submitted: false })
-                  }}
-                />
-              </label>
+              <div key={label} className="amount-question">
+                <label>
+                  <span>
+                    {label}
+                    {round.submitted && (round.ledger[k] === String(v) ? ' ✓' : ' · 再想想')}
+                  </span>
+                  <input
+                    inputMode="numeric"
+                    maxLength={4}
+                    value={round.ledger[k] ?? ''}
+                    onChange={(e) => setAmount(k, e.target.value)}
+                  />
+                </label>
+                {board?.dragMode && (
+                  <div className="amount-options" role="group" aria-label={label + '可选数量'}>
+                    {quantities.map((value) => (
+                      <button
+                        key={value}
+                        type="button"
+                        aria-pressed={round.ledger[k] === String(value)}
+                        onClick={() => setAmount(k, String(value))}
+                      >
+                        {value}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             ))}
             <button className="primary">核对收支</button>
             {round.submitted && <p>{net}</p>}
@@ -317,9 +350,12 @@ export function SugarLab({
           </div>
         ) : (
           <>
-            <small>
-              第 {n + 1} 步 / {steps.length} · {s.place}
-            </small>
+            <div className="answer-head">
+              <small>
+                第 {n + 1} 步 / {steps.length} · {s.place}
+              </small>
+              {board && <ChoiceToggle board={board} />}
+            </div>
             {mode === 'tour' ? (
               <>
                 <div className="scene">
@@ -422,7 +458,15 @@ export function SugarLab({
                 <p>
                   底物　<b>{mapPractice?.inputs ?? formula(s.inputs, true)}</b>
                 </p>
-                {mapPractice ? (
+                {dragMode && board ? (
+                  passed ? (
+                    <p className="piece-success" role="status">
+                      本步正确
+                    </p>
+                  ) : (
+                    <ChoiceRack board={board} />
+                  )
+                ) : mapPractice ? (
                   <small className="question-help">
                     {kind === 'enzyme'
                       ? '只填写当前步骤的酶或过程。'
@@ -443,6 +487,15 @@ export function SugarLab({
                 <form
                   onSubmit={(e) => {
                     e.preventDefault()
+                    if (dragMode && board && !right) {
+                      const k = [0, 1, 4, 2, 3].find((j) => testField(kind, j) && !correct[j])!
+                      board.show(
+                        fieldKey(k) ?? board.tab,
+                        k === 1 && swapped
+                          ? '产物选对了，请检查分支上的位置。'
+                          : '请检查' + ['酶或过程', '产物', '方向', '次数', '辅因子与变化'][k] + '。',
+                      )
+                    } else board?.cancel()
                     if (passed) advance()
                     else
                       save(
@@ -454,14 +507,65 @@ export function SugarLab({
                   {fields.map(
                     (label, k) =>
                       testField(kind, k) && (
-                        <label key={k}>
+                        <label
+                          key={k}
+                          data-rack-slot={dragMode && !passed ? fieldKey(k) : undefined}
+                          data-rack-step={dragMode && fieldKey(k) ? n : undefined}
+                          data-k={k}
+                          data-mark={checked ? (correct[k] ? 'right' : 'wrong') : undefined}
+                          data-armed={
+                            (dragMode &&
+                              board?.armed &&
+                              board.armed.pool === undefined &&
+                              board.armed.field === fieldKey(k)) ||
+                            undefined
+                          }
+                          onPointerDown={(e) => {
+                            const field = fieldKey(k)
+                            if (dragMode && !passed && board?.selected && field) {
+                              e.preventDefault()
+                              board.tap(e.currentTarget, field)
+                            }
+                          }}
+                          onKeyDown={(e) => {
+                            const field = fieldKey(k)
+                            if (
+                              dragMode &&
+                              !passed &&
+                              board?.selected &&
+                              field &&
+                              (e.key === 'Enter' || e.key === ' ')
+                            ) {
+                              e.preventDefault()
+                              e.stopPropagation()
+                              board.tap(e.currentTarget, field)
+                            }
+                          }}
+                        >
                           <span>
-                            {label}
-                            {checked && (correct[k] ? ' ✓' : ' · 再想想')}
+                            {dragMode
+                              ? [
+                                  '酶或过程',
+                                  s.outputs.length === 1 ? '产物' : '产物 · ' + s.outputs.length + ' 项',
+                                  '方向',
+                                  '次数',
+                                  '辅因子与变化',
+                                ][k]
+                              : label}
+                            {checked &&
+                              (correct[k] ? ' ✓' : k === 1 && swapped ? ' · 检查位置' : ' · 再想想')}
                           </span>
                           {k < 2 ? (
                             <input
-                              placeholder={k ? '中文或缩写' : '名称或缩写'}
+                              placeholder={
+                                dragMode
+                                  ? k
+                                    ? '放入物质'
+                                    : '放入酶或过程'
+                                  : k
+                                    ? '中文或缩写'
+                                    : '名称或缩写'
+                              }
                               autoComplete="off"
                               maxLength={140}
                               value={answers[k]}
@@ -469,7 +573,9 @@ export function SugarLab({
                             />
                           ) : (
                             <select value={answers[k]} onChange={(e) => change(k, e.target.value)}>
-                              <option value="">请选择</option>
+                              <option value="">
+                                {dragMode && k < 4 ? (k === 2 ? '方向' : '次数') : '请选择'}
+                              </option>
                               {(k === 2 ? ['→', '⇌'] : k === 3 ? ['1', '2'] : choices).map((v) => (
                                 <option key={v}>{v}</option>
                               ))}
@@ -488,17 +594,19 @@ export function SugarLab({
                       : '核对答案'}
                   </button>
                 </form>
-                <button
-                  className="ghost"
-                  aria-expanded={bank}
-                  onClick={() => {
-                    if (!bank) save({ missed: missedHere(), assisted: true })
-                    showBank(!bank)
-                  }}
-                >
-                  {bank ? '收起词库' : '借助词库（计入重练）'}
-                </button>
-                {bank && (
+                {!dragMode && (
+                  <button
+                    className="ghost"
+                    aria-expanded={bank}
+                    onClick={() => {
+                      if (!bank) save({ missed: missedHere(), assisted: true })
+                      showBank(!bank)
+                    }}
+                  >
+                    {bank ? '收起词库' : '借助词库（计入重练）'}
+                  </button>
+                )}
+                {bank && !dragMode && (
                   <div className="bank">
                     {kind !== 'products' && (
                       <>

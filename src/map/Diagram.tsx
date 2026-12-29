@@ -6,7 +6,9 @@ import { routes } from '../data/routes'
 import { layouts } from './layout'
 import type { Position, Link, Place } from './layout'
 import { steps, enzyme, mets, paths, balance, reaction, termName, stepFor, signed } from '../domain/catalog'
-import { canReveal } from '../domain/session'
+import { fields } from '../domain/grading'
+import { productParts } from '../data/sugars'
+import { canReveal, examActive } from '../domain/session'
 import { useApp } from '../ui/context'
 
 const at = ({ x, y }: Place): CSSProperties => ({ left: x, top: y })
@@ -79,7 +81,19 @@ function Molecule({ n, compact }: { n: Position; compact: boolean }) {
   const isReviewTarget =
     s?.mode === 'review' &&
     s.keys.some((k) => k.endsWith(':products') && stepFor(k).outputs.includes(n.met))
+  const role = path.anchor && start ? 'entry' : 'products'
+  const answering =
+    s &&
+    n.from &&
+    stepFor(s.current)?.code === n.from &&
+    !examActive(s) &&
+    s.cards[s.current].usedBank &&
+    !s.cards[s.current].success &&
+    fields(s, s.current).includes(role)
+  const index = role === 'products' && answering ? stepFor(s.current).outputs.indexOf(n.met) : undefined
+  const chosen = answering ? productParts(s.cards[s.current].draft[role])[index ?? 0] : ''
   const visible =
+    !answering &&
     !isReviewTarget &&
     (!s ||
       (s.mode === 'single'
@@ -120,6 +134,9 @@ function Molecule({ n, compact }: { n: Position; compact: boolean }) {
     <button
       type="button"
       data-node={visible ? n.key : 'slot-' + n.from}
+      data-session-slot={answering ? role : undefined}
+      data-product-index={index}
+      data-rack-slot={answering ? 'product' : undefined}
       disabled={!!s && (!n.from || !s.keys.some((v) => stepFor(v)?.code === n.from))}
       className={[
         'metabolite',
@@ -167,7 +184,7 @@ function Molecule({ n, compact }: { n: Position; compact: boolean }) {
           </span>
         </>
       ) : (
-        <span className="blank-mol">?</span>
+        <span className="blank-mol">{chosen ? <span className="placed-term">{chosen}</span> : '?'}</span>
       )}
     </button>
   )
@@ -228,6 +245,16 @@ function Badge({ code, link, compact, expanded }: EdgeProps) {
   const r = reaction(code),
     e = enzyme(code)
   const shown = visible || onlyName
+  const answering =
+    !!s &&
+    !!key &&
+    key === s.current &&
+    !visible &&
+    !examActive(s) &&
+    s.cards[key].usedBank &&
+    !s.cards[key].success &&
+    fields(s, key).includes('enzyme')
+  const chosen = answering ? s.cards[key].draft.enzyme : ''
   const values = balance([steps[code]], s?.scope ?? m.scope)
   const energy = path.counts.filter(
     (k) =>
@@ -263,6 +290,8 @@ function Badge({ code, link, compact, expanded }: EdgeProps) {
     <button
       type="button"
       data-step={code}
+      data-rack-slot={answering ? 'enzyme' : undefined}
+      data-session-slot={answering ? 'enzyme' : undefined}
       aria-description={title}
       aria-pressed={selected}
       title={title}
@@ -291,7 +320,7 @@ function Badge({ code, link, compact, expanded }: EdgeProps) {
       </span>
       {(!compact || !s) && (
         <span className={'enz ' + (!visible ? 'obscure' : '')}>
-          <span>{body}</span>
+          <span className={chosen ? 'placed-term' : undefined}>{chosen || body}</span>
           {isKey && <LockKeyhole size={13} strokeWidth={2.2} aria-label="基本不可逆" />}
           {visible && !compact && (expanded || !s) && !link.tight && <small>{termName(e, m.lang)}</small>}
           {isKey && !compact && <em className="regulation">{regulation(code)}</em>}

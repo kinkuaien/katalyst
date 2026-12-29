@@ -2,10 +2,14 @@
 // native-bundle web app, which embeds the same code and data.
 import assert from 'node:assert/strict'
 import { routes } from '../src/data/routes.ts'
+import { choiceBank } from '../src/domain/choiceBank.ts'
+import { molecule, sugars } from '../src/data/sugars.ts'
+import { siteFor } from '../src/map/networkLayout.ts'
 import { solutions } from '../src/domain/courseStudy.ts'
 import { backup, readBackup } from '../src/domain/backup.ts'
 import { launch, site, runner } from './helpers.mjs'
 
+const useTiles = process.argv.includes('--choices')
 const network = process.argv.includes('--network')
 const diagram = network ? '.network-map' : '.fixed-map'
 const drawing = network ? '.atlas-place[data-current]' : '.fixed-map'
@@ -80,19 +84,76 @@ try {
       inset: el.querySelector('.route-locator')?.textContent ?? '',
     }))
     assert.deepEqual(hidden, { gates: true, slots: true, clues: 0, inset: '' }, name + ' 空位泄露')
+    const bank = choiceBank(sugars[key].steps)
+    const { map } = siteFor(key)
     for (let i = 0; i < steps.length; i++) {
       const msg = name + ' 第 ' + (i + 1) + ' 步'
       const active = p.locator(drawing + ' .active-step')
       assert.equal(await active.getAttribute('data-id'), String(i), msg)
       const coords = await active.boundingBox()
       const answer = solutions(key, i)
-      await form.locator('input').nth(0).fill(answer[0])
-      await form.locator('input').nth(1).fill(answer[1])
-      for (let j = 0; j < 3; j++)
+      if (useTiles) {
+        const card = (field, value, target) => {
+          const tile = bank[field].find((t) => t.value === value)
+          assert.ok(tile, msg)
+          return {
+            field,
+            title: [tile.name, tile.short].filter(Boolean).join(' · '),
+            target,
+            count: bank[field].length,
+          }
+        }
+        const gate = '.map-gate[data-id="' + i + '"]'
+        const sequence = [
+          card('enzyme', answer[0], gate),
+          ...sugars[key].steps[i].outputs
+            .map((id, j) =>
+              card('product', molecule(id).short, '.map-pool[data-pool="' + map.gates[i].outputs[j] + '"]'),
+            )
+            .reverse(),
+          card('flow', answer[4], gate),
+        ]
+        // Traverse the UI's actual pages, without using the text fields or
+        // assigning any state. Pointer capture is exercised in choiceDrag.
+        await p.locator(drawing).evaluate(async (diagram, sequence) => {
+          const click = async (el) => {
+            if (!el || el.disabled) throw Error('不可操作的选项或空位')
+            el.click()
+            await Promise.resolve()
+          }
+          const rack = document.querySelector('.sugar-lab .piece-rack')
+          for (const { field, title, target, count } of sequence) {
+            if (rack.dataset.category !== field)
+              throw Error('意外的卡片类别 ' + rack.dataset.category + ' / ' + title)
+            const button = (label) => rack.querySelector('button[aria-label="' + label + '"]')
+            const piece = () => [...rack.querySelectorAll('.piece')].find((el) => el.title === title)
+            if (!piece()) {
+              for (let j = 0; !button('上一页卡片').disabled && j < count; j++)
+                await click(button('上一页卡片'))
+              for (let j = 0; !piece() && !button('下一页卡片').disabled && j < count; j++)
+                await click(button('下一页卡片'))
+            }
+            const tile = piece()
+            if (!tile || tile.scrollWidth > tile.clientWidth + 1) throw Error('卡片缺失或溢出 ' + title)
+            await click(tile)
+            await click(diagram.querySelector(target))
+          }
+        }, sequence)
+      } else {
+        await form.locator('input').nth(0).fill(answer[0])
+        await form.locator('input').nth(1).fill(answer[1])
+      }
+      for (let j = 0; j < (useTiles ? 2 : 3); j++)
         await form
           .locator('select')
           .nth(j)
           .selectOption(answer[j + 2])
+      if (useTiles)
+        assert.deepEqual(
+          await form.locator('input, select').evaluateAll((els) => els.map((el) => el.value)),
+          answer,
+          msg,
+        )
       await form.getByText('核对答案', { exact: true }).click()
       assert.equal(await active.getAttribute('data-id'), String(i), msg)
       assert.ok((await active.getAttribute('aria-label')).endsWith('已揭示'), msg)
@@ -103,7 +164,11 @@ try {
     }
     assert.equal(await p.locator(drawing + ' .map-pool.empty').count(), 0, name)
     const net = solutions(key, steps.length)
-    for (const [j, v] of net.entries()) await form.locator('input').nth(j).fill(v)
+    for (const [j, v] of net.entries()) {
+      if (useTiles)
+        await form.locator('.amount-options').nth(j).getByRole('button', { name: v, exact: true }).click()
+      else await form.locator('input').nth(j).fill(v)
+    }
     await form.getByText('核对收支', { exact: true }).click()
     await p.locator('.sugar-lab').getByText('重建完成', { exact: true }).waitFor()
     const saved = await r.state()

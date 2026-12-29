@@ -1,0 +1,672 @@
+/* The answer rail has its own scroll. A page of movable pieces stays
+   reachable without scrolling on a drag handle. */
+.answer-head,
+.answer-method,
+.piece-nav,
+.piece-tabs {
+  display: flex;
+  align-items: center;
+}
+.answer-head {
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0 0 6px;
+}
+.answer-head small {
+  font-size: 12px;
+}
+.answer-method {
+  background: var(--soft);
+  padding: 3px;
+  gap: 2px;
+  border-radius: 10px;
+  flex: none;
+}
+.answer-method button,
+.piece-nav button,
+.piece-tabs button {
+  min-height: 32px;
+  padding: 0 9px;
+  font-size: 13px;
+  line-height: 1.3;
+  border-radius: 8px;
+  gap: 4px;
+  color: var(--muted);
+  font-weight: 560;
+}
+.answer-method [aria-pressed='true'] {
+  color: var(--mint);
+  background: var(--nav);
+  box-shadow: 0 1px 4px var(--float);
+  font-weight: 740;
+}
+.route-info .sugar-lab[data-drag] progress + p {
+  margin: 8px 0;
+  padding: 7px 10px;
+  font-size: 13px;
+}
+.piece-rack {
+  --hue: var(--violet);
+  --tint: var(--lilac);
+  margin: 4px 0 10px;
+  container: cards / inline-size;
+  min-width: 0;
+}
+.piece-rack[data-category='product'] {
+  --hue: var(--blue);
+  --tint: var(--ice);
+}
+.piece-rack[data-category='flow'] {
+  --hue: var(--amber);
+  --tint: var(--honey);
+}
+.piece-tabs {
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+  padding: 0 0 5px;
+  margin: 0 0 7px;
+}
+.piece-tabs button {
+  flex: 1;
+  min-width: 0;
+  padding: 0 2px;
+  white-space: nowrap;
+}
+.piece-tabs .find-piece {
+  flex: 0 0 32px;
+  min-width: 32px;
+}
+.piece-tabs button span {
+  font: 11px var(--mono);
+  color: inherit;
+}
+.piece-tabs [aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--hue);
+  font-weight: 710;
+}
+.piece-tabs [aria-expanded='true'] {
+  background: var(--soft);
+}
+.piece-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.piece-grid .piece {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 5px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  min-height: 54px;
+  padding: 6px 6px 6px 4px;
+  line-height: 1.3;
+  cursor: grab;
+  white-space: normal;
+  background: var(--side);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--ink);
+  transition: none;
+}
+.piece-grid .piece svg {
+  flex: none;
+  color: var(--hue);
+}
+.piece-grid .piece strong,
+.piece-grid .piece small {
+  display: block;
+}
+.piece-grid .piece strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+.piece-grid .piece small {
+  color: var(--hue);
+  font: 12px/1.25 var(--mono);
+  margin-top: 3px;
+}
+.piece-rack .piece[aria-pressed='true'],
+.piece-rack .piece[data-moving] {
+  border-color: var(--hue);
+  background: var(--tint);
+}
+@media (hover: hover) {
+  .piece-rack .piece:hover {
+    border-color: var(--hue);
+    background: var(--tint);
+  }
+}
+.piece-rack .piece:active {
+  cursor: grabbing;
+  transform: none;
+}
+.piece-rack .piece-search {
+  min-height: 36px;
+  margin-bottom: 6px;
+  font-size: 15px;
+  padding: 6px 9px;
+}
+.piece-rack .no-pieces {
+  grid-column: 1/-1;
+  font-size: 13px;
+  color: var(--muted);
+  padding: 9px;
+}
+.piece-nav {
+  gap: 4px;
+  margin: 5px 0 2px;
+}
+.piece-nav span {
+  min-width: 48px;
+  text-align: center;
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+.piece-nav button {
+  min-width: 35px;
+  border: 1px solid var(--line);
+  background: var(--nav);
+  padding: 0 7px;
+}
+.piece-nav .piece-undo {
+  margin-left: auto;
+  border: none;
+  color: var(--mint);
+}
+.piece-note {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.piece-note[data-tone] {
+  color: var(--mint);
+}
+.piece-preview:not([hidden]) {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 101;
+  pointer-events: none;
+  user-select: none;
+  max-width: min(230px, 66vw);
+  background: var(--accent);
+  color: var(--on-mint);
+  border-radius: 9px;
+  padding: 9px 12px;
+  font-size: 14px;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  font-weight: 650;
+  box-shadow: 0 6px 18px var(--veil);
+  overflow-wrap: anywhere;
+}
+.sugar-lab[data-drag] form {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.sugar-lab[data-drag] form label {
+  grid-column: span 4;
+  min-width: 0;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0;
+}
+.sugar-lab[data-drag] form label[data-k='2'],
+.sugar-lab[data-drag] form label[data-k='3'] {
+  grid-column: span 2;
+}
+.sugar-lab[data-drag] form label[data-k='4'] {
+  grid-column: span 4;
+}
+.sugar-lab[data-drag] form label:only-of-type,
+.sugar-lab[data-drag] form .primary {
+  grid-column: 1/-1;
+}
+.sugar-lab[data-drag] form :is(input, select) {
+  border-radius: 8px;
+  font-size: 14px;
+  min-height: 39px;
+  padding: 5px;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.sugar-lab[data-drag] form label:is([data-k='2'], [data-k='3']) select {
+  padding-inline: 2px 0;
+  font-size: 13px;
+  text-align: center;
+}
+.route-info .sugar-lab .piece-success {
+  font-size: 14px;
+  margin: 8px 0;
+  color: var(--mint);
+  font-weight: 670;
+}
+.sugar-lab[data-drag] form label[data-rack-slot] :is(input, select) {
+  border-style: dashed;
+  background: var(--paper);
+}
+.sugar-lab[data-drag] form .primary {
+  margin: 2px 0 0;
+  min-height: 42px;
+}
+.sugar-lab[data-drag] > .ghost {
+  margin: 5px 6px 0 0;
+  padding: 7px;
+  font-size: 13px;
+}
+.map-pool .draft-piece {
+  font-size: 15px;
+  max-width: calc(100% - 42px);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  font-weight: 670;
+  color: var(--mint);
+}
+.map-gate[data-rack-slot] .gate-caption {
+  border: 1px dashed var(--stroke);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--muted);
+}
+.map-gate.active-step[data-rack-slot] .gate-caption {
+  border-color: var(--mint);
+  background: var(--wash);
+}
+:is([data-chosen='enzyme'], [data-carry='enzyme']) [data-rack-slot~='enzyme'],
+:is([data-chosen='product'], [data-carry='product']) [data-rack-slot~='product'],
+:is([data-chosen='flow'], [data-carry='flow']) [data-rack-slot~='flow'],
+[data-rack-slot][data-armed] {
+  outline: 2px dashed var(--mint);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+[data-rack-slot][data-over='ok'],
+.route-drawing [data-over='ok'] .gate-caption {
+  outline: 3px solid var(--mint);
+  outline-offset: 3px;
+  background: var(--tea);
+  box-shadow: 0 0 0 8px var(--halo);
+  border-radius: 8px;
+}
+[data-rack-slot][data-over='mismatch'] {
+  outline: 2px dashed var(--rose);
+  outline-offset: 2px;
+}
+@media (max-width: 800px) and (orientation: portrait), (max-height: 620px) {
+  .answer-head {
+    margin-bottom: 4px;
+  }
+  .piece-grid {
+    gap: 5px;
+  }
+  .piece-grid .piece {
+    min-height: 45px;
+    padding: 4px;
+    gap: 3px;
+  }
+  .piece-grid .piece strong {
+    font-size: 12px;
+  }
+  .piece-grid .piece small {
+    font-size: 11px;
+    margin-top: 2px;
+  }
+  .piece-rack .piece-search,
+  .sugar-lab[data-drag] form input {
+    font-size: 16px;
+  }
+  .piece-tabs {
+    margin-bottom: 5px;
+    padding-bottom: 3px;
+  }
+  .piece-nav {
+    margin-top: 3px;
+  }
+  .route-info .sugar-lab[data-drag] progress + p {
+    margin: 5px 0;
+    padding: 5px 8px;
+  }
+}
+@container cards (min-width: 322px) {
+  @media (max-width: 800px) and (orientation: portrait) {
+    .piece-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .piece-grid .piece svg {
+      display: none;
+    }
+    .piece-grid .piece {
+      justify-content: center;
+      text-align: center;
+    }
+  }
+}
+.network-map .return-to-slots {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 6;
+  pointer-events: auto;
+  background: var(--nav);
+  color: var(--mint);
+  border-radius: 10px;
+  border: 1px solid var(--stroke);
+  padding: 6px 12px;
+  font-size: 13px;
+  min-height: 38px;
+  box-shadow: 0 3px 12px var(--float);
+}
+.amount-question {
+  margin-top: 14px;
+}
+.amount-options {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+}
+.amount-options button {
+  padding: 4px;
+  min-height: 36px;
+  font: 14px var(--mono);
+  background: var(--side);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+.amount-options [aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-mint);
+}
+.sugar-lab label[data-mark='wrong'] > span {
+  color: var(--rose);
+}
+.sugar-lab label[data-mark='right'] > span {
+  color: var(--mint);
+}
+.sugar-lab[data-drag] label[data-mark='wrong'] :is(input, select) {
+  border-color: var(--rose);
+}
+@media (max-width: 800px) and (orientation: portrait), (max-width: 560px), (max-height: 550px) {
+  .route-info .sugar-lab[data-drag] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 5px;
+  }
+  .route-info .sugar-lab[data-drag] > :is(progress, .piece-rack, form, .ghost, p:not(progress + p)) {
+    grid-column: 1/-1;
+  }
+  .route-info .sugar-lab[data-drag] progress + p {
+    grid-row: 1;
+    grid-column: 1;
+    align-self: center;
+    margin: 0 0 4px;
+    line-height: 1.3;
+  }
+  .sugar-lab[data-drag] .answer-head {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .sugar-lab[data-drag] .answer-head small {
+    display: none;
+  }
+  .sugar-lab[data-drag] .answer-method button {
+    padding: 0 7px;
+    min-height: 29px;
+  }
+  .piece-rack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px;
+    margin: 2px 0 3px;
+  }
+  .piece-tabs {
+    grid-column: 1;
+    grid-row: 1;
+    border: 0;
+    margin: 0;
+    gap: 1px;
+    padding: 0;
+  }
+  .piece-tabs button {
+    min-height: 30px;
+    font-size: 12px;
+    gap: 3px;
+  }
+  .piece-nav {
+    grid-row: 1;
+    grid-column: 2;
+    margin: 0;
+    gap: 2px;
+  }
+  .piece-nav button {
+    min-height: 30px;
+    min-width: 30px;
+    padding: 1px;
+  }
+  .piece-nav span {
+    min-width: 32px;
+    font-size: 10px;
+  }
+  .piece-nav .piece-undo {
+    font-size: 0;
+    gap: 0;
+  }
+  .piece-grid,
+  .piece-note,
+  .piece-rack .piece-search {
+    grid-column: 1/-1;
+  }
+  .piece-note {
+    line-height: 1.2;
+    font-size: 11px;
+  }
+  .sugar-lab[data-drag] form {
+    gap: 6px;
+    padding-top: 4px;
+  }
+  .sugar-lab[data-drag] form label[data-k='2'],
+  .sugar-lab[data-drag] form label[data-k='3'] {
+    grid-row: 1;
+  }
+  .sugar-lab[data-drag] form:has([data-k='2']) .primary {
+    grid-row: 1;
+    grid-column: 5/-1;
+    margin: 0;
+    min-height: 38px;
+  }
+  .sugar-lab[data-drag] form label[data-k='4'] {
+    grid-column: 1/-1;
+  }
+  .sugar-lab[data-drag] form label:is([data-k='2'], [data-k='3']):not([data-mark]) > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .sugar-lab[data-drag] form label:only-of-type {
+    grid-column: 1/6;
+  }
+  .sugar-lab[data-drag] form label:only-of-type + .primary {
+    grid-column: 6/-1;
+    align-self: end;
+    margin: 0;
+    min-height: 39px;
+  }
+}
+@media (max-width: 740px) and (orientation: portrait), (max-width: 560px) {
+  /* Switching between reading and answering must not move the reaction. */
+  .network-stage .network-rail {
+    flex-basis: clamp(40%, 45%, 370px);
+  }
+  .network-stage[data-mode='practice'] .network-info.route-info {
+    padding-top: 6px;
+  }
+}
+@media (max-width: 800px) and (orientation: portrait) {
+  .dedicated-map .route-info {
+    flex-basis: clamp(38%, 42%, 300px);
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .sugar-lab[data-drag] form:has([data-k='2']) {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .sugar-lab[data-drag] form:has([data-k='2']) label:is([data-k='0'], [data-k='1']) {
+    grid-column: span 5;
+  }
+  .sugar-lab[data-drag] form:has([data-k='2']) label:is([data-k='2'], [data-k='3']) {
+    grid-column: span 3;
+  }
+  .sugar-lab[data-drag] form:has([data-k='2']) .primary {
+    grid-column: 7/-1;
+    padding-inline: 3px;
+    font-size: 14px;
+  }
+}
+@container cards (max-width: 324px) {
+  .piece-tabs button span {
+    display: none;
+  }
+  .piece-nav span {
+    min-width: 29px;
+  }
+  .piece-tabs .find-piece {
+    flex-basis: 26px;
+    min-width: 26px;
+  }
+}
+@container cards (max-width: 260px) {
+  .piece-nav {
+    gap: 1px;
+  }
+  .piece-nav button {
+    min-width: 25px;
+  }
+  .piece-nav span {
+    font-size: 9px;
+    min-width: 23px;
+  }
+  .piece-tabs button {
+    font-size: 11px;
+    padding: 0;
+  }
+  .piece-tabs .find-piece {
+    flex-basis: 23px;
+    min-width: 23px;
+  }
+}
+.session-choices {
+  margin-bottom: 16px;
+}
+.session-choices small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.session-choices .piece {
+  box-sizing: border-box;
+}
+.app:has(.session-choices [data-category='enzyme'] .piece[aria-pressed='true'])
+  [data-session-slot='enzyme'],
+.app:has(.session-choices [data-category='product'] .piece[aria-pressed='true'])
+  :is([data-session-slot='entry'], [data-session-slot='products']) {
+  outline: 2px dashed var(--mint);
+  outline-offset: 3px;
+}
+.placed-term {
+  color: var(--mint);
+  font-size: 14px;
+  line-height: 1.15;
+  max-width: 95px;
+  white-space: nowrap;
+  display: inline-block;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+/* The original three maps have a separate independent-recall panel. Keep
+   the diagram and the word bank in distinct hit areas on small screens. */
+.small .study-main:has(.session-choices) .atlas {
+  margin: 0;
+}
+.small .study-main:has(.session-choices) .atlas :is(.atlas-top, .legend, .canvas-footer) {
+  display: none;
+}
+.small .exercise-panel:has(.session-choices) {
+  position: relative;
+  flex: 0 0 min(46%, 320px);
+  width: auto;
+  height: auto;
+  box-shadow: none;
+  --gutter: 12px;
+}
+.small .exercise-panel:has(.session-choices) .inspector-top {
+  min-height: 43px;
+  padding-block: 0;
+}
+.small .exercise-panel:has(.session-choices) .inspector-body {
+  scroll-padding: 5px;
+}
+.small .exercise-panel form:has(.session-choices) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.small .exercise-panel form:has(.session-choices) > * {
+  grid-column: 1/-1;
+  margin-block: 0;
+  min-width: 0;
+}
+.small .exercise-panel .field:has([data-session-slot]) {
+  grid-column: span 1;
+  margin: 0;
+}
+.small .exercise-panel .field:has([data-session-slot]) input {
+  min-width: 0;
+  padding: 6px;
+  font-size: 16px;
+}
+.small .exercise-panel .field:has([data-session-slot]) label {
+  margin-bottom: 3px;
+  font-size: 12px;
+}
+.small .session-choices .piece-rack {
+  margin: 0;
+}
+.small .session-choices > small {
+  display: block;
+  margin: 6px 0 0;
+}
+.small .exercise-panel:has(.session-choices) .answer-tools button {
+  min-height: 32px;
+  height: 32px;
+  gap: 3px;
+  padding: 0 4px;
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .small .study-main:has(.session-choices) {
+    flex-direction: column;
+  }
+  .small .exercise-panel:has(.session-choices) {
+    width: 100%;
+    flex-basis: clamp(48%, 360px, 56%);
+  }
+}
+@media (max-width: 600px) and (orientation: landscape) {
+  .small .exercise-panel:has(.session-choices) {
+    border-radius: 0;
+    border-top: none;
+  }
+}

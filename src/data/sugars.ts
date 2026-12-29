@@ -740,18 +740,19 @@ export const sugars: Record<string, Sugar> = {
     net: '每循环一份葡萄糖，肌肉得到 2 ATP，肝消耗 6 个高能磷酸键当量，全身净消耗 4 个。',
   },
 }
-export function matches(s: SugarStep, answers: string[]) {
-  const products =
-    answers[1]
-      ?.replace(/NH[4₄][+＋]/gi, 'NH₄⁺')
-      .split(/[+＋、;]/)
-      .map(clean) ?? []
+export function productParts(value = '') {
+  return value.replace(/NH[4₄][+＋]/gi, 'NH₄⁺').split(/[+＋、;]/).map((part) => part.trim())
+}
+export function matches(s: SugarStep, answers: string[], placedProducts = false) {
+  const products = productParts(answers[1]).map(clean)
   const ok = s.outputs.every((id) => {
     const t = molecule(id)
     const i = products.findIndex(
       (v) => v && [t.zh, t.short, t.en, ...t.aliases].some((a) => clean(a) === v),
     )
-    if (i < 0) return false
+    // Explicit pool drops also test which branch receives each molecule.
+    // The combined text field still accepts any permutation.
+    if (i < 0 || (placedProducts && i !== 0)) return false
     products.splice(i, 1)
     return true
   })

@@ -15,7 +15,7 @@ aapt2 compile --dir "$work/res" -o "$work/res.zip"
 aapt2 link -I "$jar" -A "$work/assets" --manifest android/AndroidManifest.xml --min-sdk-version 28 --target-sdk-version 36 --version-code "$code" --version-name "$version" -o "$work/base.apk" "$work/res.zip"
 javac -encoding UTF-8 --release 11 -classpath "$jar" -d "$work/classes" android/MainActivity.java
 d8 --min-api 28 --lib "$jar" --output "$work/dex" "$work"/classes/app/katalyst/biology/*.class
-(cd "$work/dex";zip -q ../base.apk classes.dex)
+(cd "$work/dex";zip -qX ../base.apk classes.dex)
 zipalign -f -p 4 "$work/base.apk" "$work/aligned.apk"
 keys="${KATALYST_KEY_DIR:-$HOME/.android/katalyst-signing}"
 if [[ ! -d "$keys" ]];then

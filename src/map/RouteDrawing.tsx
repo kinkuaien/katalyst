@@ -1,9 +1,10 @@
+import type { ChoiceBoard } from './useChoiceBoard'
 import type { CSSProperties } from 'react'
 import { molecule, type SugarStep } from '../data/sugars'
 import { hiddenFields } from '../domain/rebuild'
 import type { Language, MapDrill, SugarRound } from '../domain/types'
 import { pad, useApp } from '../ui/context'
-import { screenPens as palette, controlPoint, changeType, poolMark } from './marks'
+import { screenPens, controlPoint, changeType, poolMark } from './marks'
 import { Carbon } from './Diagram'
 import { printExtent, inkPath, outletPath, type Box, type RouteLayout } from './plans/geometry'
 
@@ -20,8 +21,11 @@ export function masks(map: RouteLayout, name: string, round?: SugarRound, kind?:
   const pending = round?.order.slice(round.index) ?? []
   const fields = map.gates.map((_, i) => (round ? hiddenFields(name, round, i, kind) : []))
   const slots = map.pools.map((p) => {
-    // The anchor starts a cycle and must be available as input. A product-only
-    // question on the closing reaction still hides that same occurrence.
+    // A shared pool belongs to the step being answered, even when another
+    // producer is still pending. Keep a cycle's starting point readable until
+    // it becomes the product of the active closing reaction.
+    const current = pending[0]
+    if (current !== undefined && p.madeBy.includes(current) && fields[current][1]) return current
     if (p.anchor && !kind) return undefined
     return p.madeBy.find((i) => fields[i][1])
   })
@@ -30,6 +34,7 @@ export function masks(map: RouteLayout, name: string, round?: SugarRound, kind?:
 const at = (box: Box): CSSProperties => ({ left: box.x, top: box.y, width: box.w, height: box.h })
 
 type DrawingProps = {
+  board?: ChoiceBoard
   map: RouteLayout
   active: number
   practice: boolean
@@ -43,6 +48,7 @@ type DrawingProps = {
   carbon: boolean
   follow?: (key: string, step: number) => void
   markerPrefix?: string
+  highlight?: boolean
 }
 export function RouteDrawing({
   map,
@@ -58,8 +64,11 @@ export function RouteDrawing({
   carbon,
   follow,
   markerPrefix = 'route-arrow-',
+  highlight = false,
+  board,
 }: DrawingProps) {
   const { study } = useApp()
+  const palette = highlight ? { ...screenPens, base: 'var(--mint)' } : screenPens
   const compact = zoom < 0.72
   const outlets = practice || compact || layer !== '全部' ? [] : map.outlets
   const { pending, fields, slots } = mask
@@ -72,7 +81,10 @@ export function RouteDrawing({
     const short =
       mol &&
       label &&
-      ((zoom < 0.47 && lang !== 'zh') || label.length > 18 || (lang === 'en' && label.length > 14))
+      ((!!follow && compact && mol.short.length < label.length) ||
+        (zoom < 0.47 && lang !== 'zh') ||
+        label.length > 18 ||
+        (lang === 'en' && label.length > 14))
         ? mol.short
         : label
     const skeleton = mol && carbon && !compact && mol.carbon > 0 && short && short.length < 10
@@ -175,16 +187,16 @@ export function RouteDrawing({
           />
         ))}
         {selected &&
-          !practice &&
+          (highlight || !practice) &&
           map.lines.map((line, i) =>
-            line.step === active && line.kind === 'material' ? (
+            (highlight || line.step === active) && line.kind === 'material' ? (
               <path
                 key={'wash-' + i}
                 d={inkPath(line, extents)}
                 fill="none"
-                stroke={regulated(active) ? palette.key : 'var(--mint)'}
-                strokeWidth={12}
-                opacity={0.13}
+                stroke={regulated(line.step) ? palette.key : 'var(--mint)'}
+                strokeWidth={line.step === active ? 12 : 8}
+                opacity={highlight && line.step === active ? 0.22 : 0.13}
                 strokeLinecap="round"
               />
             ) : null,
@@ -253,6 +265,7 @@ export function RouteDrawing({
           masked = slot !== undefined
         const target = slot ?? next([...p.usedBy, ...p.madeBy])
         const selected = input.includes(i) || output.includes(i)
+        const picked = masked ? board?.preview(slot, 'product', i) : ''
         const title = masked
           ? '第 ' + (slot + 1) + ' 步产物空位'
           : (p.count > 1 ? p.count + ' × ' : '') + term(p.id, lang)
@@ -262,6 +275,10 @@ export function RouteDrawing({
             type="button"
             key={i}
             data-pool={i}
+            data-rack-slot={board && masked ? 'product' : undefined}
+            data-rack-step={board ? slot : undefined}
+            data-rack-pool={board && masked ? i : undefined}
+            data-armed={board?.armed?.pool === i || undefined}
             className={[
               'map-pool',
               !practice ? poolMark(p.id, p.usedBy.length > 1) : '',
@@ -271,18 +288,27 @@ export function RouteDrawing({
               selected ? 'highlight' : '',
               output.includes(i) ? 'destination' : '',
             ].join(' ')}
-            aria-label={masked ? pad(slot + 1) + ' ? · ' + title : undefined}
+            aria-label={
+              masked ? pad(slot + 1) + (picked ? ' ' + picked + ' · ' : ' ? · ') + title : undefined
+            }
             aria-description={!masked && short !== label ? title : undefined}
             title={title}
             disabled={target === undefined}
             tabIndex={-1}
-            onClick={() => target !== undefined && jump(target)}
+            onClick={(e) => {
+              if (masked && board?.tap(e.currentTarget, 'product')) return
+              if (target !== undefined) jump(target)
+            }}
             style={at(p.box)}
           >
             {masked ? (
               <>
                 <span className="slot-number">{pad(slot + 1)}</span>
-                <span className="blank-sign">?</span>
+                {picked ? (
+                  <span className="draft-piece">{picked}</span>
+                ) : (
+                  <span className="blank-sign">?</span>
+                )}
               </>
             ) : (
               mol &&
@@ -316,7 +342,11 @@ export function RouteDrawing({
         const solved = practice && !hidden.some(Boolean)
         const showCat = layer !== '只看底物' && layer !== '辅因子'
         const showFlow = layer !== '只看底物' && layer !== '酶与过程'
-        const enzyme = hidden[0] ? '待填' : s.cat[0]
+        const offered =
+          board && open ? [hidden[0] && 'enzyme', hidden[4] && 'flow'].filter(Boolean).join(' ') : ''
+        const chosenCat = hidden[0] && board?.preview(i, 'enzyme')
+        const chosenFlow = hidden[4] && board?.preview(i, 'flow')
+        const enzyme = hidden[0] ? chosenCat || '待填' : s.cat[0]
         const flow =
           hidden[4] || hidden[1] || (!follow && showCat && !practice && s.flow === '无净辅因子变化')
             ? ''
@@ -336,7 +366,8 @@ export function RouteDrawing({
           (!follow || zoom < 1.35) &&
           (compact || enzyme.length * 14 > (label?.w ?? 172))
         const caption = concise ? s.cat[1] : visible
-        const second = showFlow && showCat && label && (follow || (label.h >= 42 && !compact)) && flow
+        const second =
+          showFlow && showCat && label && (follow || (label.h >= 42 && !compact)) && (chosenFlow || flow)
         const color = changeType(flow)
         const accessible = [pad(i + 1), caption, second, practice && (solved ? '已揭示' : '待重建')]
           .filter(Boolean)
@@ -362,6 +393,9 @@ export function RouteDrawing({
             type="button"
             key={i}
             data-id={i}
+            data-rack-slot={offered || undefined}
+            data-rack-step={offered ? i : undefined}
+            data-armed={(board?.armed?.step === i && board.armed.field !== 'product') || undefined}
             aria-current={current ? 'step' : undefined}
             className={[
               'route-node',
@@ -383,15 +417,32 @@ export function RouteDrawing({
               if (current && e.target.matches(':focus-visible')) reveal(gate.box)
             }}
             tabIndex={current && open ? 0 : -1}
-            onClick={() => jump(i)}
+            onClick={(e) => {
+              if (
+                offered &&
+                board?.tap(
+                  e.currentTarget,
+                  hidden[0] && (board.tab !== 'flow' || !hidden[4]) ? 'enzyme' : 'flow',
+                )
+              )
+                return
+              jump(i)
+            }}
           >
             <span className="gate-number">{pad(i + 1)}</span>
             {label && visible && (
-              <span className="gate-caption" aria-hidden={practice || undefined} style={style}>
+              // The label extends beyond the numbered button. Recreate just the label
+              // when its answer changes so iOS repaints it without losing button focus.
+              <span
+                key={practice ? JSON.stringify([caption, second]) : undefined}
+                className="gate-caption"
+                aria-hidden={practice || undefined}
+                style={style}
+              >
                 <strong style={{ fontSize }}>{caption}</strong>
                 {second && (
-                  <span className={color} style={follow ? { fontSize: size(flow, 13) } : undefined}>
-                    {flow}
+                  <span className={color} style={follow ? { fontSize: size(second, 13) } : undefined}>
+                    {second}
                   </span>
                 )}
               </span>

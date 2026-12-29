@@ -1,6 +1,7 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ReactFlow, ReactFlowProvider, ViewportPortal } from '@xyflow/react'
 import {
+  Highlighter,
   Maximize,
   Minus,
   Plus,
@@ -25,6 +26,8 @@ import { masks } from './RouteDrawing'
 import { SugarLab } from './SugarLab'
 import { useNetworkCamera, type Frame } from './useNetworkCamera'
 
+import { useChoiceBoard } from './useChoiceBoard'
+
 const chapters = [...new Set(routes.map((r) => r.chapter))]
 export function MetabolicNetwork() {
   const { m, revise, saving } = useApp()
@@ -42,7 +45,15 @@ export function MetabolicNetwork() {
   const single = kind === 'enzyme' || kind === 'products'
   const choices = practice && !single ? mask.pending.toSorted((a, b) => a - b) : steps.map((_, i) => i)
   const at = choices.indexOf(current)
-  const camera = useNetworkCamera(pos, site, current)
+  const [highlight, setHighlight] = useState(true)
+  // The camera can also change routes when zooming into another name.
+  useLayoutEffect(() => setHighlight(true), [key])
+  const camera = useNetworkCamera(pos, site, current, highlight)
+  const board = useChoiceBoard(key, map, round, kind, origin, practice && !!detail, () => {
+    camera.intent.current = 'hold'
+  })
+  const v = pos.view
+  const whole = !!(detail && v && site.width * v.zoom <= v.w + 1 && site.height * v.zoom <= v.h + 1)
   const aside = useRef<HTMLElement>(null)
   const inputs = map.gates[current].inputs
     .map((i) => {
@@ -57,7 +68,7 @@ export function MetabolicNetwork() {
     camera.intent.current = frame
     revise((d) => {
       const n = d.network!
-      n.detail = frame !== 'paper' && frame !== 'label'
+      n.detail = frame !== 'paper' && frame !== 'label' && frame !== 'trace'
       if (!same || !practice) {
         focusNetwork(d, target, step)
         return
@@ -124,6 +135,8 @@ export function MetabolicNetwork() {
   })
   const surface = {
     site,
+    highlight,
+    board: board.enabled ? board : undefined,
     ...camera.size,
     touching: camera.touching,
     current,
@@ -133,6 +146,10 @@ export function MetabolicNetwork() {
     pick: (k: string, i: number) => navigate('hold', k, i),
     reveal: camera.reveal,
     locate: (k: string) => navigate('label', k),
+    trace: (k: string) => {
+      setHighlight(true)
+      if (k !== key) navigate('trace', k)
+    },
   }
   const actions = (
     <>
@@ -178,24 +195,40 @@ export function MetabolicNetwork() {
               <Maximize size={15} />
               全图
             </button>
-            <button aria-label="查看整条通路" onClick={() => navigate('route')}>
+            <button aria-label="查看整条通路" aria-pressed={whole} onClick={() => navigate('route')}>
               <Waypoints size={16} />
               通路
             </button>
             <button
               className="network-go"
+              aria-pressed={detail && !whole}
               aria-label={'定位当前步骤 · 第 ' + (current + 1) + ' 步'}
               onClick={() => jump(current)}
             >
               <LocateFixed size={16} />第 {current + 1} 步
             </button>
+            <button
+              type="button"
+              className="network-focus"
+              aria-pressed={highlight}
+              aria-label="高亮当前通路"
+              title={highlight ? '取消高亮，显示全部通路' : '高亮当前通路，淡化其他通路'}
+              onClick={() => setHighlight((on) => !on)}
+            >
+              <Highlighter size={15} />
+              <span>高亮</span>
+            </button>
           </div>
           <span className="network-hint">
             {practice
-              ? '点空位作答，缩小后仍保留遮挡'
+              ? board.enabled
+                ? '酶和辅因子拖到编号旁，产物拖入问号框'
+                : '点空位作答，缩小后仍保留遮挡'
               : detail
-                ? '点分子或编号选步，沿 ↗ 查看关联通路'
-                : '放大看分步，或点金色下划线直接定位'}
+                ? v && v.zoom * site.scale < detailScale
+                  ? '点通路中的反应可放大到该步'
+                  : '点分子或编号选步，沿 ↗ 查看关联通路'
+                : '点线高亮通路，点名称查看分步'}
           </span>
           <div className="network-camera">
             <Icon label="缩小总图" onClick={() => camera.zoomBy(1 / 1.65)}>
@@ -207,7 +240,7 @@ export function MetabolicNetwork() {
             </Icon>
           </div>
         </div>
-        <div className="network-stage" data-mode={pos.mode}>
+        <div className="network-stage" data-chosen={board.selected?.field} data-mode={pos.mode}>
           <div className="network-map" ref={camera.box} role="region" aria-label="可缩放的代谢关系图">
             <ReactFlow
               nodes={[]}
@@ -307,7 +340,7 @@ export function MetabolicNetwork() {
                     pages={route.pages}
                     sugar={sugar}
                     mode="practice"
-                    mapPractice={{ round, kind, origin, inputs, jump, setKind }}
+                    mapPractice={{ round, kind, origin, inputs, jump, setKind, board }}
                     switchMode={() => changeMode(false)}
                     back={() => changeMode(false)}
                   />

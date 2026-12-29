@@ -9,6 +9,7 @@ import './map/dedicated.css'
 import './map/print.css'
 import './map/network.css'
 import './map/reading.css'
+import './map/choices.css'
 
 const root = createRoot(document.getElementById('root')!)
 Promise.all([load(), loadTheme()])

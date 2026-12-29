@@ -16,11 +16,12 @@ import {
   type Site,
 } from './networkLayout'
 import { pageSize } from './network'
+import { keepPaperRoute } from './networkReading'
 import { observeCanvas } from './observeCanvas'
 import { framing } from './useRouteCamera'
 import type { Box } from './plans/geometry'
 
-export type Frame = 'paper' | 'label' | 'route' | 'step' | 'hold'
+export type Frame = 'paper' | 'label' | 'trace' | 'route' | 'step' | 'hold'
 const clamp = (a: number, b: number, n: number) => Math.max(a, Math.min(b, n))
 function restrict(v: Viewport, w: number, h: number) {
   const zoom = clamp(atlasMin, atlasMax, v.zoom)
@@ -91,7 +92,7 @@ function closestSite(x: number, y: number) {
 
 // Camera coordinates are independent of both the free canvas and the
 // individual map. Commit a single view after a gesture, never on each frame.
-export function useNetworkCamera(pos: NetworkPosition, site: Site, current: number) {
+export function useNetworkCamera(pos: NetworkPosition, site: Site, current: number, highlight: boolean) {
   const { revise, m: memory } = useApp()
   const box = useRef<HTMLDivElement>(null)
   const [flow, attach] = useState<ReactFlowInstance>()
@@ -115,12 +116,25 @@ export function useNetworkCamera(pos: NetworkPosition, site: Site, current: numb
     const first = 'clientX' in event ? event : touches?.[0]
     if (!first || (touches && touches.length < 2)) return
     const second = touches?.[1] ?? first
-    const x = ((first.clientX + second.clientX) / 2 - r.left - v.x) / v.zoom
-    const y = ((first.clientY + second.clientY) / 2 - r.top - v.y) / v.zoom
-    const link = atlas().find(
-      (a) => Math.abs(a.link.x - x) <= Math.min(12 * a.link.text.length, 70) && Math.abs(a.link.y - y) < 17,
-    )
-    pivot.current = { x, y, link: link?.route.key }
+    if (pos.detail) return
+    const clientX = (first.clientX + second.clientX) / 2
+    const clientY = (first.clientY + second.clientY) / 2
+    const x = (clientX - r.left - v.x) / v.zoom
+    const y = (clientY - r.top - v.y) / v.zoom
+    // A highlighted branch on the poster can run through the footprint of
+    // another detail drawing. Honour the visible ink under the pointer (or
+    // pinch midpoint), even if the poster unmounts during a wheel gesture.
+    const target = touches ? document.elementFromPoint(clientX, clientY) : event.target
+    const hit = target instanceof Element ? target.closest<SVGElement>('.network-link, [data-lit]') : null
+    const link =
+      hit?.dataset.routeKey ??
+      (highlight && hit ? pos.key : undefined) ??
+      (v.zoom > sheetLimit ? pivot.current?.link : undefined) ??
+      atlas().find(
+        (a) =>
+          Math.abs(a.link.x - x) <= Math.min(12 * a.link.text.length, 70) && Math.abs(a.link.y - y) < 17,
+      )?.route.key
+    pivot.current = { x, y, link }
   }
   function save(v: Viewport, w: number, h: number) {
     const view = { ...v, w, h }
@@ -190,19 +204,32 @@ export function useNetworkCamera(pos: NetworkPosition, site: Site, current: numb
       onScreen((site.y + gate.y * site.scale) * v.zoom + v.y, h)
     let key = pos.key,
       index = current
-    if (detail && pos.mode === 'explore' && (!pos.detail || !visible || !nearViewport(site, v, w, h, 0))) {
+    // While tracing a long route, panning past its current step should not
+    // select a neighbour. Explicitly zooming a heading is handled below.
+    const keepRoute = highlight && pos.detail
+    if (
+      detail &&
+      pos.mode === 'explore' &&
+      !keepRoute &&
+      (!pos.detail || !visible || !nearViewport(site, v, w, h, 0))
+    ) {
       key = focus.site.route.key
       index = focus.index
     }
     // A heading stands for its whole route. Across the semantic boundary
     // follow that route even if a neighbouring drawing is closer to centre.
-    if (detail && !pos.detail && anchor?.link && pos.mode === 'explore') {
-      key = anchor.link
+    if (
+      detail &&
+      !pos.detail &&
+      (anchor?.link || (highlight && !anchor && zoomingIn)) &&
+      pos.mode === 'explore'
+    ) {
+      key = anchor?.link ?? pos.key
       index = key === pos.key ? current : (memory.mapViews?.[key]?.step ?? 0)
       intent.current = 'step'
     } else if (detail && !pos.detail && pos.mode === 'practice') {
       intent.current = 'step'
-    } else if (detail && zoomingIn && focus.distance * v.zoom > Math.hypot(w, h) * 0.55) {
+    } else if (!keepRoute && detail && zoomingIn && focus.distance * v.zoom > Math.hypot(w, h) * 0.55) {
       // Deep zoom into the whitespace between two long branches.
       intent.current = 'step'
     }
@@ -225,11 +252,30 @@ export function useNetworkCamera(pos: NetworkPosition, site: Site, current: numb
     const w = box.current.clientWidth / 2,
       h = box.current.clientHeight / 2
     const zoom = clamp(atlasMin, atlasMax, v.zoom * factor)
-    const next = restrict(
-      { x: w + ((v.x - w) * zoom) / v.zoom, y: h + ((v.y - h) * zoom) / v.zoom, zoom },
-      w * 2,
-      h * 2,
-    )
+    const centered = { x: w + ((v.x - w) * zoom) / v.zoom, y: h + ((v.y - h) * zoom) / v.zoom, zoom }
+    // Toolbar zoom has no cursor anchor. Keep the route visible when it
+    // fits. Wheel and pinch gestures still follow the pointer or fingers.
+    let target = centered
+    if (highlight && factor > 1) {
+      if (!pos.detail && zoom <= sheetLimit) target = keepPaperRoute(centered, site.route.key, w * 2, h * 2)
+      else if (pos.detail && nearViewport(site, v, w * 2, h * 2)) {
+        // A route can have a large empty centre between branches. Anchor
+        // to a real gate, using the nearest one after an intentional pan.
+        const gate = site.map.gates[current].box
+        const x = site.x + gate.x * site.scale,
+          y = site.y + gate.y * site.scale
+        const visible = Math.abs(v.x + x * v.zoom - w) < w && Math.abs(v.y + y * v.zoom - h) < h
+        const anchor = visible
+          ? gate
+          : site.map.gates[nearestGate(site, (w - v.x) / v.zoom, (h - v.y) / v.zoom).index].box
+        target = {
+          zoom,
+          x: w - (site.x + anchor.x * site.scale) * zoom,
+          y: h - (site.y + anchor.y * site.scale) * zoom,
+        }
+      }
+    }
+    const next = restrict(target, w * 2, h * 2)
     void flow.setViewport(next)
     settle(next)
   }

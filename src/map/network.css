@@ -8,6 +8,11 @@
   isolation: isolate;
   touch-action: none;
 }
+/* Keyboard focus must only pan the camera. The React Flow root also has
+   inline overflow:hidden, which would let the browser scroll it a second time. */
+.network-map .react-flow {
+  overflow: clip !important;
+}
 .network-map .react-flow__pane {
   cursor: grab;
 }
@@ -113,14 +118,18 @@
   min-height: 38px;
   padding: 0 10px;
 }
-.network-frames .network-go {
-  color: var(--mint);
-  background: var(--tea);
-}
 .network-frames button[aria-pressed='true'],
 .network-frames button:hover {
   color: var(--mint);
   background: var(--tea);
+}
+.network-frames .network-focus {
+  margin-inline-start: 5px;
+  box-shadow: inset 0 0 0 1px var(--stroke);
+}
+.network-frames .network-focus[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px var(--mint);
+  background: var(--wash);
 }
 .network-tools {
   padding: 7px 16px;
@@ -500,4 +509,118 @@
   .network-steps {
     padding: 2px 4px;
   }
+}
+
+/* Selection accents the whole pathway, independently of chemical notation.
+   Fade the surroundings, but leave route names and their hit targets usable. */
+.network-sheet[data-focus] .network-boundary {
+  opacity: 0.46;
+}
+.network-sheet[data-focus] .network-line:not([data-lit]) {
+  opacity: 0.26;
+}
+.network-sheet [data-label] text {
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.network-sheet [data-lit][data-label] text,
+.network-sheet [data-label='aside'] text {
+  stroke: none;
+}
+.network-sheet[data-focus] [data-label]:not([data-lit], [data-label='title']) {
+  opacity: 0.45;
+}
+.network-sheet .network-link[data-lit] text {
+  fill: var(--on-mint);
+  font-weight: 750;
+}
+.network-sheet .network-link[data-lit]:is(:hover, :focus-visible) rect {
+  fill: var(--accent-hover);
+  stroke: var(--mint);
+}
+.network-sheet[data-focus] .network-link:not([data-lit]) text {
+  fill: var(--muted);
+}
+.network-sheet[data-focus] .network-link:not([data-lit], :hover, :focus-visible) rect {
+  fill: var(--paper);
+}
+.network-sheet .network-link[data-point] circle {
+  opacity: 0.75;
+}
+.network-sheet .network-link[data-point]:hover circle {
+  opacity: 1;
+  fill: var(--mint);
+}
+.network-sheet[data-focus] .network-link:not([data-lit]) path {
+  opacity: 0.65;
+}
+.atlas-ground[data-focus] .atlas-place:not([data-current]) :is(.atlas-detail, .atlas-model) {
+  opacity: 0.26;
+}
+.atlas-ground[data-focus] .atlas-place:not([data-current]) .atlas-caption {
+  color: var(--muted);
+}
+.atlas-ground[data-focus]
+  .atlas-place:not([data-current])
+  :is(.map-regulator, .gate-caption, .map-outlet, .map-zone, .pool-carbon, .pool-name > span, .carbon) {
+  visibility: hidden;
+}
+.atlas-ground[data-focus] .atlas-place[data-current] .atlas-caption strong {
+  background: var(--tea);
+  text-decoration-color: var(--mint);
+}
+.atlas-ground[data-focus] .atlas-place[data-current] .route-wire.material:not(.hidden-direction) {
+  stroke-width: 2.6;
+}
+.atlas-ground[data-focus] .atlas-place[data-current] .route-wire.material.lit:not(.hidden-direction) {
+  stroke-width: 3.6;
+}
+.atlas-ground[data-focus]
+  .atlas-place[data-current]
+  .map-gate:not(.control-step, .active-step, .unsolved)
+  .gate-number {
+  border-color: var(--mint);
+  color: var(--mint);
+}
+.atlas-place[data-labels='pools'] .map-gate:not(.active-step) .gate-caption,
+.atlas-place[data-labels='enzymes'] .map-gate:not(.active-step) .gate-caption > span,
+.atlas-place:is([data-labels='pools'], [data-labels='enzymes']) .map-zone,
+.atlas-place[data-labels='changes'] :is(.map-regulator, .pool-name > span, .carbon, .pool-carbon) {
+  visibility: hidden;
+}
+@media (max-width: 1140px) {
+  .network-hint {
+    display: none;
+  }
+}
+@media (min-width: 511px) and (max-width: 760px) {
+  .network-tools {
+    gap: 5px;
+  }
+  .network-tools select {
+    flex: 1;
+    width: 0;
+  }
+  .network-frames button {
+    gap: 4px;
+    padding-inline: 6px;
+  }
+  .network-frames .network-focus {
+    min-width: 36px;
+  }
+}
+@media (max-width: 395px) {
+  .network-frames button {
+    gap: 4px;
+    padding-inline: 4px;
+  }
+}
+.network-sheet .network-link[data-collapsed] {
+  pointer-events: none;
+}
+.network-sheet .network-pick path {
+  pointer-events: stroke;
+  cursor: pointer;
 }

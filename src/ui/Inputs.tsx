@@ -1,8 +1,8 @@
-import { useRef, useState } from 'react'
+import { ChoiceRack } from '../map/ChoiceRack'
+import { useSessionChoices } from './useSessionChoices'
 import {
   Check,
   ChevronDown,
-  GripVertical,
   Undo2,
   ArrowRight,
   ArrowLeft,
@@ -12,9 +12,9 @@ import {
 } from 'lucide-react'
 import { useApp } from './context'
 import { Icon } from './Common'
-import { enzyme, mets, label, signed, stepFor, prompts } from '../domain/catalog'
+import { mets, label, signed, stepFor, prompts } from '../domain/catalog'
 import { fields, grade } from '../domain/grading'
-import { examActive, undo, updateDraft } from '../domain/session'
+import { updateDraft } from '../domain/session'
 import type { Draft } from '../domain/types'
 
 export function shuffle<T>(options: T[], seed: string) {
@@ -29,17 +29,11 @@ export function shuffle<T>(options: T[], seed: string) {
   return out
 }
 export function Inputs({ focusError, clearError }: { focusError: string; clearError: () => void }) {
-  const { session: sessionValue, path, revise, notify } = useApp()
+  const { session: sessionValue, revise } = useApp()
   const s = sessionValue!,
     key = s.current,
-    c = s.cards[key],
-    trial = examActive(s)
+    c = s.cards[key]
   const list = fields(s, key)
-  const [bank, openBank] = useState(false)
-  const [chosen, choose] = useState('')
-  const [ghost, dragTo] = useState<{ x: number; y: number; word: string }>()
-  const drag = useRef<{ id: number; x: number; y: number; word: string; active: boolean } | null>(null)
-  const multi = useRef(false)
   const changed = (patch: Draft) => {
     clearError()
     revise((d) => {
@@ -53,25 +47,7 @@ export function Inputs({ focusError, clearError }: { focusError: string; clearEr
   const right = (f: string) => c.attempts > 0 && !c.wrong.includes(f) && c.draft[f] === c.tried?.[f]
   const state = (f: string) => (wrong(f) || focusError === f ? 'wrong' : right(f) ? 'right' : '')
   const numbers = list.filter((f) => !['enzyme', 'entry', 'products', 'direction', 'choice'].includes(f))
-  const words = shuffle(
-    [
-      ...new Set(
-        path.steps.flatMap((t) => [
-          ...(names.includes('entry') ? [mets[path.start].short] : []),
-          ...(names.includes('enzyme') ? [enzyme(t).short] : []),
-          ...(names.includes('products') ? t.outputs.map((id) => mets[id].short) : []),
-        ]),
-      ),
-    ],
-    s.id + key,
-  )
-  function drop(f: string, word: string) {
-    if (!word || !names.includes(f)) return
-    const append =
-      f === 'products' && stepFor(key).outputs.length > 1 && !!c.draft[f] && !/[+和、]/.test(c.draft[f])
-    changed({ [f]: append ? c.draft[f] + ' + ' + word : word })
-    choose('')
-  }
+  const choices = useSessionChoices(s, names, changed, clearError)
   const options = prompts[key] ? shuffle(prompts[key].options, s.id + key) : []
   return (
     <>
@@ -124,14 +100,17 @@ export function Inputs({ focusError, clearError }: { focusError: string; clearEr
                     : '只填名称或缩写'
               }
               maxLength={160}
+              data-session-slot={choices.active ? f : undefined}
+              data-rack-slot={choices.active ? (f === 'enzyme' ? 'enzyme' : 'product') : undefined}
               onPointerDown={(e) => {
-                if (chosen) {
-                  e.preventDefault()
-                  drop(f, chosen)
-                }
+                if (choices.selected) e.preventDefault()
               }}
-              onFocus={() => {
-                if (chosen) drop(f, chosen)
+              onKeyDown={(e) => {
+                if (choices.selected && (e.key === 'Enter' || e.key === ' ')) {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  choices.rack.drop(choices.selected, e.currentTarget)
+                }
               }}
               onChange={(e) => changed({ [f]: e.target.value })}
             />
@@ -151,116 +130,37 @@ export function Inputs({ focusError, clearError }: { focusError: string; clearEr
         )
       })}
       <div className="answer-tools">
-        <Icon
-          label="撤销"
-          disabled={!c.history.length}
-          onClick={() => {
-            clearError()
-            revise((d) => undo(d.session!.cards[key]))
-          }}
-        >
+        <Icon label="撤销" disabled={!c.history.length} onClick={choices.undoChoice}>
           <Undo2 />
         </Icon>
         <button
           type="button"
           className="ghost"
           onClick={() => {
-            choose('')
+            choices.cancel()
             changed(Object.fromEntries(list.map((k) => [k, ''])))
           }}
         >
           <RotateCcw size={15} />
           清空本步
         </button>
-        {!trial && !!names.length && (
+        {choices.canUse && (
           <button
             type="button"
             className="ghost bank-button"
-            aria-expanded={bank}
-            onClick={() => {
-              choose('')
-              openBank(!bank)
-              if (!bank)
-                requestAnimationFrame(() =>
-                  document
-                    .querySelector('.exercise-panel [data-answer]')
-                    ?.scrollIntoView({ block: 'start' }),
-                )
-              if (!bank)
-                revise((d) => {
-                  d.session!.cards[key].usedBank = true
-                })
-            }}
+            aria-expanded={choices.active}
+            aria-description="拖选酶和物质卡片，本步计为借助词库"
+            onClick={choices.toggle}
           >
             <LibraryBig size={15} />
-            {bank ? '收起词库' : '借助词库'}
+            {choices.active ? '收起词库' : '借助词库'}
           </button>
         )}
       </div>
-      {bank && (
-        <div
-          className="bank"
-          onPointerDownCapture={(e) => {
-            if (!e.isPrimary) {
-              multi.current = true
-              drag.current = null
-              dragTo(undefined)
-            }
-          }}
-        >
-          <p>
-            {chosen ? '已选 ' + chosen + '，点输入框放入。' : '先点词再点输入框，也可直接拖入。'}{' '}
-            本步计为借助词库。
-          </p>
-          {words.map((word) => (
-            <button
-              key={word}
-              type="button"
-              aria-pressed={chosen === word}
-              onClick={(e) => {
-                if (e.detail === 0) choose(chosen === word ? '' : word)
-              }}
-              onPointerDown={(e) => {
-                if (!e.isPrimary || e.button !== 0) return
-                multi.current = false
-                e.currentTarget.setPointerCapture(e.pointerId)
-                drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, word, active: false }
-              }}
-              onPointerMove={(e) => {
-                const d = drag.current
-                if (!d || multi.current || d.id !== e.pointerId) return
-                if (Math.hypot(d.x - e.clientX, d.y - e.clientY) > 7) d.active = true
-                if (d.active) dragTo({ x: e.clientX, y: e.clientY, word })
-              }}
-              onPointerCancel={() => {
-                drag.current = null
-                dragTo(undefined)
-              }}
-              onPointerUp={(e) => {
-                const d = drag.current
-                drag.current = null
-                dragTo(undefined)
-                if (!d || multi.current || d.id !== e.pointerId) return
-                if (!d.active) {
-                  choose(chosen === word ? '' : word)
-                  return
-                }
-                const target = document
-                  .elementFromPoint(e.clientX, e.clientY)
-                  ?.closest<HTMLElement>('[data-answer]')?.dataset.answer
-                if (target && names.includes(target)) drop(target, word)
-                else notify('拖到名称输入框内，或点选后再点输入框。')
-              }}
-            >
-              <GripVertical size={11} />
-              {word}
-            </button>
-          ))}
-          {ghost && (
-            <span className="word-bank-ghost" style={{ left: ghost.x, top: ghost.y }}>
-              {ghost.word}
-            </span>
-          )}
+      {choices.active && (
+        <div className="session-choices">
+          <ChoiceRack board={choices.rack} />
+          <small>本步计为借助词库。</small>
         </div>
       )}
       {list.includes('direction') && (

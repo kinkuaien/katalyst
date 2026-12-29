@@ -1796,7 +1796,6 @@ progress::-webkit-progress-value {
   margin-bottom: 6px;
 }
 .bank button,
-.word-bank-ghost,
 .disambiguate button {
   touch-action: none;
   border-radius: 7px;
@@ -1809,20 +1808,10 @@ progress::-webkit-progress-value {
   padding: 0 9px;
   margin: 0 4px 5px 0;
 }
-.bank button[aria-pressed='true'],
-.word-bank-ghost {
+.bank button[aria-pressed='true'] {
   background: var(--tea);
   color: var(--mint);
   border-color: var(--mint);
-}
-.word-bank-ghost {
-  position: fixed;
-  z-index: 99;
-  transform: translate(-50%, -110%);
-  display: inline-flex;
-  align-items: center;
-  box-shadow: 0 5px 24px var(--float);
-  pointer-events: none;
 }
 .disambiguate {
   margin-top: 6px;

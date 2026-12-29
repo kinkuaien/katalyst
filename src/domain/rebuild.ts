@@ -20,19 +20,30 @@ export function drillOrder(length: number, kind: MapDrill, origin: number) {
   return [first, first + 1, first + 2]
 }
 export function chooseQuestion(round: SugarRound, target: number) {
-  const { order, index, answers, checked, hint } = round
+  const { order, index, answers, checked, hint, placedProducts, ...rest } = round
   const at = order.indexOf(target)
   if (at <= index) return round
-  const drafts = { ...round.drafts, [order[index]]: { answers, checked, hint, assisted: round.assisted } }
+  const drafts = {
+    ...round.drafts,
+    [order[index]]: {
+      answers,
+      checked,
+      hint,
+      assisted: round.assisted,
+      ...(placedProducts ? { placedProducts } : {}),
+    },
+  }
   const next = drafts[target] ?? startRound(order)
   delete drafts[target]
   const nextOrder = [...order]
   nextOrder.splice(at, 1)
   nextOrder.splice(index, 0, target)
   return {
-    ...round,
+    ...rest,
+    index,
     order: nextOrder,
     drafts,
+    ...(next.placedProducts ? { placedProducts: true } : {}),
     answers: next.answers,
     checked: next.checked,
     hint: next.hint,
@@ -111,7 +122,7 @@ export function testField(kind: MapDrill | undefined, k: number) {
 export function hiddenFields(name: string, round: SugarRound, i: number, kind?: MapDrill) {
   const at = round.order.indexOf(i)
   const q = at === round.index ? round : round.drafts?.[i]
-  const checked = q?.checked ? correctFields(name, i, q.answers) : []
+  const checked = q?.checked ? correctFields(name, i, q.answers, q.placedProducts) : []
   return Array.from(
     { length: 5 },
     (_, k) => at >= round.index && testField(kind, k) && q?.hint !== 2 && !checked[k],

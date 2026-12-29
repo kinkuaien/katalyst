@@ -290,6 +290,26 @@ export function Atlas() {
         beforeEdit.current = undefined
         adjusting.current = false
       }
+      // In a compact session the bank shares the screen with the diagram.
+      // Frame the current gate and all its branches, then restore the saved
+      // overview when the bank closes.
+      const code = selectedCode.current
+      const gate = layout.edges[code]
+      if (restore && gate && region.closest('.small .study-main')?.querySelector('.session-choices')) {
+        const targets = [gate, ...layout.nodes.filter((p) => p.from === code)]
+        const bounds = (k: 'x' | 'y', pad: number) => {
+          const values = targets.map((t) => t[k])
+          const low = Math.min(...values),
+            high = Math.max(...values)
+          return { center: (high + low) / 2, span: high - low + 2 * pad }
+        }
+        const x = bounds('x', 100),
+          y = bounds('y', 95)
+        const zoom = Math.max(0.28, Math.min(1.15, w / x.span, h / y.span))
+        setZoom(zoom)
+        void flow.setViewport({ zoom, x: w / 2 - x.center * zoom, y: h / 2 - y.center * zoom })
+        return
+      }
       const z = Math.min(1.42, Math.max(0.28, Math.min((w - 12) / layout.w, (h - 10) / layout.h)))
       let target = { x: (w - layout.w * z) / 2, y: (h - layout.h * z) / 2, zoom: z }
       const saved = past.current
@@ -341,7 +361,13 @@ export function Atlas() {
   }, [flow, fit])
   function save(v: Viewport) {
     const region = box.current
-    if (!region?.clientWidth || !region.clientHeight || adjusting.current) return
+    if (
+      !region?.clientWidth ||
+      !region.clientHeight ||
+      adjusting.current ||
+      region.closest('.small .study-main')?.querySelector('.session-choices')
+    )
+      return
     const view = { ...v, w: region.clientWidth, h: region.clientHeight }
     past.current = view
     revise((d) => {

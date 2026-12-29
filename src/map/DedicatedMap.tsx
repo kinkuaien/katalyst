@@ -21,6 +21,7 @@ import { Icon } from '../ui/Common'
 import { pending } from '../domain/session'
 import { MapTools, Junctions } from './MapKey'
 import { ReactionDetails } from './ReactionDetails'
+import { useChoiceBoard } from './useChoiceBoard'
 import { SugarLab } from './SugarLab'
 import { planFor } from './plans'
 import { arrange } from './plans/geometry'
@@ -52,6 +53,7 @@ export function DedicatedMap({ route, practice }: { route: Route; practice: bool
     current,
     practice,
   )
+  const board = useChoiceBoard(key, map, round, kind, origin, practice, hold)
   const aside = useRef<HTMLElement>(null)
   const single = kind === 'enzyme' || kind === 'products'
   const choices = practice && !single ? mask.pending.toSorted((a, b) => a - b) : steps.map((_, i) => i)
@@ -123,7 +125,11 @@ export function DedicatedMap({ route, practice }: { route: Route; practice: bool
   const help = map.lines.some((l) => l.kind !== 'material')
   const carbon = active('carbon')
   return (
-    <main className="route-body course dedicated-map" data-mode={practice ? 'practice' : 'explore'}>
+    <main
+      className="route-body course dedicated-map"
+      data-chosen={board.selected?.field}
+      data-mode={practice ? 'practice' : 'explore'}
+    >
       <div className="route-heading">
         <h2>{name}</h2>
         <div className="map-head-end">
@@ -266,6 +272,7 @@ export function DedicatedMap({ route, practice }: { route: Route; practice: bool
                   layer={practice ? '全部' : layer}
                   lang={m.lang}
                   mask={mask}
+                  board={board.enabled ? board : undefined}
                   zoom={zoom}
                   carbon={carbon}
                 />
@@ -341,7 +348,7 @@ export function DedicatedMap({ route, practice }: { route: Route; practice: bool
               pages={pages}
               sugar={sugar}
               mode="practice"
-              mapPractice={{ round, kind, origin, inputs, jump, setKind }}
+              mapPractice={{ round, kind, origin, inputs, jump, setKind, board }}
               switchMode={(x) => study(key, x === 'map' ? 'explore' : x)}
               back={() => study(key)}
             />

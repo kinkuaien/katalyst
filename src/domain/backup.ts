@@ -27,6 +27,7 @@ const reconstruction = z.object({
         checked: z.boolean(),
         hint: z.number().int().min(0).max(2),
         assisted: z.boolean(),
+        placedProducts: z.boolean().optional(),
       }),
     )
     .optional(),
@@ -39,6 +40,7 @@ const reconstruction = z.object({
   checked: z.boolean(),
   hint: z.number().int().min(0).max(2),
   assisted: z.boolean(),
+  placedProducts: z.boolean().optional(),
 })
 const view = z.object({
   x: z.number(),

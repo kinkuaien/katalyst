@@ -42,6 +42,62 @@ final class KatalystChecks: XCTestCase {
         app.terminate()
     }
 
+    /// Run on a fresh iPhone simulator. A correct accessibility label can still
+    /// leave the previous text painted outside the small numbered button.
+    @MainActor
+    func testCardPaint() throws {
+        try XCTSkipIf(UIDevice.current.userInterfaceIdiom != .phone, "Portrait iPhone regression test")
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait
+        let app = XCUIApplication(bundleIdentifier: "app.katalyst.biology")
+        app.launch()
+        defer { app.terminate() }
+
+        func item(_ name: String) -> XCUIElement {
+            let query = NSPredicate(format: "label BEGINSWITH %@", name)
+            let button = app.descendants(matching: .any).matching(query).firstMatch
+            XCTAssertTrue(button.waitForExistence(timeout: 40), name)
+            return button
+        }
+        func enzymeImage(_ gate: XCUIElement, _ name: String) throws -> Data {
+            // Sample the center of the enzyme box to the right of reaction 01.
+            // Exclude the numbered circle, border, product, status bar and rack.
+            let circle = gate.frame
+            let region = CGRect(x: circle.maxX + 12, y: circle.midY - circle.height * 0.3,
+                                width: circle.width * 3.5, height: circle.height * 0.6)
+            let shot = XCUIScreen.main.screenshot()
+            let attachment = XCTAttachment(screenshot: shot)
+            attachment.name = name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            let pixels = try XCTUnwrap(shot.image.cgImage)
+            let scale = CGFloat(pixels.width) / app.frame.width
+            let rect = region.applying(CGAffineTransform(scaleX: scale, y: scale)).integral
+            let cropped = try XCTUnwrap(pixels.cropping(to: rect))
+            return try XCTUnwrap(UIImage(cgImage: cropped).pngData())
+        }
+
+        item("查看代谢关系总图").tap()
+        item("定位当前步骤").tap()
+        item("原位重建").tap()
+        let slot = item("01 待填")
+        let blank = try enzymeImage(slot, "空位")
+        let enzyme = NSPredicate(format: "label BEGINSWITH %@", "己糖激酶")
+        if !app.descendants(matching: .any).matching(enzyme).firstMatch.exists {
+            item("下一页卡片").tap()
+        }
+        item("己糖激酶").tap()
+        slot.tap()
+        let filled = item("01 HK")
+        _ = item("已放入第 1 步")
+        let answer = try enzymeImage(filled, "点选后")
+        XCTAssertNotEqual(answer, blank, "酶框仍停在待填状态")
+        app.terminate()
+        app.launch()
+        let resumed = try enzymeImage(item("01 HK"), "冷启动后")
+        XCTAssertNotEqual(resumed, blank, "重开后应显示 HK")
+    }
+
     @MainActor
     func testLocalRestart() throws {
         try XCTSkipIf(UIDevice.current.userInterfaceIdiom != .pad, "The landscape sidebar test uses iPad layout.")

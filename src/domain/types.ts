@@ -146,18 +146,21 @@ export type Round = {
   assisted: number
 }
 export type View = { x: number; y: number; zoom: number; w: number; h: number }
-export type StepDraft = { answers: string[]; checked: boolean; hint: number; assisted: boolean }
-export type SugarRound = {
+export type StepDraft = {
+  answers: string[]
+  checked: boolean
+  hint: number
+  assisted: boolean
+  // Omitted for legacy drafts and unordered text answers.
+  placedProducts?: boolean
+}
+export type SugarRound = StepDraft & {
   drafts?: Record<number, StepDraft>
   ledger: string[]
   submitted: boolean
   index: number
   order: number[]
-  answers: string[]
   missed: number[]
-  checked: boolean
-  hint: number
-  assisted: boolean
 }
 export type MapDrill = 'enzyme' | 'products' | 'gap'
 export type StudyMode = 'explore' | 'tour' | 'practice' | 'canvas' | 'exam' | 'review' | 'outline'
