@@ -156,14 +156,17 @@ export type SugarRound = {
   hint: number
   assisted: boolean
 }
+export type MapDrill = 'enzyme' | 'products' | 'gap'
 export type StudyMode = 'explore' | 'tour' | 'practice' | 'canvas' | 'exam' | 'review' | 'outline'
 export type Memory = {
-  study?: { key: string; mode: StudyMode; step: number }
+  study?: { key: string; mode: StudyMode; step: number; drill?: MapDrill }
   paper?: import('./courseStudy').Paper
   recall?: Record<string, import('./courseStudy').Recall>
   results?: { name: string; score: number; total: number; at: number; exam: boolean }[]
   coursePositions?: Record<string, { x: number; y: number }[]>
   courseViews?: Record<string, { x: number; y: number; zoom: number }>
+  mapViews?: Record<string, View & { step?: number }>
+  mapDrills?: Record<string, SugarRound>
   sugarRounds?: Record<string, SugarRound>
   format: 1
   knowledge: string

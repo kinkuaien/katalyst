@@ -1,0 +1,86 @@
+import { correctFields, markStep } from './courseStudy'
+import type { Memory, SugarRound, MapDrill } from './types'
+
+export const startRound = (order: number[]): SugarRound => ({
+  order,
+  drafts: {},
+  ledger: [],
+  submitted: false,
+  index: 0,
+  missed: [],
+  answers: ['', '', '', '', ''],
+  checked: false,
+  hint: 0,
+  assisted: false,
+})
+export const drillKey = (name: string, kind: MapDrill, origin: number) => name + '#' + kind + '#' + origin
+export function drillOrder(length: number, kind: MapDrill, origin: number) {
+  if (kind !== 'gap') return [origin]
+  const first = Math.min(origin, length - 3)
+  return [first, first + 1, first + 2]
+}
+export function chooseQuestion(round: SugarRound, target: number) {
+  const { order, index, answers, checked, hint } = round
+  const at = order.indexOf(target)
+  if (at <= index) return round
+  const drafts = { ...round.drafts, [order[index]]: { answers, checked, hint, assisted: round.assisted } }
+  const next = drafts[target] ?? startRound(order)
+  delete drafts[target]
+  const nextOrder = [...order]
+  nextOrder.splice(at, 1)
+  nextOrder.splice(index, 0, target)
+  return {
+    ...round,
+    order: nextOrder,
+    drafts,
+    answers: next.answers,
+    checked: next.checked,
+    hint: next.hint,
+    assisted: next.assisted,
+  }
+}
+export function nextQuestion(round: SugarRound) {
+  const { order, index, missed } = round
+  const drafts = { ...round.drafts }
+  const next = drafts[order[index + 1]]
+  delete drafts[order[index + 1]]
+  return { ...startRound(order), ...next, index: index + 1, missed, drafts }
+}
+export function mapRound(m: Memory, name: string, length: number, origin: number, kind?: MapDrill) {
+  if (kind) {
+    return m.mapDrills?.[drillKey(name, kind, origin)] ?? startRound(drillOrder(length, kind, origin))
+  }
+  // An existing order may contain just the questions missed on a previous pass.
+  // Never replace that order with the currently selected map step.
+  const existing = m.sugarRounds?.[name]
+  if (existing) return existing
+  return startRound([origin, ...Array.from({ length }, (_, i) => i).filter((i) => i !== origin)])
+}
+export function recordRound(d: Memory, name: string, round: SugarRound, kind?: MapDrill) {
+  const pos = d.study
+  if (kind && pos?.key === name) {
+    const drills = (d.mapDrills ??= {})
+    drills[drillKey(name, kind, pos.step)] = round
+  } else {
+    const rounds = (d.sugarRounds ??= {})
+    rounds[name] = round
+    if (pos?.key === name && pos.mode === 'practice')
+      pos.step = round.order[round.index] ?? round.order.at(-1)!
+  }
+}
+export function gradeRound(d: Memory, name: string, n: number, score: boolean, kind?: MapDrill) {
+  // Successful recall of just the enzyme must not postpone full-step review.
+  if (!score || !kind || kind === 'gap') markStep(d, name, n, score)
+}
+export function testField(kind: MapDrill | undefined, k: number) {
+  return !kind || kind === 'gap' || (kind === 'enzyme' ? k === 0 : k === 1)
+}
+export function hiddenFields(name: string, round: SugarRound, i: number, kind?: MapDrill) {
+  const at = round.order.indexOf(i)
+  const q = at === round.index ? round : round.drafts?.[i]
+  const checked = q?.checked ? correctFields(name, i, q.answers) : []
+  return Array.from(
+    { length: 5 },
+    (_, k) => at >= round.index && testField(kind, k) && q?.hint !== 2 && !checked[k],
+  )
+}

@@ -1,0 +1,509 @@
+/* The stage has identical bounds in study and reconstruction. Only the
+   inspector scrolls when the keyboard or a long set of choices is open. */
+.dedicated-map .route-explore {
+  overflow: hidden;
+}
+.dedicated-map .route-heading {
+  padding: 9px 18px 11px;
+}
+.dedicated-map .route-info {
+  min-width: 0;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.dedicated-map .route-info small {
+  color: #adbed2;
+  line-height: 1.58;
+}
+.dedicated-map .route-info h3 {
+  line-height: 1.5;
+  margin: 10px 0 13px;
+  font-weight: 660;
+}
+.dedicated-map .route-info .step-flow {
+  color: var(--amber);
+  font-weight: 550;
+}
+.dedicated-map .route-info .primary {
+  width: 100%;
+  margin-top: 6px;
+}
+.dedicated-map .map-guide {
+  margin-top: 21px;
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+}
+.map-guide h4 {
+  font-size: 14px;
+  color: var(--mint);
+}
+.map-guide .guide-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 13px;
+  font-size: 12px;
+}
+.guide-key span {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.guide-key span:before {
+  content: '';
+  width: 15px;
+  border-top: 2px dashed;
+}
+.guide-key .signal {
+  color: #f2bc70;
+}
+.guide-key .carrier {
+  color: #b69af1;
+}
+.guide-key .context {
+  color: #87b8e8;
+}
+.dedicated-map .route-stage {
+  gap: 8px;
+  padding-bottom: 9px;
+}
+.dedicated-map .route-controls,
+.dedicated-map .route-foot {
+  flex: none;
+}
+.dedicated-map .route-controls button {
+  flex: none;
+  width: 44px;
+  padding: 0;
+}
+.dedicated-map .route-controls select {
+  text-overflow: ellipsis;
+}
+.dedicated-map .map-mode {
+  max-width: 46%;
+}
+.route-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.route-foot > span {
+  font-size: 12px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.route-foot select {
+  height: 44px;
+  min-width: 0;
+  max-width: 410px;
+  flex: 1;
+  padding: 0 9px;
+  border: 1px solid var(--stroke);
+  border-radius: 9px;
+  background: var(--nav);
+  color: var(--ink);
+  font-size: 13px;
+  text-overflow: ellipsis;
+}
+.route-zoom {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+.route-zoom span {
+  display: inline-block;
+  width: 42px;
+  text-align: center;
+  color: var(--muted);
+  font: 13px var(--mono);
+}
+.route-zoom .icon {
+  width: 44px;
+  color: #cadced;
+}
+.dedicated-map .fixed-map {
+  display: block;
+  min-height: 0;
+  flex: 1;
+  isolation: isolate;
+  border: 1px solid #2d4051;
+  border-radius: 14px;
+  background-color: #0b141e;
+  background-image:
+    radial-gradient(ellipse at 42% 35%, #18354760, transparent 78%),
+    radial-gradient(#32465775 0.9px, transparent 1px);
+  background-size:
+    100% 100%,
+    22px 22px;
+}
+.fixed-map .react-flow__pane {
+  cursor: grab;
+}
+.fixed-map .react-flow__pane.dragging {
+  cursor: grabbing;
+}
+.route-drawing {
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
+  touch-action: none;
+}
+.route-drawing button,
+.map-zone,
+.map-zone > span,
+.gate-caption {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.map-zone {
+  border-radius: 25px;
+  border: 1.2px solid rgb(var(--tint) / 0.25);
+  background: linear-gradient(150deg, rgb(var(--tint) / 0.075), rgb(var(--tint) / 0.026));
+}
+.zone-jade {
+  --tint: 95 217 190;
+}
+.zone-blue {
+  --tint: 134 186 244;
+}
+.zone-violet {
+  --tint: 179 155 242;
+}
+.zone-amber {
+  --tint: 242 188 114;
+}
+.zone-rose {
+  --tint: 250 156 157;
+}
+.map-zone > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  color: rgb(var(--tint));
+  font-size: 13px;
+  font-weight: 640;
+}
+.route-drawing .route-wire {
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.route-drawing .route-wire.lit {
+  stroke-width: 3.8;
+}
+.route-drawing .route-wire:not(.material) {
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
+}
+.route-drawing button {
+  pointer-events: auto;
+  padding: 0;
+  outline-offset: 4px;
+  transition: none;
+  line-height: 1.2;
+  overflow: visible;
+}
+.route-drawing button:disabled {
+  opacity: 1;
+  cursor: default;
+  pointer-events: none;
+}
+.route-drawing button.map-pool {
+  background: var(--molecule);
+  border: 1.5px solid #40586d;
+  border-radius: 14px;
+  box-shadow: 0 4px 8px #020a123d;
+  color: var(--ink);
+  gap: 9px;
+  padding: 4px 8px;
+}
+.map-pool .carbon {
+  width: 30px;
+}
+.pool-name {
+  text-align: left;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+  line-height: 1.22;
+}
+.pool-name strong {
+  font-size: 16px;
+  font-weight: 640;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.pool-name.longer strong {
+  font-size: 14px;
+}
+.pool-name > span {
+  font: 12.5px var(--mono);
+  color: #b2c6da;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.map-pool .pool-carbon {
+  font: 16px var(--mono);
+  color: var(--mint);
+}
+.route-drawing .map-pool.boundary {
+  --molecule: #143336;
+  border-color: #3b817a;
+  color: #c2f7ec;
+}
+.route-drawing .map-pool.highlight {
+  border-color: var(--mint);
+  box-shadow: 0 0 0 3px #64e7c21c;
+}
+.route-drawing .map-pool.destination:not(.empty) {
+  --molecule: #163f3d;
+  color: #dcfff5;
+}
+.route-drawing .map-pool.empty {
+  border-style: dashed;
+  border-width: 2px;
+  background: #101e2b;
+  color: #a5bacd;
+  border-color: #617995;
+}
+.route-drawing .map-pool.empty.highlight {
+  background: #112c31;
+  border-color: var(--mint);
+  color: var(--mint);
+}
+.map-pool .blank-sign {
+  font: 22px var(--mono);
+}
+.slot-number {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font: 13px var(--mono);
+  color: inherit;
+}
+.route-drawing .map-gate {
+  min-height: 0;
+  border: none;
+  border-radius: 50%;
+  font: 16px var(--mono);
+  background: #152735;
+  color: #a8eadf;
+  box-shadow:
+    inset 0 0 0 1.8px #507880,
+    0 2px 3px #050b1170;
+}
+.route-drawing .map-gate:before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--step-hit));
+  border-radius: 50%;
+}
+.route-drawing .unsolved {
+  color: #b5c7db;
+  background: #112130;
+  box-shadow: inset 0 0 0 2px #57708b;
+}
+.route-drawing .map-gate.revealed {
+  box-shadow: inset 0 0 0 2px #3b8279;
+  background: #173536;
+  color: #a5e2d2;
+}
+.route-drawing .map-gate.active-step {
+  color: #06271f;
+  background: var(--mint);
+  box-shadow:
+    0 0 0 5px #61f5cd26,
+    0 0 22px #62e2c54a;
+}
+.gate-caption {
+  font: 14px/1.35 var(--font);
+  color: #c9daee;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  gap: 2px;
+}
+.gate-caption strong,
+.gate-caption > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gate-caption strong {
+  font-weight: 620;
+}
+.gate-caption > span {
+  font-size: 12.5px;
+  color: #eac792;
+}
+.active-step .gate-caption {
+  color: var(--mint);
+}
+.unsolved .gate-caption {
+  color: #9fb4cb;
+}
+.route-drawing .active-step.unsolved .gate-caption {
+  color: var(--mint);
+}
+.small-scale .map-gate {
+  font-size: 18px;
+}
+.small-scale .gate-caption {
+  font-size: 16px;
+}
+.small-scale .pool-name strong {
+  font-size: 18px;
+}
+.small-scale .pool-name.longer strong {
+  font-size: 14px;
+}
+@media (hover: hover) {
+  .route-drawing button:enabled:hover {
+    box-shadow:
+      0 0 0 2px var(--mint),
+      0 0 22px #62e2c535;
+  }
+}
+.dedicated-map .sugar-lab progress {
+  display: block;
+  height: 5px;
+  margin: 9px 0 12px;
+}
+.dedicated-map .sugar-lab .question-help {
+  margin-bottom: 13px;
+}
+.dedicated-map .sugar-lab .ghost {
+  margin-top: 7px;
+}
+.dedicated-map .sugar-lab label {
+  font-size: 13px;
+}
+.dedicated-map .sugar-lab select {
+  text-overflow: ellipsis;
+}
+@media (max-width: 1120px) {
+  .dedicated-map .route-info {
+    padding: 12px 14px;
+  }
+  .dedicated-map .route-controls select {
+    padding: 0 5px;
+  }
+  .dedicated-map .route-controls .carbon-switch {
+    display: none;
+  }
+}
+@media (max-width: 800px) and (orientation: portrait) {
+  .dedicated-map .route-heading {
+    padding: 4px 12px;
+  }
+  .dedicated-map .route-stage {
+    min-height: 0;
+    padding: 0 8px 5px;
+    gap: 4px;
+    flex: 1;
+  }
+  .dedicated-map .route-info {
+    min-height: 0;
+    flex: 0 0 38%;
+    padding: 7px 12px 30px;
+  }
+  .dedicated-map .route-info h3 {
+    margin: 4px 0 7px;
+  }
+  .dedicated-map .route-controls select,
+  .route-foot select {
+    font-size: 12px;
+  }
+  .dedicated-map .route-heading small {
+    font-size: 10px;
+  }
+  .dedicated-map .route-foot {
+    gap: 2px;
+  }
+  .dedicated-map .route-foot > span {
+    font-size: 11px;
+  }
+  .route-zoom span {
+    width: 36px;
+    font-size: 12px;
+  }
+  .dedicated-map .map-mode {
+    max-width: 40%;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .dedicated-map .route-explore {
+    flex-direction: row;
+  }
+  .dedicated-map .route-heading {
+    padding: 0 12px;
+  }
+  .dedicated-map .route-stage {
+    gap: 2px;
+    min-height: 0;
+    padding: 0 6px;
+  }
+  .dedicated-map .route-info {
+    flex: 0 0 38%;
+    min-height: 0;
+    padding: 6px 10px 20px;
+  }
+  .dedicated-map .route-controls .carbon-switch,
+  .dedicated-map .route-foot > span {
+    display: none;
+  }
+  .dedicated-map .route-foot {
+    gap: 0;
+  }
+}
+@media (max-width: 600px) and (orientation: landscape) {
+  .dedicated-map .route-info {
+    flex-basis: 42%;
+  }
+  .dedicated-map .route-controls select,
+  .dedicated-map .route-foot select {
+    padding: 0 2px;
+    font-size: 11px;
+  }
+}
+.fixed-map button.route-locator {
+  position: absolute;
+  z-index: 6;
+  display: block;
+  overflow: hidden;
+  padding: 0;
+  line-height: 0;
+  border: 1px solid #486078;
+  border-radius: 10px;
+  background: #0d1b29ec;
+  box-shadow: 0 4px 18px #03070c52;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+.route-locator svg {
+  pointer-events: none;
+}
+.route-locator:hover {
+  border-color: var(--mint);
+}
+.fixed-map .map-return {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  font-size: 13px;
+  border: 1px solid #487d7b;
+  border-radius: 22px;
+  background: #112c33;
+  color: var(--mint);
+  box-shadow: 0 2px 12px #050c1355;
+}

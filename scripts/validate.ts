@@ -1,3 +1,4 @@
+import { validateMaps } from './validateMaps'
 import { data, program, tally } from '../src/domain/catalog'
 import { layouts } from '../src/map/layout'
 import { validate } from '../src/domain/validate'
@@ -19,6 +20,7 @@ for (const path of data.pathways) {
     if (!data.metabolites.some((m) => m.id === node.met) || (node.from && !codes.includes(node.from)))
       errors.push(node.key + ' 地图引用错误')
 }
+console.log(validateMaps(errors))
 if (errors.length) throw new Error(errors.join('\n'))
 console.log(program, data.version, data.reactions.length + ' 个反应', data.questions.length + ' 道专项题')
 for (const p of data.pathways) {

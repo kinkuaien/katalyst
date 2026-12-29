@@ -1,6 +1,6 @@
 {
   "name": "katalyst",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -23,8 +23,9 @@
     "test:upgrade": "node tests/upgrade.mjs",
     "test:delivery": "node tests/delivery.mjs",
     "test:desktop": "node tests/desktop.mjs",
-    "test:all": "npm test && npm run build && npm run e2e && node tests/journey.mjs && node --import tsx tests/detail.mjs && node --import tsx tests/course.mjs && node --import tsx tests/navigation.mjs && node --import tsx tests/sugars.mjs && node --import tsx tests/courseStudy.mjs && node --import tsx tests/advanced.mjs && npm run test:pathways && npm run test:offline && npm run test:resilience && npm run test:desktop && npm run test:upgrade",
-    "format": "prettier --write src tests scripts index.html"
+    "test:all": "npm test && npm run build && npm run e2e && node tests/journey.mjs && node --import tsx tests/detail.mjs && node --import tsx tests/course.mjs && node --import tsx tests/navigation.mjs && node --import tsx tests/sugars.mjs && node --import tsx tests/courseStudy.mjs && node --import tsx tests/advanced.mjs && npm run test:maps && npm run test:pathways && npm run test:offline && npm run test:resilience && npm run test:desktop && npm run test:upgrade",
+    "format": "prettier --write src tests scripts index.html",
+    "test:maps": "node --import tsx tests/mapUpgrade.mjs && node --import tsx tests/mapPractice.mjs && node --import tsx tests/mapTouch.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "6.0.0",

@@ -3,6 +3,7 @@ import { App } from './App'
 import { load } from './storage'
 import '@xyflow/react/dist/base.css'
 import './style.css'
+import './map/dedicated.css'
 
 const root = createRoot(document.getElementById('root')!)
 load()

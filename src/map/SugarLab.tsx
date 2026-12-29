@@ -4,29 +4,35 @@ import { ReactionScene } from './ReactionScene'
 import { advanced } from '../data/advanced'
 import { InnerMembrane } from './InnerMembrane'
 import { FreeMap } from './FreeMap'
-import { markStep, paper } from '../domain/courseStudy'
+import { paper } from '../domain/courseStudy'
+import {
+  startRound as start,
+  chooseQuestion,
+  nextQuestion,
+  recordRound,
+  gradeRound,
+  testField,
+  drillOrder,
+} from '../domain/rebuild'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { CarbonScene } from './CarbonScene'
 import { useApp } from '../ui/context'
 import { membraneNames, totals, matches, molecule, type Sugar } from '../data/sugars'
-import type { SugarRound } from '../domain/types'
+import type { MapDrill, SugarRound } from '../domain/types'
 type Mode = 'tour' | 'map' | 'practice'
-const start = (order: number[]): SugarRound => ({
-  order,
-  drafts: {},
-  ledger: [],
-  submitted: false,
-  index: 0,
-  missed: [],
-  answers: ['', '', '', '', ''],
-  checked: false,
-  hint: 0,
-  assisted: false,
-})
+export type MapPractice = {
+  round: SugarRound
+  kind?: MapDrill
+  origin: number
+  inputs: string
+  jump: (i: number) => void
+  setKind: (kind?: MapDrill, step?: number) => void
+}
 const formula = (ids: string[], long = false) =>
   ids.map((id) => (long ? molecule(id).zh : molecule(id).short)).join(' + ')
 export function SugarLab({
   embedded = false,
+  mapPractice,
   name,
   pages,
   sugar,
@@ -35,6 +41,7 @@ export function SugarLab({
   back,
 }: {
   embedded?: boolean
+  mapPractice?: MapPractice
   name: string
   pages: string
   sugar: Sugar
@@ -60,7 +67,9 @@ export function SugarLab({
   const [reset, confirm] = useState(false)
   const anchor = useRef<HTMLDivElement>(null)
   const all = steps.map((_, j) => j)
-  const round = m.sugarRounds?.[name] ?? start(all)
+  const kind = mapPractice?.kind
+  const initialOrder = kind ? drillOrder(steps.length, kind, mapPractice!.origin) : all
+  const round = mapPractice?.round ?? m.sugarRounds?.[name] ?? start(all)
   const { order, index, answers, checked, hint, missed } = round
   const n = mode === 'practice' ? order[index] : i
   const s = steps[n]
@@ -69,43 +78,25 @@ export function SugarLab({
 
   const done = mode === 'practice' && index === order.length
   useLayoutEffect(() => {
-    const body = anchor.current?.closest('.route-scroll,.modal-body')
+    const body = anchor.current?.closest('.route-scroll,.modal-body,.route-info')
     if (body) body.scrollTop = 0
     if (anchor.current) anchor.current.scrollTop = 0
     confirm(false)
     showBank(false)
     choose('')
-  }, [mode, n])
+  }, [mode, n, kind])
   function save(patch: Partial<SugarRound>, score?: boolean) {
     revise((d) => {
-      if (score !== undefined) markStep(d, name, done ? steps.length : n, score)
-      d.sugarRounds ??= {}
-      d.sugarRounds[name] = { ...round, ...patch }
+      if (score !== undefined) gradeRound(d, name, done ? steps.length : n, score, kind)
+      recordRound(d, name, { ...round, ...patch }, kind)
     })
   }
   function selectQuestion(target: number) {
-    const at = order.indexOf(target)
-    if (at <= index) return
-    const drafts = { ...round.drafts, [n]: { answers, checked, hint, assisted: round.assisted } }
-    const next = drafts[target] ?? start(order)
-    delete drafts[target]
-    const nextOrder = [...order]
-    nextOrder.splice(at, 1)
-    nextOrder.splice(index, 0, target)
-    save({
-      order: nextOrder,
-      drafts,
-      answers: next.answers,
-      checked: next.checked,
-      hint: next.hint,
-      assisted: next.assisted,
-    })
+    if (mapPractice) mapPractice.jump(target)
+    else save(chooseQuestion(round, target))
   }
   function advance() {
-    const drafts = { ...round.drafts }
-    const next = drafts[order[index + 1]]
-    delete drafts[order[index + 1]]
-    save({ ...start(order), ...next, index: index + 1, missed, drafts })
+    save(nextQuestion(round))
   }
   function change(k: number, v: string) {
     const a = [...answers]
@@ -113,7 +104,8 @@ export function SugarLab({
     save({ answers: a, checked: false })
   }
   const correct = s ? [...matches(s, answers), answers[4] === s.flow] : []
-  const passed = checked && correct.every(Boolean)
+  const right = correct.every((ok, k) => ok || !testField(kind, k))
+  const passed = checked && right
   const fields = [
     s?.cat[0] === '血液运输'
       ? '运输方式'
@@ -145,7 +137,7 @@ export function SugarLab({
       '无净辅因子变化',
     ]),
   ].sort()
-  const diagram = embedded && mode === 'practice' && !done
+  const diagram = !mapPractice && embedded && mode === 'practice' && !done
   return (
     <div className={diagram ? 'rebuild-split' : 'lab-shell'}>
       {diagram && (
@@ -255,6 +247,24 @@ export function SugarLab({
               </button>
             ))}
           </>
+        ) : done && kind && mapPractice ? (
+          <div role="status">
+            <h3>本组已完成</h3>
+            <p>
+              {order.length} 步中有 {order.length - missed.length} 步首次无提示答对。完整重建的草稿已保留。
+            </p>
+            {Math.max(...order) + 1 < steps.length && (
+              <button className="primary" onClick={() => mapPractice.setKind(kind, Math.max(...order) + 1)}>
+                继续下一组
+              </button>
+            )}
+            <button className="ghost" onClick={() => save(start(initialOrder))}>
+              再练一次
+            </button>
+            <button className="ghost" onClick={() => mapPractice.setKind()}>
+              返回完整重建
+            </button>
+          </div>
         ) : done && !netOK ? (
           <form
             onSubmit={(e) => {
@@ -395,7 +405,7 @@ export function SugarLab({
               </>
             ) : (
               <>
-                {embedded && (
+                {embedded && !mapPractice && (
                   <select
                     aria-label="跳到未完成的步骤"
                     value={n}
@@ -408,54 +418,74 @@ export function SugarLab({
                     ))}
                   </select>
                 )}
-                <progress value={index} max={order.length} />
+                <progress aria-label="本轮重建进度" value={index + (passed ? 1 : 0)} max={order.length} />
                 <p>
-                  底物　<b>{formula(s.inputs, true)}</b>
+                  底物　<b>{mapPractice?.inputs ?? formula(s.inputs, true)}</b>
                 </p>
-                <small>
-                  {name === '脂肪酸 β 氧化'
-                    ? '步骤按棕榈酰辅酶 A 第一轮，收支按全部七轮。'
-                    : '切换到地图或分子之旅，未完成步骤会列入重练。'}
-                  按单次反应填写，多个产物用 +
-                  分开。次数按整条路线计算。酶促步骤按生理可逆性，其他过程按图示方向。
-                </small>
+                {mapPractice ? (
+                  <small className="question-help">
+                    {kind === 'enzyme'
+                      ? '只填写当前步骤的酶或过程。'
+                      : kind === 'products'
+                        ? '只填写当前步骤的产物，多项用 + 分隔。'
+                        : '按单次反应填写，多项用 + 分隔。次数按整条路线计算。'}
+                    {kind ? ' 本组单独保存。' : ' 查看原图会把未完成步骤列入重练。'}
+                  </small>
+                ) : (
+                  <small>
+                    {name === '脂肪酸 β 氧化'
+                      ? '步骤按棕榈酰辅酶 A 第一轮，收支按全部七轮。'
+                      : '切换到地图或分子之旅，未完成步骤会列入重练。'}
+                    按单次反应填写，多个产物用 +
+                    分开。次数按整条路线计算。酶促步骤按生理可逆性，其他过程按图示方向。
+                  </small>
+                )}
                 <form
                   onSubmit={(e) => {
                     e.preventDefault()
                     if (passed) advance()
                     else
                       save(
-                        { checked: true, missed: correct.every(Boolean) ? missed : missedHere() },
-                        correct.every(Boolean) && !missed.includes(n),
+                        { checked: true, missed: right ? missed : missedHere() },
+                        right && !missed.includes(n),
                       )
                   }}
                 >
-                  {fields.map((label, k) => (
-                    <label key={k}>
-                      <span>
-                        {label}
-                        {checked && (correct[k] ? ' ✓' : ' · 再想想')}
-                      </span>
-                      {k < 2 ? (
-                        <input
-                          placeholder={k ? '中文或缩写' : '名称或缩写'}
-                          autoComplete="off"
-                          maxLength={140}
-                          value={answers[k]}
-                          onChange={(e) => change(k, e.target.value)}
-                        />
-                      ) : (
-                        <select value={answers[k]} onChange={(e) => change(k, e.target.value)}>
-                          <option value="">请选择</option>
-                          {(k === 2 ? ['→', '⇌'] : k === 3 ? ['1', '2'] : choices).map((v) => (
-                            <option key={v}>{v}</option>
-                          ))}
-                        </select>
-                      )}
-                    </label>
-                  ))}
+                  {fields.map(
+                    (label, k) =>
+                      testField(kind, k) && (
+                        <label key={k}>
+                          <span>
+                            {label}
+                            {checked && (correct[k] ? ' ✓' : ' · 再想想')}
+                          </span>
+                          {k < 2 ? (
+                            <input
+                              placeholder={k ? '中文或缩写' : '名称或缩写'}
+                              autoComplete="off"
+                              maxLength={140}
+                              value={answers[k]}
+                              onChange={(e) => change(k, e.target.value)}
+                            />
+                          ) : (
+                            <select value={answers[k]} onChange={(e) => change(k, e.target.value)}>
+                              <option value="">请选择</option>
+                              {(k === 2 ? ['→', '⇌'] : k === 3 ? ['1', '2'] : choices).map((v) => (
+                                <option key={v}>{v}</option>
+                              ))}
+                            </select>
+                          )}
+                        </label>
+                      ),
+                  )}
                   <button className="primary">
-                    {passed ? (index + 1 === order.length ? '进入收支核对' : '下一步') : '核对答案'}
+                    {passed
+                      ? index + 1 === order.length
+                        ? kind
+                          ? '完成练习'
+                          : '进入收支核对'
+                        : '下一步'
+                      : '核对答案'}
                   </button>
                 </form>
                 <button
@@ -470,35 +500,57 @@ export function SugarLab({
                 </button>
                 {bank && (
                   <div className="bank">
-                    <p>点选酶名、介导物或过程</p>
-                    {[...new Set(steps.map((t) => t.cat[0]))].sort().map((v) => (
-                      <button key={v} onClick={() => change(0, v)}>
-                        {v}
-                      </button>
-                    ))}
-                    <p>点选产物，再点一次移除</p>
-                    {[...new Set(steps.flatMap((t) => t.outputs.map((id) => molecule(id).short)))]
-                      .sort()
-                      .map((v) => {
-                        const items = answers[1]
-                          .split(/[+＋、;]/)
-                          .map((x) => x.trim())
-                          .filter(Boolean)
-                        return (
-                          <button
-                            key={v}
-                            aria-pressed={items.includes(v)}
-                            onClick={() => {
-                              const next = (
-                                items.includes(v) ? items.filter((x) => x !== v) : [...items, v]
-                              ).join(' + ')
-                              if (next.length <= 140) change(1, next)
-                            }}
-                          >
+                    {kind !== 'products' && (
+                      <>
+                        <p>点选酶名、介导物或过程</p>
+                        {[...new Set(steps.map((t) => t.cat[0]))].sort().map((v) => (
+                          <button key={v} onClick={() => change(0, v)}>
                             {v}
                           </button>
-                        )
-                      })}
+                        ))}
+                      </>
+                    )}
+                    {kind !== 'enzyme' && (
+                      <>
+                        <p>点选产物，再点一次移除</p>
+                        {[...new Set(steps.flatMap((t) => t.outputs.map((id) => molecule(id).short)))]
+                          .sort()
+                          .map((v) => {
+                            const items = answers[1]
+                              .split(/[+＋、;]/)
+                              .map((x) => x.trim())
+                              .filter(Boolean)
+                            return (
+                              <button
+                                key={v}
+                                aria-pressed={items.includes(v)}
+                                onClick={() => {
+                                  const next = (
+                                    items.includes(v) ? items.filter((x) => x !== v) : [...items, v]
+                                  ).join(' + ')
+                                  if (next.length <= 140) change(1, next)
+                                }}
+                              >
+                                {v}
+                              </button>
+                            )
+                          })}
+                        {s.outputs.some((t, j) => s.outputs.indexOf(t) !== j) && (
+                          <button
+                            onClick={() => {
+                              const extra = answers[1]
+                                .split(/[+＋、;]/)
+                                .at(-1)
+                                ?.trim()
+                              if (extra && answers[1].length + extra.length <= 137)
+                                change(1, answers[1] + ' + ' + extra)
+                            }}
+                          >
+                            重复最后一项
+                          </button>
+                        )}
+                      </>
+                    )}
                   </div>
                 )}
                 {!passed && hint < 2 && (
@@ -517,7 +569,7 @@ export function SugarLab({
                 )}
                 <button
                   className="ghost"
-                  onClick={() => (reset ? (confirm(false), save(start(all))) : confirm(true))}
+                  onClick={() => (reset ? (confirm(false), save(start(initialOrder))) : confirm(true))}
                 >
                   {reset ? '确认清空本轮' : '重新开始'}
                 </button>

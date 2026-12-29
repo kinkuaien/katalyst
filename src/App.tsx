@@ -1,3 +1,4 @@
+import { drillKey } from './domain/rebuild'
 import { routes } from './data/routes'
 import { Study } from './map/Study'
 import { CourseExam } from './map/CourseExam'
@@ -76,7 +77,9 @@ export function App({ initial }: { initial: Memory }) {
             next.tab === 'atlas' &&
             routes.some((r) => r.key === before.key && r.full === next.path)))
       ) {
-        const round = next.sugarRounds?.[before.key]
+        const round = before.drill
+          ? next.mapDrills?.[drillKey(before.key, before.drill, before.step)]
+          : next.sugarRounds?.[before.key]
         if (round && round.index < round.order.length) {
           round.assisted = true
           round.missed = [...new Set([...round.missed, ...round.order.slice(round.index)])]
@@ -200,7 +203,14 @@ export function App({ initial }: { initial: Memory }) {
     play(false)
     show(null)
     revise((d) => {
-      const step = index ?? (d.study?.key === key ? d.study.step : 0)
+      const saved = d.mapViews?.[key]?.step
+      const step =
+        index ??
+        (d.study?.key === key
+          ? d.study.mode === 'practice'
+            ? (saved ?? d.study.step)
+            : d.study.step
+          : (saved ?? 0))
       park(d, true)
       if (route.full && route.full !== d.path) switchPath(d, route.full)
       d.study = { key, mode, step }

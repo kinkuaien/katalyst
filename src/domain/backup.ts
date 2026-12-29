@@ -1,3 +1,4 @@
+import { drillKey, drillOrder } from './rebuild'
 import { routes } from '../data/routes'
 import { sugars, totals } from '../data/sugars'
 import { z } from 'zod'
@@ -17,10 +18,41 @@ const mode = z.enum(['single', 'gap', 'full', 'drill', 'review'])
 const draft = z.record(name, z.string().max(500))
 const routeName = name.refine((n) => Object.hasOwn(sugars, n))
 const pos = z.number().int().nonnegative().max(100)
+const reconstruction = z.object({
+  drafts: z
+    .record(
+      z.string().regex(/^(0|[1-9][0-9]?)$/),
+      z.object({
+        answers: z.array(z.string().max(150)).length(5),
+        checked: z.boolean(),
+        hint: z.number().int().min(0).max(2),
+        assisted: z.boolean(),
+      }),
+    )
+    .optional(),
+  ledger: z.array(z.string().max(4)).max(3),
+  submitted: z.boolean(),
+  index: z.number().int().min(0).max(100),
+  order: z.array(z.number().int().nonnegative()).max(100),
+  answers: z.array(z.string().max(150)).max(6),
+  missed: z.array(z.number().int().nonnegative()).max(100),
+  checked: z.boolean(),
+  hint: z.number().int().min(0).max(2),
+  assisted: z.boolean(),
+})
+const view = z.object({
+  x: z.number(),
+  y: z.number(),
+  zoom: z.number().positive().max(6),
+  w: z.number().positive(),
+  h: z.number().positive(),
+})
+const drill = z.enum(['gap', 'enzyme', 'products'])
 const record = z.object({
   study: z
     .object({
       key: routeName,
+      drill: drill.optional(),
       mode: z.enum(['explore', 'tour', 'practice', 'canvas', 'exam', 'review', 'outline']),
       step: pos,
     })
@@ -62,33 +94,9 @@ const record = z.object({
     .max(100)
     .optional(),
   format: z.literal(1),
-  sugarRounds: z
-    .record(
-      name,
-      z.object({
-        drafts: z
-          .record(
-            z.string().regex(/^(0|[1-9][0-9]?)$/),
-            z.object({
-              answers: z.array(z.string().max(150)).length(5),
-              checked: z.boolean(),
-              hint: z.number().int().min(0).max(2),
-              assisted: z.boolean(),
-            }),
-          )
-          .optional(),
-        ledger: z.array(z.string().max(4)).max(3),
-        submitted: z.boolean(),
-        index: z.number().int().min(0).max(100),
-        order: z.array(z.number().int().nonnegative()).max(100),
-        answers: z.array(z.string().max(150)).max(6),
-        missed: z.array(z.number().int().nonnegative()).max(100),
-        checked: z.boolean(),
-        hint: z.number().int().min(0).max(2),
-        assisted: z.boolean(),
-      }),
-    )
-    .optional(),
+  sugarRounds: z.record(name, reconstruction).optional(),
+  mapDrills: z.record(name, reconstruction).optional(),
+  mapViews: z.record(routeName, view.extend({ step: pos.optional() })).optional(),
   knowledge: name,
   version: name,
   tab: z.enum(['atlas', 'review']),
@@ -98,16 +106,7 @@ const record = z.object({
   scope,
   scopes: z.record(name, scope).optional(),
   selected: z.record(name, name),
-  views: z.record(
-    name,
-    z.object({
-      x: z.number(),
-      y: z.number(),
-      zoom: z.number().positive().max(6),
-      w: z.number().positive(),
-      h: z.number().positive(),
-    }),
-  ),
+  views: z.record(name, view),
   reduced: z.boolean(),
   exam: z.iso.date(),
   examPlan: z.boolean(),
@@ -269,7 +268,7 @@ export function migrate(raw: unknown): Memory {
   }
   for (const [key, c] of Object.entries(m.recall ?? {}))
     assert(key === c.name + '#' + c.step && c.step <= sugars[c.name].steps.length, '课件复习记录无效。')
-  for (const [key, r] of Object.entries(m.sugarRounds ?? {})) {
+  function checkRound(key: string, r: z.infer<typeof reconstruction>) {
     const sugar = sugars[key]
     assert(
       sugar &&
@@ -280,8 +279,44 @@ export function migrate(raw: unknown): Memory {
         new Set(r.order).size === r.order.length &&
         r.order.every((i) => !!sugar.steps[i]) &&
         r.missed.every((i) => r.order.includes(i)),
-      '糖代谢重建记录无效。',
+      '通路重建记录无效。',
     )
+  }
+  for (const [key, r] of Object.entries(m.sugarRounds ?? {})) checkRound(key, r)
+  const dedicated = (key: string) => routes.some((r) => !r.full && r.key === key)
+  if (m.study?.drill)
+    assert(
+      m.study.mode === 'practice' &&
+        dedicated(m.study.key) &&
+        (m.study.drill !== 'gap' || sugars[m.study.key].steps.length >= 3),
+      '地图练习位置无效。',
+    )
+  for (const [key, v] of Object.entries(m.mapViews ?? {}))
+    assert(
+      dedicated(key) &&
+        (v.step ?? 0) < sugars[key].steps.length &&
+        v.zoom >= 0.0125 &&
+        v.zoom <= 3 &&
+        Math.abs(v.x) < 1e6 &&
+        Math.abs(v.y) < 1e6,
+      '地图视野无效。',
+    )
+  for (const [id, r] of Object.entries(m.mapDrills ?? {})) {
+    const [key, kind, index] = id.split('#')
+    const parsed = drill.safeParse(kind),
+      origin = Number(index)
+    assert(
+      dedicated(key) &&
+        parsed.success &&
+        Number.isInteger(origin) &&
+        origin >= 0 &&
+        origin < sugars[key].steps.length &&
+        id === drillKey(key, parsed.data, origin),
+      '地图练习编号无效。',
+    )
+    checkRound(key, r)
+    const order = drillOrder(sugars[key].steps.length, parsed.data!, origin)
+    assert(r.order.length === order.length && r.order.every((i) => order.includes(i)), '地图练习范围无效。')
   }
   if (!m.recall && m.version.endsWith('0.6.0')) {
     for (const [key, r] of Object.entries(m.sugarRounds ?? {})) {

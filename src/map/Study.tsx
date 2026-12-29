@@ -1,19 +1,8 @@
-import { useState, useEffect, type ReactNode } from 'react'
-import {
-  ChevronLeft,
-  ChevronRight,
-  Play,
-  Pause,
-  BookOpen,
-  Map,
-  Orbit,
-  PencilLine,
-  Network,
-  Timer,
-  History,
-} from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { BookOpen, Map, Orbit, PencilLine, Network, Timer, History } from 'lucide-react'
 import { routes } from '../data/routes'
-import { molecule, sugars } from '../data/sugars'
+import { DedicatedMap } from './DedicatedMap'
+import { sugars } from '../data/sugars'
 import { useApp } from '../ui/context'
 import { cardsFor, paper } from '../domain/courseStudy'
 import { dueEvents, pending } from '../domain/session'
@@ -30,106 +19,6 @@ const tools = [
   ['exam', '限时考试', Timer],
   ['review', '复习', History],
 ] as const
-
-function Explore({ route, index }: { route: Route; index: number }) {
-  const { study, m, modal } = useApp()
-  const { key, steps } = route
-  const [playing, setPlaying] = useState(false)
-  const [layer, choose] = useState('全部')
-  const step = sugars[key].steps[index]
-  const jump = (i: number) => study(key, 'explore', i)
-  useEffect(() => {
-    if (!playing || modal) return
-    const timer = setTimeout(() => {
-      if (index + 1 === steps.length) setPlaying(false)
-      else jump(index + 1)
-    }, 3000)
-    return () => clearTimeout(timer)
-  }, [playing, index, modal, key])
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (
-        modal ||
-        e.isComposing ||
-        e.altKey ||
-        e.ctrlKey ||
-        e.metaKey ||
-        (e.target as HTMLElement).closest('input,textarea,select,button,[contenteditable]')
-      )
-        return
-      if (e.key === 'ArrowRight' && index < steps.length - 1) jump(index + 1)
-      if (e.key === 'ArrowLeft' && index) jump(index - 1)
-    }
-    window.addEventListener('keydown', handler)
-    return () => window.removeEventListener('keydown', handler)
-  })
-  const label = (ids: string[]) =>
-    ids
-      .map((id) => {
-        const t = molecule(id)
-        return m.lang === 'zh'
-          ? t.zh
-          : m.lang === 'en'
-            ? t.en || t.short
-            : t.zh + (t.zh === t.short ? '' : ' · ' + t.short)
-      })
-      .join(' + ')
-  return (
-    <div className="route-explore">
-      <section className="route-stage" aria-label="反应地图">
-        <div className="route-controls">
-          <button aria-label="上一步" disabled={!index} onClick={() => jump(index - 1)}>
-            <ChevronLeft size={18} />
-          </button>
-          <select aria-label="选择步骤" value={index} onChange={(e) => jump(+e.target.value)}>
-            {steps.map((x, i) => (
-              <option key={i} value={i}>
-                {i + 1} / {steps.length}　{x.from}
-              </option>
-            ))}
-          </select>
-          <button aria-label="下一步" disabled={index === steps.length - 1} onClick={() => jump(index + 1)}>
-            <ChevronRight size={18} />
-          </button>
-          <button
-            aria-label={playing ? '暂停演示' : '播放演示'}
-            onClick={() => {
-              if (!playing && index === steps.length - 1) jump(0)
-              setPlaying(!playing)
-            }}
-          >
-            {playing ? <Pause size={16} /> : <Play size={16} />}
-          </button>
-          <select aria-label="地图图层" value={layer} onChange={(e) => choose(e.target.value)}>
-            {['全部', '酶与过程', '辅因子', '只看底物'].map((x) => (
-              <option key={x}>{x}</option>
-            ))}
-          </select>
-        </div>
-        <FreeMap name={key} visit={jump} focus={index} layer={layer} />
-      </section>
-      <aside className="route-info" aria-label="反应详情">
-        <small>
-          第 {index + 1} 步　·　{step.place}　·　×{step.runs}
-        </small>
-        <h3>
-          {label(step.inputs)} {step.rev ? '⇌' : '→'} {label(step.outputs)}
-        </h3>
-        <b>{step.cat.slice(0, 2).join(' · ')}</b>
-        <p>{step.flow}</p>
-        <p>{step.note}</p>
-        <button className="primary" onClick={() => study(key, 'tour', index)}>
-          <Orbit size={17} />
-          观看这一步
-        </button>
-        <details>
-          <summary>通路总收支</summary>
-          <p>{sugars[key].net}</p>
-        </details>
-      </aside>
-    </div>
-  )
-}
 
 function Assess({ route, exam }: { route: Route; exam: boolean }) {
   const { m, revise, review, study, go } = useApp()
@@ -234,9 +123,7 @@ export function Study({ children }: { children: ReactNode }) {
   const { m, study } = useApp()
   const route = routes.find((r) => (m.study ? r.key === m.study.key : r.full === m.path))!
   const { key, pages } = route
-  const mode = m.study?.mode ?? 'explore',
-    index = m.study?.step ?? 0
-  const main = mode === 'explore' && route.full
+  const mode = m.study?.mode ?? 'explore'
   const { path, step, go } = useApp()
   const coreIndex = Math.max(0, path.steps.indexOf(step))
   const startIndex = path.id === 'tca' ? [0, 2, 4, 6, 11, 12, 13, 14][coreIndex] : coreIndex
@@ -258,7 +145,9 @@ export function Study({ children }: { children: ReactNode }) {
             <button
               key={id}
               aria-pressed={mode === id}
-              onClick={() => study(key, id, main && id === 'tour' ? startIndex : undefined)}
+              onClick={() =>
+                study(key, id, mode === 'explore' && route.full && id === 'tour' ? startIndex : undefined)
+              }
             >
               <Icon size={16} />
               {title}
@@ -275,8 +164,10 @@ export function Study({ children }: { children: ReactNode }) {
           </button>
         </nav>
       )}
-      {main ? (
+      {mode === 'explore' && route.full ? (
         <div className="study-main">{children}</div>
+      ) : mode === 'explore' || (mode === 'practice' && !route.full) ? (
+        <DedicatedMap key={key} route={route} practice={mode === 'practice'} />
       ) : (
         <main className="route-body course" key={key + mode}>
           <div className="route-heading">
@@ -285,36 +176,32 @@ export function Study({ children }: { children: ReactNode }) {
               {route.steps.length} 步 · 课件 {pages} 页
             </small>
           </div>
-          {mode === 'explore' ? (
-            <Explore route={route} index={index} />
-          ) : (
-            <div className={'route-scroll ' + mode}>
-              {mode === 'outline' ? (
-                <Outline route={route} back={() => study(key)} />
-              ) : mode === 'canvas' ? (
-                <FreeMap name={key} visit={(i) => study(key, 'tour', i)} />
-              ) : mode === 'review' || mode === 'exam' ? (
-                <Assess route={route} exam={mode === 'exam'} />
-              ) : (
-                <>
-                  {mode === 'practice' && draft && route.full && (
-                    <button className="sugar-line" onClick={() => go(route.full!)}>
-                      继续原主图练习 · {draft.current}
-                    </button>
-                  )}
-                  <SugarLab
-                    embedded
-                    name={key}
-                    pages={pages}
-                    sugar={sugars[key]}
-                    mode={mode}
-                    switchMode={(x) => study(key, x === 'map' ? 'explore' : x)}
-                    back={() => study(key)}
-                  />
-                </>
-              )}
-            </div>
-          )}
+          <div className={'route-scroll ' + mode}>
+            {mode === 'outline' ? (
+              <Outline route={route} back={() => study(key)} />
+            ) : mode === 'canvas' ? (
+              <FreeMap name={key} visit={(i) => study(key, 'tour', i)} />
+            ) : mode === 'review' || mode === 'exam' ? (
+              <Assess route={route} exam={mode === 'exam'} />
+            ) : (
+              <>
+                {mode === 'practice' && draft && route.full && (
+                  <button className="sugar-line" onClick={() => go(route.full!)}>
+                    继续原主图练习 · {draft.current}
+                  </button>
+                )}
+                <SugarLab
+                  embedded
+                  name={key}
+                  pages={pages}
+                  sugar={sugars[key]}
+                  mode={mode}
+                  switchMode={(x) => study(key, x === 'map' ? 'explore' : x)}
+                  back={() => study(key)}
+                />
+              </>
+            )}
+          </div>
         </main>
       )}
     </div>
