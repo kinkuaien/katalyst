@@ -32,12 +32,12 @@ const entries = [
   ['乳酸', '紫色物质名表示不同通路之间的衔接点。分流点优先标蓝。', ink.shared],
   ['线粒体', '红色双线围出线粒体相关区域。内膜反应和组织位置见图中标注。', ink.key],
   ['┄┄┄', '虚线表示转接、耦联或关联支路。重建时也用虚线隐藏方向。', ink.quiet],
-  ['↗', '金色下划线可打开通路。详图中的 ↗ 标出同一物质在另一条通路中的位置。', ink.signal],
+  ['↗', '点金色下划线可放大通路。↗ 指向同一物质在其他通路中的位置。', ink.signal],
   ['胞质', '灰底标注表示所在区域或读图提示。', ink.quiet],
 ]
 export function MapKey() {
   return (
-    <ModalBox title="通路图例" extra="map-key">
+    <ModalBox title="通路图例" extra="map-key" scrollable>
       <dl>
         {entries.map(([mark, text, color]) => (
           <div key={mark}>
@@ -51,7 +51,15 @@ export function MapKey() {
   )
 }
 
-export function Junctions({ routeKey, ids }: { routeKey: string; ids: string[] }) {
+export function Junctions({
+  routeKey,
+  ids,
+  follow,
+}: {
+  routeKey: string
+  ids: string[]
+  follow?: (key: string, step: number) => void
+}) {
   const { study, go } = useApp()
   const links = [...new Set(ids)]
     .filter((id) => poolMark(id))
@@ -66,7 +74,8 @@ export function Junctions({ routeKey, ids }: { routeKey: string; ids: string[] }
           <button
             key={route.key}
             onClick={() => {
-              if (route.full) {
+              if (follow) follow(route.key, step)
+              else if (route.full) {
                 const target = paths[route.full].steps.find((s) => [...s.inputs, ...s.outputs].includes(id))
                 go(route.full, target?.code)
               } else study(route.key, 'explore', step)

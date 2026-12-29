@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { planFor } from '../src/map/plans/index.ts'
 import { arrange } from '../src/map/plans/geometry.ts'
+import { sugars, molecule } from '../src/data/sugars.ts'
 import { routes } from '../src/data/routes.ts'
 import { program } from '../src/domain/catalog.ts'
 import { runner, launch, site, config } from './helpers.mjs'
@@ -135,21 +136,29 @@ async function network(engine) {
         () => parseInt(document.querySelector('.network-camera output').textContent) < 30,
       )
     }
+    const stateBefore = await r.state()
     const cases = routes.map((_, i) => i)
+    const selected = '.network-map .atlas-place[data-current]'
     for (const i of cases) {
       const route = routes[i]
-      if (i !== cases[0]) await open()
+      const link = links.nth(keys.indexOf(route.key))
+      if (i !== 0) await r.click('全图 · 总图适配屏幕')
+      // Tabbing to an off-screen entry must bring the name onto the visible
+      // paper without leaving the dialog. Test all 55 anchors in touch mode too.
+      await p.keyboard.press('Tab')
       if (!touch && i === 1) {
         await links.nth(keys.indexOf(route.key) - 1).focus()
         await p.keyboard.press('Tab')
-      } else if ((await p.locator(select).inputValue()) === route.key) await r.click('定位所选通路')
-      else await p.locator(select).selectOption(route.key)
-      const link = links.nth(keys.indexOf(route.key))
-      await p.locator('.network-link[aria-current]').waitFor()
+      } else {
+        await link.focus()
+      }
+      await p.waitForFunction(
+        (key) => document.querySelector('.network-tools select').value === key,
+        route.key,
+      )
       await p.waitForFunction(
         () => parseInt(document.querySelector('.network-camera output').textContent) >= 100,
       )
-      assert.equal(await p.locator(select).inputValue(), route.key)
       assert.ok(
         await link.evaluate((el) => {
           const r = el.getBoundingClientRect(),
@@ -161,22 +170,63 @@ async function network(engine) {
         route.name,
       )
       if (!touch && i === 1) await p.keyboard.press('Enter')
-      else if (touch && i === 13) await r.click('打开通路')
       else if (touch) await link.tap()
       else await link.click()
-      await p.locator('.network-map').waitFor({ state: 'detached' })
-      if (route.full) await p.locator('.diagram.' + route.full).waitFor()
-      else assert.equal(await p.locator('.route-heading h2').textContent(), route.name)
-    }
-    await r.tap('.study-tools button:nth-child(3)')
-    assert.equal(
-      await p
-        .locator(
-          '.network-open,.map-tools,.map-regulator,.map-outlet,.map-links,.compartments,.control-step',
+      const active = p.locator(selected + ' .map-gate.active-step')
+      await active.waitFor()
+      assert.equal(await p.locator(selected).getAttribute('data-route-key'), route.key)
+      assert.equal(await p.locator(selected + ' .map-gate').count(), route.steps.length)
+      assert.equal(await p.locator('.network-map').count(), 1)
+      const captions = await p
+        .locator(selected + ' .map-gate')
+        .evaluateAll((es) => es.map((e) => [e.title, e.querySelector('.gate-caption > span')?.textContent]))
+      for (const [n, step] of sugars[route.key].steps.entries()) {
+        assert.ok(captions[n][0].includes(step.cat[0]), route.name + ' ' + n)
+        assert.equal(captions[n][1], step.flow, route.name + ' ' + n)
+      }
+      for (const j of [0, route.steps.length - 1]) {
+        if (j) await p.locator('.network-steps select').selectOption(String(j))
+        const s = sugars[route.key].steps[j]
+        assert.equal(await active.getAttribute('data-id'), String(j))
+        const info = await p.locator('.network-info').innerText()
+        for (const word of [s.cat[0], s.flow, ...[...s.inputs, ...s.outputs].map((id) => molecule(id).zh)])
+          assert.ok(info.includes(word), route.name + ' ' + word)
+        assert.ok(
+          await active.evaluate((g) => {
+            const b = g.getBoundingClientRect()
+            return (
+              document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.closest('.map-gate') === g
+            )
+          }),
+          route.name + ' ' + j + ' 定位',
         )
-        .count(),
+      }
+      if (i === 0 || i === 30) await r.safety()
+    }
+    await p.locator(select).selectOption(routes[30].key)
+    const target = p.locator(selected + ' .map-outlet').filter({ hasText: '三羧酸循环' })
+    const anchor = Number((await target.getAttribute('title')).match(/第 (\d+) 步/)[1]) - 1
+    await target.focus()
+    await p.keyboard.press('Enter')
+    assert.equal(await p.locator(select).inputValue(), routes[3].key)
+    assert.equal(await p.locator('.network-steps select').inputValue(), String(anchor))
+    await r.tap('.network-modes button:last-child')
+    await p.locator('.network-info .sugar-lab').waitFor()
+    await r.safety()
+    assert.equal(
+      await p.locator('.network-map :is(.map-outlet,.map-regulator,.compartments,.control-step)').count(),
       0,
     )
+    await r.click('关闭对话框')
+    const stateAfter = await r.state()
+    for (const k of ['path', 'selected', 'study', 'mapViews', 'recall', 'sugarRounds', 'coursePositions'])
+      assert.deepEqual(stateAfter[k], stateBefore[k], k)
+    assert.equal(stateAfter.network.open, false)
+    await p.locator('.diagram.glycolysis').waitFor()
+    await r.tap('.map-tools button[title="代谢关系总图"]')
+    await p.locator('.network-info .sugar-lab').waitFor()
+    assert.equal(await p.locator(select).inputValue(), routes[3].key)
+    await r.click('关闭对话框')
     // Follow the fumarate reference in both directions, including the
     // expanded TCA map. An explicit jump must override an older camera.
     if (!touch) {

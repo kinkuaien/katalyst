@@ -87,11 +87,15 @@ export function Glyph({ id }: { id: string }) {
 export function ModalBox({
   title,
   children,
+  actions,
+  scrollable,
   close,
   extra = '',
 }: {
   title: string
   children: ReactNode
+  actions?: ReactNode
+  scrollable?: boolean
   close?: () => void
   extra?: string
 }) {
@@ -126,11 +130,14 @@ export function ModalBox({
     >
       <div className="modal-head">
         <h2>{title}</h2>
+        {actions}
         <Icon label="关闭对话框" onClick={cancel}>
           <X />
         </Icon>
       </div>
-      <div className="modal-body">{children}</div>
+      <div className="modal-body" tabIndex={scrollable ? 0 : undefined}>
+        {children}
+      </div>
     </dialog>
   )
 }

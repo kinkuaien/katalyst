@@ -41,6 +41,8 @@ type DrawingProps = {
   mask: ReturnType<typeof masks>
   zoom: number
   carbon: boolean
+  follow?: (key: string, step: number) => void
+  markerPrefix?: string
 }
 export function RouteDrawing({
   map,
@@ -54,6 +56,8 @@ export function RouteDrawing({
   mask,
   zoom,
   carbon,
+  follow,
+  markerPrefix = 'route-arrow-',
 }: DrawingProps) {
   const { study } = useApp()
   const compact = zoom < 0.72
@@ -89,8 +93,8 @@ export function RouteDrawing({
     return { mol, label, short, skeleton, sub }
   })
   const selected = map.gates[active]
-  const input = selected.inputs,
-    output = selected.outputs
+  const input = selected?.inputs ?? [],
+    output = selected?.outputs ?? []
   const next = (options: number[]) => {
     const possible = [...new Set(options)].filter((i) => !practice || pending.includes(i))
     const pos = possible.indexOf(active)
@@ -148,7 +152,7 @@ export function RouteDrawing({
           {Object.entries(palette).map(([k, c]) => (
             <marker
               key={k}
-              id={'route-arrow-' + k}
+              id={markerPrefix + k}
               viewBox="0 0 12 12"
               refX={11}
               refY={6}
@@ -175,7 +179,7 @@ export function RouteDrawing({
           const selected = step === active
           const concealed = step >= 0 && fields[step][2]
           const paint = kind !== 'material' ? kind : concealed ? 'quiet' : regulated(step) ? 'key' : 'base'
-          const marker = 'url(#route-arrow-' + paint + ')'
+          const marker = 'url(#' + markerPrefix + paint + ')'
           return (
             <path
               key={i}
@@ -211,7 +215,7 @@ export function RouteDrawing({
             if (e.target.matches(':focus-visible')) reveal(o.box)
           }}
           title={o.name + ' · 第 ' + (o.step + 1) + ' 步'}
-          onClick={() => study(o.key, 'explore', o.step)}
+          onClick={() => (follow ? follow(o.key, o.step) : study(o.key, 'explore', o.step))}
         >
           {o.label}
           <span aria-hidden="true">↗</span>
@@ -299,7 +303,9 @@ export function RouteDrawing({
         const showFlow = layer !== '只看底物' && layer !== '酶与过程'
         const enzyme = hidden[0] ? '待填' : s.cat[0]
         const flow =
-          hidden[4] || hidden[1] || (showCat && !practice && s.flow === '无净辅因子变化') ? '' : s.flow
+          hidden[4] || hidden[1] || (!follow && showCat && !practice && s.flow === '无净辅因子变化')
+            ? ''
+            : s.flow
         const visible = showCat ? enzyme : flow
         const name =
           '第 ' +
@@ -312,16 +318,23 @@ export function RouteDrawing({
           s.cat[1] &&
           !hidden[0] &&
           s.cat[1].length < enzyme.length &&
+          (!follow || zoom < 1.35) &&
           (compact || enzyme.length * 14 > (label?.w ?? 172))
         const caption = concise ? s.cat[1] : visible
-        const second = showFlow && showCat && label && label.h >= 42 && !compact && flow
+        const second = showFlow && showCat && label && (follow || (label.h >= 42 && !compact)) && flow
         const color = changeType(flow)
         const accessible = [pad(i + 1), caption, second, practice && (solved ? '已揭示' : '待重建')]
           .filter(Boolean)
           .join(' ')
-        const weight = Array.from(caption).reduce((n, c) => n + (/[ -~]/.test(c) ? 0.63 : 1), 0)
-        const fontSize =
-          label && weight ? Math.max(11, Math.min(compact ? 16 : 14, (label.w - 2) / weight)) : undefined
+        const weight = (v: string) => Array.from(v).reduce((n, c) => n + (/[ -~]/.test(c) ? 0.66 : 1.02), 0)
+        const size = (v: string, em: number) =>
+          label && v
+            ? Math.max(
+                follow ? 5 : 11,
+                Math.min(em, follow && second ? (label.h - 1) / 2.2 : Infinity, (label.w - 2) / weight(v)),
+              )
+            : undefined
+        const fontSize = size(caption, compact ? 16 : 14)
         const style = label
           ? {
               ...at(label),
@@ -361,7 +374,11 @@ export function RouteDrawing({
             {label && visible && (
               <span className="gate-caption" aria-hidden={practice || undefined} style={style}>
                 <strong style={{ fontSize }}>{caption}</strong>
-                {second && <span className={color}>{flow}</span>}
+                {second && (
+                  <span className={color} style={follow ? { fontSize: size(flow, 13) } : undefined}>
+                    {flow}
+                  </span>
+                )}
               </span>
             )}
           </button>

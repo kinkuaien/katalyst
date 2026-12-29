@@ -177,3 +177,38 @@ test('全程、局部、单项的存档隔离，保留旧版乱序草稿、错�
   old.sugarRounds![key] = net
   assert.deepEqual(readBackup(backup(old)).sugarRounds?.[key], net)
 })
+
+test('总图的专项起点独立于背景通路，共用完整重建与复习，备份校验缩放和题号', () => {
+  const m = defaults()
+  const { key } = routes.find((r) => r.name === '尿素循环')!
+  const original = routes.find((r) => r.name === '乳酸循环')!
+  m.study = { key: original.key, mode: 'practice', step: 7, drill: 'enzyme' }
+  const full = mapRound(m, key, 10, 2)
+  recordRound(m, key, full)
+  const view = { x: -58000, y: -25000, zoom: 29, w: 460, h: 700 }
+  m.network = { key, mode: 'practice', step: 3, drill: 'gap', view, detail: true, open: true }
+  const drill = mapRound(m, key, 10, 3, 'gap')
+  drill.answers[0] = '局部题'
+  recordRound(m, key, drill, 'gap', 3)
+  gradeRound(m, key, 3, false, 'gap')
+  const restored = readBackup(backup(m))
+  assert.deepEqual(restored.network, m.network)
+  assert.deepEqual(restored.study, m.study)
+  assert.deepEqual(restored.sugarRounds?.[key], full)
+  assert.equal(restored.mapDrills?.[drillKey(key, 'gap', 3)].answers[0], '局部题')
+  assert.equal(restored.recall?.[key + '#3'].attempts, 1)
+  delete restored.network!.drill
+  recordRound(restored, key, nextQuestion(full))
+  assert.equal(restored.network!.step, full.order[1])
+  assert.deepEqual(restored.study, m.study)
+  for (const patch of [
+    { step: 10 },
+    { mode: 'explore' },
+    { view: { ...view, zoom: 101 } },
+    { view: { ...view, x: Infinity } },
+  ]) {
+    assert.throws(() =>
+      readBackup(backup({ ...m, network: { ...m.network, ...patch } as typeof m.network })),
+    )
+  }
+})

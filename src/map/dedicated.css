@@ -481,7 +481,7 @@
     font-size: 11px;
   }
 }
-.fixed-map button.route-locator {
+:is(.fixed-map, .network-map) button.route-locator {
   position: absolute;
   z-index: 6;
   display: block;
@@ -501,7 +501,7 @@
 .route-locator:hover {
   border-color: var(--mint);
 }
-.fixed-map .map-return {
+:is(.fixed-map, .network-map) .map-return {
   position: absolute;
   top: 8px;
   left: 50%;

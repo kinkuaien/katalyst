@@ -49,6 +49,24 @@ const view = z.object({
 })
 const drill = z.enum(['gap', 'enzyme', 'products'])
 const record = z.object({
+  network: z
+    .object({
+      key: routeName,
+      mode: z.enum(['explore', 'practice']),
+      step: pos,
+      drill: drill.optional(),
+      open: z.boolean(),
+      detail: z.boolean().optional(),
+      drills: z.record(routeName, z.object({ step: pos, kind: drill })).optional(),
+      view: view
+        .extend({
+          x: z.number().min(-1e6).max(1e6),
+          y: z.number().min(-1e6).max(1e6),
+          zoom: z.number().min(0.065).max(100),
+        })
+        .optional(),
+    })
+    .optional(),
   study: z
     .object({
       key: routeName,
@@ -288,6 +306,23 @@ export function migrate(raw: unknown): Memory {
   }
   for (const [key, r] of Object.entries(m.sugarRounds ?? {})) checkRound(key, r)
   const dedicated = (key: string) => routes.some((r) => r.key === key)
+  if (m.network) {
+    const { key, step, mode, drill, open } = m.network
+    for (const [name, cursor] of Object.entries(m.network.drills ?? {}))
+      assert(
+        dedicated(name) &&
+          cursor.step < sugars[name].steps.length &&
+          (cursor.kind !== 'gap' || sugars[name].steps.length >= 3),
+        '总图专项位置无效。',
+      )
+    assert(
+      dedicated(key) &&
+        step < sugars[key].steps.length &&
+        (!open || (!m.session && !m.paper)) &&
+        (!drill || (mode === 'practice' && (drill !== 'gap' || sugars[key].steps.length >= 3))),
+      '总图位置无效。',
+    )
+  }
   if (m.study?.drill)
     assert(
       m.study.mode === 'practice' &&

@@ -1,9 +1,11 @@
 import { canvasLayout } from '../src/map/plans/canvas'
+import { atlas, atlasMax, detailScale, siteFor } from '../src/map/networkLayout'
+import { pageSize } from '../src/map/network'
 import { controlPoint } from '../src/map/marks'
 import { routes } from '../src/data/routes'
 import { sugars } from '../src/data/sugars'
 import { designs, planFor } from '../src/map/plans'
-import { arrange, crosses, overlap } from '../src/map/plans/geometry'
+import { crosses, overlap } from '../src/map/plans/geometry'
 import type { Point } from '../src/map/plans/plan'
 
 function intersects(p: Point[], q: Point[]) {
@@ -27,9 +29,27 @@ export function validateMaps(errors: string[]) {
     if (!mapped.some((r) => r.name === name)) errors.push('未使用的地图 ' + name)
   for (const r of mapped) {
     const plan = planFor(r)
-    const g = arrange(plan)
+    const site = siteFor(r.key)
+    const g = site.map
     const check = (pass: unknown, detail: string) => {
       if (!pass) errors.push(r.name + ' · ' + detail)
+    }
+    const { left, right, top, bottom, x, y, link, scale } = site
+    check(0 <= left && right <= pageSize.width && 0 <= top && bottom <= pageSize.height, '超出总图范围')
+    check(left <= link.x && link.x <= right && top <= link.y && link.y <= bottom, '总图入口与详图错位')
+    check(scale * atlasMax >= Math.max(1.5, detailScale), '总图不能放大到可读尺寸')
+    check(
+      x + g.x1 * scale >= left &&
+        x + g.width * scale <= right &&
+        y + g.y1 * scale >= top + 18 &&
+        y + g.height * scale <= bottom,
+      '总图未给标题或详图留足空间',
+    )
+    for (const q of atlas().slice(site.id + 1)) {
+      check(
+        q.left >= right || q.right <= left || q.top >= bottom || q.bottom <= top,
+        '总图布局与' + q.route.name + '重叠',
+      )
     }
     const key = JSON.stringify([g.gates.map((gate) => gate.at), g.pools.map((p) => p.at)])
     check(!layouts.has(key), '与其他通路完全重用布局')

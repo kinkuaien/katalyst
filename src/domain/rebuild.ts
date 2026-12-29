@@ -56,16 +56,49 @@ export function mapRound(m: Memory, name: string, length: number, origin: number
   if (existing) return existing
   return startRound([origin, ...Array.from({ length }, (_, i) => i).filter((i) => i !== origin)])
 }
-export function recordRound(d: Memory, name: string, round: SugarRound, kind?: MapDrill) {
+export function recordRound(d: Memory, name: string, round: SugarRound, kind?: MapDrill, origin?: number) {
   const pos = d.study
-  if (kind && pos?.key === name) {
+  if (kind) {
+    const start = origin ?? (pos?.key === name ? pos.step : undefined)
+    if (start === undefined) throw Error('缺少专项练习起点')
     const drills = (d.mapDrills ??= {})
-    drills[drillKey(name, kind, pos.step)] = round
+    drills[drillKey(name, kind, start)] = round
   } else {
     const rounds = (d.sugarRounds ??= {})
     rounds[name] = round
-    if (pos?.key === name && pos.mode === 'practice')
-      pos.step = round.order[round.index] ?? round.order.at(-1)!
+    for (const cursor of [pos, d.network]) {
+      if (cursor?.key === name && cursor.mode === 'practice' && !cursor.drill) {
+        const next = round.order[round.index] ?? round.order.at(-1)!
+        if (d.network && cursor === d.network && !d.network.open && cursor.step !== next)
+          delete d.network.view
+        cursor.step = next
+      }
+    }
+  }
+}
+// Keep a bookmark only, never duplicate the answer data from mapDrills.
+export function focusNetwork(d: Memory, key: string, step: number) {
+  const n = d.network!
+  if (n.key !== key && n.mode === 'practice') {
+    if (n.drill) (n.drills ??= {})[n.key] = { step: n.step, kind: n.drill }
+    else if (n.drills) delete n.drills[n.key]
+    const saved = n.drills?.[key]
+    if (saved) {
+      n.drill = saved.kind
+      step = saved.step
+    } else delete n.drill
+  }
+  n.key = key
+  n.step = step
+}
+export function markRevealed(
+  d: Memory,
+  { key, drill, step }: { key: string; drill?: MapDrill; step: number },
+) {
+  const round = drill ? d.mapDrills?.[drillKey(key, drill, step)] : d.sugarRounds?.[key]
+  if (round && round.index < round.order.length) {
+    round.assisted = true
+    round.missed = [...new Set([...round.missed, ...round.order.slice(round.index)])]
   }
 }
 export function gradeRound(d: Memory, name: string, n: number, score: boolean, kind?: MapDrill) {

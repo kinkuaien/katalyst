@@ -59,7 +59,7 @@ try {
   await p.getByLabel('跳到未完成的步骤').selectOption('1')
   await first.fill('第二步草稿')
   await tap('给我提示')
-  if (version === 'v0.11.0') {
+  if (version !== 'v0.10.0') {
     const mode = p.getByLabel('遮挡方式')
     await mode.selectOption('enzyme')
     await first.fill('保留单项草稿')
@@ -69,7 +69,7 @@ try {
     await r.settle()
   }
   const old = await r.state()
-  if (version === 'v0.11.0') assert.ok(old.mapDrills && old.mapViews[key])
+  if (version !== 'v0.10.0') assert.ok(old.mapDrills && old.mapViews[key])
   assert.ok(old.sugarRounds[key].drafts[0].checked && old.sugarRounds[key].hint === 1)
   assert.ok(old.recall[key + '#0'] && old.coursePositions[key] && old.courseViews[key])
   copy('dist')
@@ -89,7 +89,7 @@ try {
   ]) {
     assert.deepEqual(migrated[k], old[k], k)
   }
-  if (version === 'v0.11.0') {
+  if (version !== 'v0.10.0') {
     assert.deepEqual(migrated.mapViews, old.mapViews)
     assert.deepEqual(migrated.mapDrills, old.mapDrills)
     const mode = p.getByLabel('遮挡方式')
@@ -98,6 +98,37 @@ try {
     await mode.selectOption('full')
   }
   assert.equal(await first.inputValue(), '第二步草稿')
+  if (version === 'v0.12.0') {
+    await r.tap('.network-practice')
+    const dialog = p.locator('.network-dialog')
+    const answer = dialog.locator('.sugar-lab form input').first()
+    const mask = dialog.getByLabel('遮挡方式')
+    await dialog.locator('.map-gate.active-step[data-id="1"]').waitFor()
+    assert.equal(await answer.inputValue(), '第二步草稿')
+    await mask.selectOption('enzyme')
+    assert.equal(await answer.inputValue(), '保留单项草稿')
+    await mask.selectOption('full')
+    const fromNetwork = await r.state()
+    for (const k of [
+      'mapViews',
+      'mapDrills',
+      'sugarRounds',
+      'study',
+      'recall',
+      'coursePositions',
+      'courseViews',
+    ]) {
+      assert.deepEqual(fromNetwork[k], old[k], k)
+    }
+    await answer.fill('总图续写第二步')
+    await r.settle()
+    await p.reload()
+    await dialog.locator('.map-gate.active-step[data-id="1"]').waitFor()
+    assert.equal(await answer.inputValue(), '总图续写第二步')
+    await dialog.getByRole('button', { name: '关闭对话框' }).click()
+    assert.equal(await first.inputValue(), '总图续写第二步')
+    await first.fill('第二步草稿')
+  }
   const gate = (i) => p.locator('.fixed-map .map-gate[data-id="' + i + '"]')
   const target = p.locator('.fixed-map .map-pool.empty[title="第 1 步产物空位"]')
   const before = await target.boundingBox()

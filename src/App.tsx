@@ -1,4 +1,4 @@
-import { drillKey } from './domain/rebuild'
+import { markRevealed } from './domain/rebuild'
 import { routes } from './data/routes'
 import { Study } from './map/Study'
 import { CourseExam } from './map/CourseExam'
@@ -32,7 +32,7 @@ function useMedia(query: string) {
 export function App({ initial }: { initial: Memory }) {
   const current = useRef(initial)
   const [m, set] = useState(initial)
-  const [modal, show] = useState<Modal>(null)
+  const [modal, setModal] = useState<Modal>(initial.network?.open ? 'network' : null)
   const small = useMedia('(max-width: 899px)')
   const reduced = useMedia('(prefers-reduced-motion: reduce)')
   const [panel, setPanel] = useState(() => !small || !!initial.session)
@@ -77,18 +77,47 @@ export function App({ initial }: { initial: Memory }) {
             next.tab === 'atlas' &&
             routes.some((r) => r.key === before.key && r.full === next.path)))
       ) {
-        const round = before.drill
-          ? next.mapDrills?.[drillKey(before.key, before.drill, before.step)]
-          : next.sugarRounds?.[before.key]
-        if (round && round.index < round.order.length) {
-          round.assisted = true
-          round.missed = [...new Set([...round.missed, ...round.order.slice(round.index)])]
-        }
+        markRevealed(next, before)
       }
       void put(next)
     },
     [put],
   )
+  function show(next: Modal) {
+    if (next === 'network') {
+      if (s || m.paper) return
+      revise((d) => {
+        const pos = d.study
+        const prior = d.network
+        if (pos?.mode === 'practice') {
+          const same =
+            prior?.mode === 'practice' &&
+            prior.key === pos.key &&
+            prior.step === pos.step &&
+            prior.drill === pos.drill
+          d.network = {
+            ...(prior?.drills ? { drills: prior.drills } : {}),
+            key: pos.key,
+            step: pos.step,
+            mode: 'practice',
+            ...(pos.drill ? { drill: pos.drill } : {}),
+            open: true,
+            detail: true,
+            ...(same && prior.detail && prior.view ? { view: prior.view } : {}),
+          }
+        } else if (prior) prior.open = true
+        else {
+          const key = pos?.key ?? routes.find((r) => r.full === d.path)!.key
+          d.network = { key, step: pos?.step ?? d.mapViews?.[key]?.step ?? 0, mode: 'explore', open: true }
+        }
+      })
+    } else if (modal === 'network') {
+      revise((d) => {
+        if (d.network) d.network.open = false
+      })
+    }
+    setModal(next)
+  }
   useEffect(() => {
     void offline(setReady)
     revise(() => {})
@@ -348,7 +377,7 @@ export function App({ initial }: { initial: Memory }) {
       play(false)
       await put(structuredClone(v), false)
       setPanel(!small || !!v.session)
-      show(null)
+      setModal(v.network?.open ? 'network' : null)
       notify('已恢复本机进度')
     },
   }

@@ -161,7 +161,18 @@ export type SugarRound = {
 }
 export type MapDrill = 'enzyme' | 'products' | 'gap'
 export type StudyMode = 'explore' | 'tour' | 'practice' | 'canvas' | 'exam' | 'review' | 'outline'
+export type NetworkPosition = {
+  key: string
+  mode: 'explore' | 'practice'
+  step: number
+  drill?: MapDrill
+  view?: View
+  detail?: boolean
+  drills?: Record<string, { step: number; kind: MapDrill }>
+  open: boolean
+}
 export type Memory = {
+  network?: NetworkPosition
   study?: { key: string; mode: StudyMode; step: number; drill?: MapDrill }
   paper?: import('./courseStudy').Paper
   recall?: Record<string, import('./courseStudy').Recall>

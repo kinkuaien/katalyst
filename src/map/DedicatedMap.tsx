@@ -30,7 +30,7 @@ import { useRouteCamera, minZoom, maxZoom } from './useRouteCamera'
 
 type Route = (typeof routes)[number]
 export function DedicatedMap({ route, practice }: { route: Route; practice: boolean }) {
-  const { m, study, revise, modal, active, go } = useApp()
+  const { m, study, revise, modal, active, go, show } = useApp()
   const { key, name, pages } = route
   const draft = route.full && pending(m, route.full)
   const sugar = sugars[key],
@@ -136,7 +136,13 @@ export function DedicatedMap({ route, practice }: { route: Route; practice: bool
               主图
             </button>
           )}
-          {!practice && <MapTools />}
+          {practice ? (
+            <button className="return-main network-practice" onClick={() => show('network')}>
+              总图重建
+            </button>
+          ) : (
+            <MapTools />
+          )}
         </div>
       </div>
       <div className="route-explore">

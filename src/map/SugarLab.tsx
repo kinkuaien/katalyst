@@ -88,7 +88,7 @@ export function SugarLab({
   function save(patch: Partial<SugarRound>, score?: boolean) {
     revise((d) => {
       if (score !== undefined) gradeRound(d, name, done ? steps.length : n, score, kind)
-      recordRound(d, name, { ...round, ...patch }, kind)
+      recordRound(d, name, { ...round, ...patch }, kind, mapPractice?.origin)
     })
   }
   function selectQuestion(target: number) {

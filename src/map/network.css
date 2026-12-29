@@ -1,0 +1,558 @@
+.network-map {
+  background: #fff;
+  min-height: 0;
+  min-width: 0;
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: none;
+  border-radius: 6px;
+}
+.network-map .react-flow__pane {
+  cursor: grab;
+}
+.network-map .react-flow__pane.dragging {
+  cursor: grabbing;
+}
+.network-sheet {
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
+}
+.network-link {
+  pointer-events: all;
+  cursor: pointer;
+  outline: none;
+}
+.network-link:is(:hover, :focus-visible) rect {
+  fill: #ffe8a1;
+  stroke: #946b03;
+  stroke-width: 2px;
+}
+.network-open {
+  color: var(--mint);
+}
+
+/* The inspector has a separate scroll area. Changing a question or
+   revealing a field never changes the dimensions of the paper. */
+.dialog.network-dialog {
+  max-width: min(99vw, 2400px);
+  width: 99vw;
+  max-height: 100dvh;
+  height: calc(var(--vh, 100dvh) - 12px);
+  padding-inline: var(--safe-l) var(--safe-r);
+}
+.network-dialog .modal-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  flex-direction: column;
+  padding: 0 12px 12px;
+}
+.network-dialog .modal-head {
+  justify-content: flex-start;
+  padding: 5px 12px 4px 19px;
+  gap: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.network-dialog .modal-head h2 {
+  margin-right: auto;
+  white-space: nowrap;
+  font-size: 18px;
+}
+.network-status,
+.network-hint {
+  font-size: 13px;
+  color: var(--muted);
+}
+.network-tools,
+.network-modes,
+.network-frames,
+.network-camera,
+.network-steps {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.network-modes {
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 3px;
+}
+.network-modes button,
+.network-frames button {
+  border-radius: 6px;
+  font-size: 14px;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 13px;
+  white-space: nowrap;
+  color: #b7c7d8;
+}
+.network-modes button[aria-pressed='true'] {
+  color: #0b2927;
+  background: var(--mint);
+}
+.network-frames {
+  gap: 4px;
+}
+.network-frames button {
+  min-height: 38px;
+  padding: 0 10px;
+}
+.network-frames .network-go {
+  color: var(--mint);
+  background: var(--tea);
+}
+.network-frames button[aria-pressed='true'],
+.network-frames button:hover {
+  color: var(--mint);
+  background: #20323b;
+}
+.network-tools {
+  padding: 6px 0;
+  gap: 12px;
+  flex: none;
+}
+.network-tools select,
+.network-steps select {
+  height: 38px;
+  min-height: 38px;
+  font-size: 14px;
+  padding: 0 8px;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.network-tools select {
+  width: min(248px, 28vw);
+}
+.network-hint {
+  margin-inline: auto;
+}
+.network-camera {
+  margin-left: auto;
+  flex: none;
+}
+.network-camera output {
+  font: 13px var(--mono);
+  min-width: 52px;
+  text-align: center;
+}
+.network-tools .icon,
+.network-steps .icon {
+  color: var(--ink);
+  height: 38px;
+  min-height: 38px;
+  width: 40px;
+  min-width: 40px;
+}
+.network-stage {
+  display: flex;
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.network-rail {
+  display: flex;
+  flex-direction: column;
+  width: clamp(310px, 27vw, 368px);
+  min-width: 0;
+  min-height: 0;
+  background: var(--nav);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.network-steps {
+  gap: 4px;
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.network-steps select {
+  flex: 1;
+}
+.network-steps .map-mode {
+  flex: 1.25;
+}
+.network-steps select {
+  padding-inline: 5px;
+  font-size: 13px;
+}
+.network-info.route-info {
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  flex: 1;
+  padding: 15px 16px;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.network-info small {
+  display: block;
+  color: #aec1d3;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.network-info h3 {
+  line-height: 1.55;
+  margin: 8px 0 14px;
+  font-size: 18px;
+}
+.network-info h3 > span:nth-child(2) {
+  color: var(--mint);
+}
+.network-info dl {
+  margin: 0;
+  padding: 12px 0;
+  border-block: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 8px 14px;
+}
+.network-info dt {
+  font-size: 12px;
+  color: #b2c5d6;
+}
+.network-info dd {
+  margin: 0;
+  font-size: 15px;
+  color: var(--mint);
+  font-weight: 650;
+}
+.network-info dd:last-child,
+.network-info .step-regulation {
+  color: var(--amber);
+}
+.network-info summary {
+  font-size: 13px;
+  color: #b2c5d6;
+}
+.network-info .sugar-lab progress {
+  display: block;
+  height: 5px;
+  margin: 8px 0 10px;
+}
+.network-info .sugar-lab .question-help {
+  margin-bottom: 9px;
+}
+.network-info .sugar-lab select {
+  text-overflow: ellipsis;
+}
+.network-info .sugar-lab .ghost {
+  margin-top: 6px;
+}
+.network-info .sugar-lab form label {
+  min-width: 0;
+}
+.network-info .sugar-lab .bank {
+  max-height: none;
+}
+
+.atlas-ground,
+.atlas-place,
+.atlas-detail,
+.atlas-sketch,
+.atlas-caption {
+  position: absolute;
+  transform-origin: 0 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.atlas-ground,
+.atlas-place {
+  inset: 0 auto auto 0;
+}
+.network-map .atlas-caption,
+.network-map .atlas-sketch {
+  padding: 0;
+  min-height: 0;
+  min-width: 0;
+  background: none;
+  border-radius: 0;
+  pointer-events: auto;
+  color: #233e49;
+  cursor: zoom-in;
+  touch-action: none;
+  outline-color: #0b7864;
+}
+.network-map .atlas-caption {
+  justify-content: flex-start;
+  gap: 0.7em;
+  border-bottom: 0.55px solid #c6d6d6;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.atlas-caption strong {
+  text-decoration: underline;
+  text-underline-offset: 0.21em;
+  text-decoration-color: #b2892d;
+}
+.atlas-caption span {
+  font-weight: 500;
+  font-size: 0.86em;
+  color: #486472;
+}
+.network-map .atlas-place[data-current] .atlas-caption {
+  color: #006653;
+  border-color: #218776;
+}
+.network-map .atlas-place[data-current] .atlas-caption strong {
+  background: #ffecac;
+}
+.network-map .atlas-caption:hover {
+  color: #006653;
+}
+.atlas-detail .gate-caption {
+  gap: 1px;
+  line-height: 1.08;
+}
+.atlas-model {
+  position: absolute;
+  pointer-events: none;
+}
+.atlas-model svg {
+  pointer-events: none;
+}
+.network-map .atlas-sketch {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.atlas-detail .route-drawing button {
+  touch-action: none;
+}
+@media (max-width: 1040px) {
+  .network-hint {
+    display: none;
+  }
+  .network-rail {
+    width: 288px;
+  }
+  .network-tools {
+    gap: 7px;
+  }
+  .network-tools select {
+    flex: 1;
+    max-width: 280px;
+  }
+  .network-info.route-info {
+    padding: 12px 13px;
+  }
+}
+@media (max-width: 900px) {
+  .dialog.network-dialog {
+    width: 100vw;
+    max-width: 100vw;
+    height: var(--vh, 100dvh);
+    border: none;
+    border-radius: 0;
+    padding-block: env(safe-area-inset-top, 0) env(safe-area-inset-bottom, 0);
+  }
+  .network-dialog .modal-head {
+    padding: 2px 6px 2px 12px;
+    gap: 7px;
+  }
+  .network-dialog .modal-body {
+    padding: 0 6px 6px;
+  }
+  .network-stage {
+    gap: 6px;
+  }
+  .network-frames {
+    gap: 2px;
+  }
+  .network-frames button {
+    padding: 0 7px;
+    font-size: 13px;
+  }
+  .network-steps {
+    padding: 4px 6px;
+  }
+  .network-steps .icon,
+  .network-camera .icon {
+    min-width: 36px;
+    width: 36px;
+  }
+}
+@media (max-width: 740px) and (orientation: portrait), (max-width: 560px) {
+  .network-stage {
+    flex-direction: column;
+  }
+  .network-rail {
+    flex: 0 0 40%;
+    width: 100%;
+  }
+  .network-info.route-info {
+    padding: 10px 13px;
+  }
+  .network-info h3 {
+    font-size: 16px;
+    margin: 4px 0 8px;
+  }
+  .network-info dl {
+    padding: 8px 0;
+    gap: 3px 10px;
+  }
+  .network-steps select {
+    font-size: 14px;
+  }
+}
+@media (max-width: 700px) {
+  .network-status,
+  .network-frames svg,
+  .network-modes svg {
+    display: none;
+  }
+  .network-modes button {
+    font-size: 13px;
+    padding: 0 10px;
+  }
+  .network-dialog .modal-head h2 {
+    font-size: 16px;
+  }
+  .network-camera output {
+    min-width: 37px;
+    font-size: 11px;
+  }
+}
+@media (max-width: 510px) {
+  .network-tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3px 5px;
+    padding: 5px 0 3px;
+  }
+  .network-tools select {
+    max-width: none;
+    width: 100%;
+    font-size: 14px;
+  }
+  .network-camera {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .network-frames {
+    grid-column: 1/-1;
+    justify-content: space-around;
+  }
+  .network-frames button {
+    flex: 1;
+    min-height: 34px;
+  }
+  .network-frames svg {
+    display: block;
+  }
+  .network-dialog .modal-head > .icon {
+    min-width: 36px;
+    width: 36px;
+  }
+  .network-status {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  .network-dialog .modal-head {
+    padding-inline: 6px;
+    gap: 4px;
+  }
+  .network-dialog .modal-head h2 {
+    font-size: 14px;
+  }
+  .network-modes button {
+    padding: 0 7px;
+    font-size: 12px;
+  }
+  .network-steps select {
+    font-size: 12px;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .network-dialog .modal-head {
+    min-height: 38px;
+    padding-block: 0;
+  }
+  .network-dialog .modal-head h2 {
+    font-size: 15px;
+  }
+  .network-status {
+    display: none;
+  }
+  .network-modes button,
+  .network-dialog .modal-head > .icon {
+    height: 30px;
+    min-height: 30px;
+  }
+  .network-tools {
+    padding-block: 2px;
+  }
+  .network-rail {
+    width: clamp(238px, 37vw, 294px);
+  }
+  .network-steps select {
+    font-size: 12px;
+  }
+  .network-steps {
+    padding: 2px;
+    gap: 1px;
+  }
+  .network-info.route-info {
+    padding: 8px 10px;
+  }
+  .network-steps .icon {
+    min-width: 30px;
+    width: 30px;
+  }
+}
+.atlas-threads {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0.65;
+  pointer-events: none;
+}
+.atlas-caption strong,
+.atlas-caption span {
+  background: white;
+}
+
+@media (max-height: 680px) and (max-width: 510px) {
+  .network-rail {
+    flex-basis: 43%;
+  }
+  .network-info.route-info {
+    padding: 6px 9px;
+  }
+  .network-info small {
+    font-size: 11px;
+  }
+  .network-info h3 {
+    font-size: 14px;
+    margin: 2px 0 5px;
+    line-height: 1.35;
+  }
+  .network-info dl {
+    padding: 5px 0;
+    gap: 2px 6px;
+  }
+  .network-info dd {
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .network-steps .icon,
+  .network-steps select {
+    min-height: 33px;
+    height: 33px;
+  }
+  .network-steps {
+    padding: 2px 4px;
+  }
+}

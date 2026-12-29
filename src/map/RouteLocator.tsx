@@ -9,11 +9,15 @@ type Props = {
   current: number
   choices: number[]
   locate: (step: number) => void
+  offset?: { x: number; y: number; scale: number }
 }
 // A deliberately text-free inset. Only geometry is shared with the diagram.
 // Draw directly from the plan because the fixed positions live in a portal.
-export function RouteLocator({ map, width, height, current, choices, locate }: Props) {
-  const { x, y, zoom } = useViewport()
+export function RouteLocator({ map, width, height, current, choices, locate, offset }: Props) {
+  const v = useViewport()
+  const x = v.x + (offset?.x ?? 0) * v.zoom,
+    y = v.y + (offset?.y ?? 0) * v.zoom,
+    zoom = v.zoom * (offset?.scale ?? 1)
   const w = map.width - map.x1,
     h = map.height - map.y1
   const currentBox = map.gates[current].box

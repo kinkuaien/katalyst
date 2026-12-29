@@ -1,130 +1,348 @@
-import { observeCanvas } from './observeCanvas'
-import { useCallback, useLayoutEffect, useRef, useState } from 'react'
-import { ReactFlow, ViewportPortal, type ReactFlowInstance } from '@xyflow/react'
-import { Maximize, Minus, Plus, LocateFixed, ArrowUpRight } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
+import { ReactFlow, ReactFlowProvider, ViewportPortal } from '@xyflow/react'
+import {
+  Maximize,
+  Minus,
+  Plus,
+  LocateFixed,
+  ChevronLeft,
+  ChevronRight,
+  Waypoints,
+  ScanEye,
+  PencilLine,
+} from 'lucide-react'
 import { routes } from '../data/routes'
-import { useApp } from '../ui/context'
+import { sugars, molecule } from '../data/sugars'
+import { chooseQuestion, focusNetwork, mapRound, markRevealed, recordRound } from '../domain/rebuild'
+import type { MapDrill } from '../domain/types'
+import { useApp, pad } from '../ui/context'
 import { Icon, ModalBox } from '../ui/Common'
-import { NetworkPage } from './NetworkPage'
-import { network, pageSize } from './network'
+import { atlasMax, atlasMin, detailScale, siteFor } from './networkLayout'
+import { Junctions } from './MapKey'
+import { controlPoint } from './marks'
+import { NetworkSurface, NetworkLocator, ZoomLevel } from './NetworkSurface'
+import { masks, term } from './RouteDrawing'
+import { SugarLab } from './SugarLab'
+import { useNetworkCamera, type Frame } from './useNetworkCamera'
 
 const chapters = [...new Set(routes.map((r) => r.chapter))]
-const { width, height } = pageSize
-const minimum = 0.07,
-  maximum = 3
 export function MetabolicNetwork() {
-  const { m, path, study } = useApp()
-  const [selected, choose] = useState(m.study?.key ?? routes.find((r) => r.full === path.id)!.key)
-  const [flow, attach] = useState<ReactFlowInstance>()
-  const [zoom, scale] = useState(1)
-  const box = useRef<HTMLDivElement>(null)
-  const initial = useRef(selected)
-  const view = useRef<string | undefined | null>(null)
-  const show = useCallback(
-    (key?: string, first = false) => {
-      const area = box.current
-      if (!area || !flow) return
-      const w = area.clientWidth,
-        h = area.clientHeight
-      const target = key && network.labels.find((l) => l.key === key)
-      const fit = Math.max(minimum, Math.min((w - 8) / width, (h - 6) / height, maximum))
-      // Below this scale the names on a landscape page would be < 7px.
-      // Start at the current pathway, while keeping the whole page one tap away.
-      // The glucose rail and its energy labels sit to the right of its link.
-      const glucose = first && fit < 0.35 && target && target.text === '糖酵解'
-      const portrait = glucose && h > w
-      const z = first
-        ? fit < 0.35
-          ? portrait
-            ? Math.max(0.7, Math.min(0.84, h / 922))
-            : 0.79
-          : fit
-        : target
-          ? Math.min(maximum, Math.max(fit, Math.min(1.45, w / 300, h / 154)))
-          : fit
-      const center = (v: number, span: number, extent: number) => {
-        if (extent * z <= span) return (span - extent * z) / 2
-        return Math.min(0, Math.max(span - extent * z, span / 2 - v * z))
-      }
-      void flow.setViewport({
-        x: center(glucose ? 993 : target ? target.x : width / 2, w, width),
-        y: center(glucose ? (portrait ? 460 : 185) : target ? target.y : height / 2, h, height),
-        zoom: z,
-      })
-      scale(z)
-      view.current = first ? null : key
-      if (key) choose(key)
-    },
-    [flow],
-  )
-  useLayoutEffect(() => {
-    if (!flow || !box.current) return
-    return observeCanvas(box.current, () => {
-      if (view.current === null) show(initial.current, true)
-      else show(view.current)
+  const { m, revise, saving } = useApp()
+  const pos = m.network!
+  const { key, step: origin, drill: kind, detail } = pos
+  const site = siteFor(key)
+  const { route, map } = site
+  const practice = pos.mode === 'practice'
+  const sugar = sugars[key],
+    steps = sugar.steps
+  const round = mapRound(m, key, steps.length, origin, kind)
+  const current = practice ? (round.order[round.index] ?? round.order.at(-1)!) : origin
+  const step = steps[current]
+  const mask = masks(map, key, practice ? round : undefined, kind)
+  const single = kind === 'enzyme' || kind === 'products'
+  const choices = practice && !single ? mask.pending.toSorted((a, b) => a - b) : steps.map((_, i) => i)
+  const at = choices.indexOf(current)
+  const camera = useNetworkCamera(pos, site, current)
+  const aside = useRef<HTMLElement>(null)
+  const label = (ids: string[]) => ids.map((id) => term(id, m.lang)).join(' + ')
+  const inputs = map.gates[current].inputs
+    .map((i) => {
+      const slot = mask.slots[i]
+      return slot === undefined ? molecule(map.pools[i].id).zh : '第 ' + (slot + 1) + ' 步的产物'
     })
-  }, [flow, show])
-  return (
-    <ModalBox title="代谢关系总图" extra="network-dialog">
-      <div className="network-tools">
-        <select aria-label="在总图定位通路" value={selected} onChange={(e) => show(e.target.value)}>
-          {chapters.map((ch) => (
-            <optgroup key={ch} label={ch}>
-              {routes
-                .filter((r) => r.chapter === ch)
-                .map((r) => (
-                  <option key={r.key} value={r.key}>
-                    {r.name}
-                  </option>
-                ))}
-            </optgroup>
-          ))}
-        </select>
-        <Icon label="定位所选通路" onClick={() => show(selected)}>
-          <LocateFixed />
-        </Icon>
-        <button className="network-go" onClick={() => study(selected)}>
-          打开通路
-          <ArrowUpRight size={17} />
+    .join(' + ')
+
+  function navigate(frame: Frame, target = key, i?: number) {
+    const same = target === key
+    const step = i ?? (same ? current : (m.mapViews?.[target]?.step ?? 0))
+    camera.intent.current = frame
+    revise((d) => {
+      const n = d.network!
+      n.detail = frame !== 'paper' && frame !== 'label'
+      if (!same || !practice) {
+        focusNetwork(d, target, step)
+        return
+      }
+      if (i === undefined) return
+      if (single) n.step = step
+      else if (mask.pending.includes(step) && step !== current)
+        recordRound(d, key, chooseQuestion(round, step), kind, origin)
+    })
+  }
+  function open(target: string, i?: number) {
+    navigate('step', target, i)
+  }
+  function jump(i: number) {
+    if (i !== undefined) open(key, i)
+  }
+  function setKind(drill?: MapDrill, i = current) {
+    const r = mapRound(m, key, steps.length, i, drill)
+    const next = r.order[r.index] ?? r.order.at(-1)!
+    camera.intent.current = next === current ? 'hold' : 'step'
+    revise((d) => {
+      d.network!.step = i
+      if (drill) d.network!.drill = drill
+      else {
+        delete d.network!.drill
+        if (d.network!.drills) delete d.network!.drills[key]
+      }
+    })
+  }
+  function changeMode(toPractice: boolean) {
+    if (practice === toPractice) return
+    const again = mapRound(m, key, steps.length, current)
+    const next = toPractice ? (again.order[again.index] ?? again.order.at(-1)!) : current
+    const readable = (pos.view?.zoom ?? 0) * site.scale >= detailScale
+    camera.intent.current = detail && readable && current === next ? 'hold' : 'step'
+    revise((d) => {
+      if (practice) markRevealed(d, pos)
+      d.network = { ...pos, mode: toPractice ? 'practice' : 'explore', step: next, detail: true }
+      delete d.network.drill
+    })
+  }
+
+  useLayoutEffect(() => {
+    if (aside.current) aside.current.scrollTop = 0
+  }, [key, current, practice, kind, round.index])
+  useEffect(() => {
+    const listen = (e: KeyboardEvent) => {
+      if (
+        e.isComposing ||
+        e.altKey ||
+        e.ctrlKey ||
+        e.metaKey ||
+        (e.target as HTMLElement).closest('input,textarea,select,[contenteditable]')
+      )
+        return
+      const delta = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+      if (delta && at >= 0 && choices[at + delta] !== undefined) {
+        e.preventDefault()
+        jump(choices[at + delta])
+      }
+    }
+    window.addEventListener('keydown', listen)
+    return () => window.removeEventListener('keydown', listen)
+  })
+  const surface = {
+    site,
+    ...camera.size,
+    touching: camera.touching,
+    current,
+    choices,
+    mask,
+    open,
+    pick: (k: string, i: number) => navigate('hold', k, i),
+    reveal: camera.reveal,
+    locate: (k: string) => navigate('label', k),
+  }
+  const actions = (
+    <>
+      <span className="network-status" role="status">
+        {saving}
+      </span>
+      <div className="network-modes" role="group" aria-label="总图学习方式">
+        <button aria-pressed={!practice} onClick={() => changeMode(false)}>
+          <ScanEye size={16} />
+          浏览
         </button>
-        <span>点金色下划线进入通路，拖动平移，双指或滚轮缩放</span>
-        <div className="network-camera">
-          <Icon label="缩小总图" onClick={() => void flow?.zoomOut()}>
-            <Minus />
-          </Icon>
-          <output>{Math.round(zoom * 100)}%</output>
-          <Icon label="放大总图" onClick={() => void flow?.zoomIn()}>
-            <Plus />
-          </Icon>
-          <button className="network-fit" aria-label="全图 · 总图适配屏幕" onClick={() => show()}>
-            <Maximize size={16} />
-            全图
-          </button>
+        <button aria-pressed={practice} onClick={() => changeMode(true)}>
+          <PencilLine size={15} />
+          原位重建
+        </button>
+      </div>
+    </>
+  )
+  return (
+    <ReactFlowProvider>
+      <ModalBox title="代谢关系总图" extra="network-dialog" actions={actions}>
+        <div className="network-tools">
+          <select aria-label="在总图定位通路" value={key} onChange={(e) => open(e.target.value)}>
+            {chapters.map((ch) => (
+              <optgroup key={ch} label={ch}>
+                {routes
+                  .filter((r) => r.chapter === ch)
+                  .map((r) => (
+                    <option key={r.key} value={r.key}>
+                      {r.name}
+                    </option>
+                  ))}
+              </optgroup>
+            ))}
+          </select>
+          <div className="network-frames" role="group" aria-label="显示范围">
+            <button
+              aria-label="全图 · 总图适配屏幕"
+              aria-pressed={!detail}
+              onClick={() => navigate('paper')}
+            >
+              <Maximize size={15} />
+              全图
+            </button>
+            <button aria-label="查看整条通路" onClick={() => navigate('route')}>
+              <Waypoints size={16} />
+              通路
+            </button>
+            <button
+              className="network-go"
+              aria-label={'定位当前步骤 · 第 ' + (current + 1) + ' 步'}
+              onClick={() => jump(current)}
+            >
+              <LocateFixed size={16} />第 {current + 1} 步
+            </button>
+          </div>
+          <span className="network-hint">
+            {practice
+              ? '点空位作答，缩小后仍保留遮挡'
+              : detail
+                ? '点分子或编号选步，沿 ↗ 查看关联通路'
+                : '放大看分步，或点金色下划线直接定位'}
+          </span>
+          <div className="network-camera">
+            <Icon label="缩小总图" onClick={() => camera.zoomBy(1 / 1.65)}>
+              <Minus size={16} />
+            </Icon>
+            <ZoomLevel />
+            <Icon label="放大总图" onClick={() => camera.zoomBy(1.65)}>
+              <Plus size={16} />
+            </Icon>
+          </div>
         </div>
-      </div>
-      <div className="network-map" ref={box} role="region" aria-label="可缩放的代谢关系图">
-        <ReactFlow
-          nodes={[]}
-          edges={[]}
-          minZoom={minimum}
-          maxZoom={maximum}
-          onInit={attach}
-          panOnDrag
-          zoomOnPinch
-          zoomOnDoubleClick={false}
-          onMove={(_, v) => scale(v.zoom)}
-          nodesFocusable={false}
-          edgesFocusable={false}
-          nodesDraggable={false}
-          elementsSelectable={false}
-          selectionKeyCode={null}
-          deleteKeyCode={null}
-        >
-          <ViewportPortal>
-            <NetworkPage selected={selected} open={study} locate={show} />
-          </ViewportPortal>
-        </ReactFlow>
-      </div>
-    </ModalBox>
+        <div className="network-stage" data-mode={pos.mode}>
+          <div className="network-map" ref={camera.box} role="region" aria-label="可缩放的代谢关系图">
+            <ReactFlow
+              nodes={[]}
+              edges={[]}
+              minZoom={atlasMin}
+              maxZoom={atlasMax}
+              onInit={camera.attach}
+              panOnDrag
+              zoomOnPinch
+              zoomOnDoubleClick={false}
+              preventScrolling
+              noPanClassName="route-locator"
+              paneDragThreshold={4}
+              onMove={camera.track}
+              onMoveEnd={(event, v) => {
+                if (event) camera.settle(v)
+              }}
+              nodesFocusable={false}
+              edgesFocusable={false}
+              nodesDraggable={false}
+              elementsSelectable={false}
+              selectionKeyCode={null}
+              deleteKeyCode={null}
+            >
+              <ViewportPortal>
+                <NetworkSurface {...surface} />
+              </ViewportPortal>
+              {detail && <NetworkLocator {...surface} />}
+            </ReactFlow>
+          </div>
+          {detail && (
+            <div className="network-rail">
+              <div className="network-steps">
+                <Icon
+                  label={practice ? '上一空' : '上一步'}
+                  disabled={at <= 0}
+                  onClick={() => jump(choices[at - 1])}
+                >
+                  <ChevronLeft size={18} />
+                </Icon>
+                <select
+                  aria-label={practice ? '跳到未完成的步骤' : '选择步骤'}
+                  value={current}
+                  disabled={!choices.length}
+                  onChange={(e) => jump(+e.target.value)}
+                >
+                  {choices.length ? (
+                    choices.map((i) => (
+                      <option key={i} value={i}>
+                        {pad(i + 1) +
+                          ' / ' +
+                          pad(steps.length) +
+                          (practice
+                            ? round.drafts?.[i]
+                              ? ' · 已存草稿'
+                              : ''
+                            : '　' + route.steps[i].from)}
+                      </option>
+                    ))
+                  ) : (
+                    <option value={current}>已完成本组步骤</option>
+                  )}
+                </select>
+                <Icon
+                  label={practice ? '下一空' : '下一步'}
+                  disabled={at < 0 || at === choices.length - 1}
+                  onClick={() => jump(choices[at + 1])}
+                >
+                  <ChevronRight size={18} />
+                </Icon>
+                {practice && (
+                  <select
+                    className="map-mode"
+                    aria-label="遮挡方式"
+                    value={kind ?? 'full'}
+                    onChange={(e) =>
+                      setKind(e.target.value === 'full' ? undefined : (e.target.value as MapDrill))
+                    }
+                  >
+                    <option value="full">完整重建</option>
+                    {steps.length >= 3 && <option value="gap">局部缺口 · 三步</option>}
+                    <option value="enzyme">只遮酶或过程</option>
+                    <option value="products">只遮产物</option>
+                  </select>
+                )}
+              </div>
+              <aside
+                className="route-info network-info"
+                aria-label={practice ? '总图原位重建' : '总图反应详情'}
+                ref={aside}
+              >
+                {practice ? (
+                  <SugarLab
+                    key={key}
+                    embedded
+                    name={key}
+                    pages={route.pages}
+                    sugar={sugar}
+                    mode="practice"
+                    mapPractice={{ round, kind, origin, inputs, jump, setKind }}
+                    switchMode={() => changeMode(false)}
+                    back={() => changeMode(false)}
+                  />
+                ) : (
+                  <>
+                    <div aria-live="polite">
+                      <small>
+                        {step.place}　·　×{step.runs}　·　{step.rev ? '可逆' : '单向'}
+                      </small>
+                      <h3>
+                        <span>{label(step.inputs)}</span> <span>{step.rev ? '⇌' : '→'}</span>{' '}
+                        <span>{label(step.outputs)}</span>
+                      </h3>
+                      <dl>
+                        <dt>酶或过程</dt>
+                        <dd>{[...new Set(step.cat.slice(0, 2))].join(' · ')}</dd>
+                        <dt>辅因子与变化</dt>
+                        <dd>{step.flow}</dd>
+                      </dl>
+                      {controlPoint(step) && <p className="step-regulation">{controlPoint(step)}</p>}
+                      <p>{step.note}</p>
+                    </div>
+                    <Junctions routeKey={key} ids={[...step.outputs, ...step.inputs]} follow={open} />
+                    <details>
+                      <summary>读图提示与通路总收支</summary>
+                      <p>{map.story}</p>
+                      <p>{sugar.net}</p>
+                    </details>
+                  </>
+                )}
+              </aside>
+            </div>
+          )}
+        </div>
+      </ModalBox>
+    </ReactFlowProvider>
   )
 }
