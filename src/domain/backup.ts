@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { data, paths, steps, prompts, program } from './catalog'
 import { defaults } from './session'
 import { fields, verify } from './grading'
-import type { Memory, Session } from './types'
+import { minimumCanvasZoom, type Memory, type Session } from './types'
 
 const name = z
   .string()
@@ -63,7 +63,11 @@ const record = z.object({
   courseViews: z
     .record(
       routeName,
-      z.object({ x: z.number().finite(), y: z.number().finite(), zoom: z.number().min(0.05).max(4) }),
+      z.object({
+        x: z.number().finite(),
+        y: z.number().finite(),
+        zoom: z.number().min(minimumCanvasZoom).max(4),
+      }),
     )
     .optional(),
   paper: z
@@ -283,7 +287,7 @@ export function migrate(raw: unknown): Memory {
     )
   }
   for (const [key, r] of Object.entries(m.sugarRounds ?? {})) checkRound(key, r)
-  const dedicated = (key: string) => routes.some((r) => !r.full && r.key === key)
+  const dedicated = (key: string) => routes.some((r) => r.key === key)
   if (m.study?.drill)
     assert(
       m.study.mode === 'practice' &&

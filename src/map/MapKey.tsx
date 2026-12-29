@@ -1,0 +1,82 @@
+import { ArrowUpRight, Map as MapIcon, Network } from 'lucide-react'
+import { molecule } from '../data/sugars'
+import { paths } from '../domain/catalog'
+import { ModalBox } from '../ui/Common'
+import { useApp } from '../ui/context'
+import { connections, poolMark, ink } from './marks'
+
+export function MapTools() {
+  const { show } = useApp()
+  return (
+    <div className="map-tools">
+      <button onClick={() => show('mapkey')} title="通路图例">
+        <MapIcon size={16} />
+        图例
+      </button>
+      <button onClick={() => show('network')} title="代谢关系总图" aria-label="查看代谢关系总图">
+        <Network size={16} />
+        总图
+      </button>
+    </div>
+  )
+}
+
+const entries = [
+  ['⟶', '沿箭头读反应。单向箭头表示按图示方向进行。', ink.base],
+  ['⟷', '双向箭头表示可逆反应。', ink.base],
+  ['关键酶 ⟶', '红箭头和粗体酶名标出关键调控步骤。', ink.key],
+  ['↑   ⊣', '金色标记中，↑ 表示激活，⊣ 表示抑制。', ink.signal],
+  ['−1 ATP', '绿色标记表示能量或还原当量的变化。负号表示消耗。', ink.flow],
+  ['+ CO₂', '蓝色小字表示物质变化或辅因子参与。', ink.material],
+  ['丙酮酸', '蓝色物质名表示可分流到不同反应。', ink.branch],
+  ['乳酸', '紫色物质名表示不同通路之间的衔接点。分流点优先标蓝。', ink.shared],
+  ['线粒体', '红色双线围出线粒体相关区域。内膜反应和组织位置见图中标注。', ink.key],
+  ['┄┄┄', '虚线表示转接、耦联或关联支路。重建时也用虚线隐藏方向。', ink.quiet],
+  ['↗', '金色下划线可打开通路。详图中的 ↗ 标出同一物质在另一条通路中的位置。', ink.signal],
+  ['胞质', '灰底标注表示所在区域或读图提示。', ink.quiet],
+]
+export function MapKey() {
+  return (
+    <ModalBox title="通路图例" extra="map-key">
+      <dl>
+        {entries.map(([mark, text, color]) => (
+          <div key={mark}>
+            <dt style={{ color }}>{mark}</dt>
+            <dd>{text}</dd>
+          </div>
+        ))}
+      </dl>
+      <p>点物质或编号查看反应。原位重建会隐藏与题目有关的标记，反应位置保持不变。</p>
+    </ModalBox>
+  )
+}
+
+export function Junctions({ routeKey, ids }: { routeKey: string; ids: string[] }) {
+  const { study, go } = useApp()
+  const links = [...new Set(ids)]
+    .filter((id) => poolMark(id))
+    .flatMap((id) => connections(id, routeKey).map((c) => ({ id, ...c })))
+  if (!links.length) return null
+  return (
+    <div className="map-links">
+      <h4>关联通路</h4>
+      {links
+        .filter((c, i) => links.findIndex((l) => l.route === c.route) === i)
+        .map(({ route, id, step }) => (
+          <button
+            key={route.key}
+            onClick={() => {
+              if (route.full) {
+                const target = paths[route.full].steps.find((s) => [...s.inputs, ...s.outputs].includes(id))
+                go(route.full, target?.code)
+              } else study(route.key, 'explore', step)
+            }}
+          >
+            <span>{molecule(id).short}</span>
+            {route.name}
+            <ArrowUpRight size={14} />
+          </button>
+        ))}
+    </div>
+  )
+}

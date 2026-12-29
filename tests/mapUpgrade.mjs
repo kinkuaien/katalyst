@@ -7,10 +7,11 @@ import { lessonKey } from '../src/data/sugars.ts'
 import { solutions } from '../src/domain/courseStudy.ts'
 import { runner, site, launch } from './helpers.mjs'
 
-const previous = 'releases/katalyst v0.10.0/web'
+const version = process.argv[2] || 'v0.10.0'
+const previous = 'releases/katalyst ' + version + '/web'
 if (!fs.existsSync(previous)) {
-  if (process.env.REQUIRE_UPGRADE) throw Error('需要 v0.10.0 离线版')
-  console.warn('未找到 v0.10.0，跳过专用地图升级检查。')
+  if (process.env.REQUIRE_UPGRADE) throw Error('需要 ' + version + ' 离线版')
+  console.warn('未找到 ' + version + '，跳过专用地图升级检查。')
   process.exit(0)
 }
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'katalyst-map-'))
@@ -58,7 +59,17 @@ try {
   await p.getByLabel('跳到未完成的步骤').selectOption('1')
   await first.fill('第二步草稿')
   await tap('给我提示')
+  if (version === 'v0.11.0') {
+    const mode = p.getByLabel('遮挡方式')
+    await mode.selectOption('enzyme')
+    await first.fill('保留单项草稿')
+    await r.settle()
+    await mode.selectOption('full')
+    assert.equal(await first.inputValue(), '第二步草稿')
+    await r.settle()
+  }
   const old = await r.state()
+  if (version === 'v0.11.0') assert.ok(old.mapDrills && old.mapViews[key])
   assert.ok(old.sugarRounds[key].drafts[0].checked && old.sugarRounds[key].hint === 1)
   assert.ok(old.recall[key + '#0'] && old.coursePositions[key] && old.courseViews[key])
   copy('dist')
@@ -77,6 +88,14 @@ try {
     'parked',
   ]) {
     assert.deepEqual(migrated[k], old[k], k)
+  }
+  if (version === 'v0.11.0') {
+    assert.deepEqual(migrated.mapViews, old.mapViews)
+    assert.deepEqual(migrated.mapDrills, old.mapDrills)
+    const mode = p.getByLabel('遮挡方式')
+    await mode.selectOption('enzyme')
+    assert.equal(await first.inputValue(), '保留单项草稿')
+    await mode.selectOption('full')
   }
   assert.equal(await first.inputValue(), '第二步草稿')
   const gate = (i) => p.locator('.fixed-map .map-gate[data-id="' + i + '"]')
@@ -155,7 +174,7 @@ try {
   await p.getByLabel('跳转分段').selectOption({ index: 3 })
   assert.equal(await p.locator('.fixed-map .active-step').getAttribute('data-id'), '21')
   r.clean()
-  console.log('PASS v0.10.0 自由画布、乱序跳题、多份草稿、提示、错题、视野续存和原位遮挡')
+  console.log('PASS ' + version + ' 自由画布、乱序跳题、多份草稿、提示、错题、视野续存和原位遮挡')
 } finally {
   await browser.close()
   await web.stop()

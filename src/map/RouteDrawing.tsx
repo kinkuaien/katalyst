@@ -2,9 +2,10 @@ import type { CSSProperties } from 'react'
 import { molecule, type SugarStep } from '../data/sugars'
 import { hiddenFields } from '../domain/rebuild'
 import type { Language, MapDrill, SugarRound } from '../domain/types'
-import { pad } from '../ui/context'
+import { pad, useApp } from '../ui/context'
+import { pens as palette, controlPoint, changeType, poolMark } from './marks'
 import { Carbon } from './Diagram'
-import type { Box, RouteLayout } from './plans/geometry'
+import { printExtent, inkPath, outletPath, type Box, type RouteLayout } from './plans/geometry'
 
 export const layerOptions = ['全部', '酶与过程', '辅因子', '只看底物'] as const
 export function term(id: string, lang: Language) {
@@ -27,14 +28,6 @@ export function masks(map: RouteLayout, name: string, round?: SugarRound, kind?:
   return { pending, fields, slots }
 }
 const at = (box: Box): CSSProperties => ({ left: box.x, top: box.y, width: box.w, height: box.h })
-const palette = {
-  base: '#7592ac',
-  current: '#66efd0',
-  signal: '#f2bc70',
-  carrier: '#b69af1',
-  context: '#87b8e8',
-  quiet: '#506577',
-}
 
 type DrawingProps = {
   map: RouteLayout
@@ -42,6 +35,7 @@ type DrawingProps = {
   practice: boolean
   steps: SugarStep[]
   jump: (i: number) => void
+  reveal: (b: Box) => void
   layer: string
   lang: Language
   mask: ReturnType<typeof masks>
@@ -54,14 +48,46 @@ export function RouteDrawing({
   steps,
   practice,
   jump,
+  reveal,
   layer,
   lang,
   mask,
   zoom,
   carbon,
 }: DrawingProps) {
+  const { study } = useApp()
   const compact = zoom < 0.72
+  const outlets = practice || compact || layer !== '全部' ? [] : map.outlets
   const { pending, fields, slots } = mask
+  const extents = new Map<Box, ReturnType<typeof printExtent>>()
+  const names = map.pools.map((p, i) => {
+    const masked = slots[i] !== undefined
+    // Masked positions contain no molecule name, tooltip or carbon glyph.
+    const mol = !masked ? molecule(p.id) : undefined
+    const label = mol && (lang === 'en' ? mol.en || mol.short : mol.zh)
+    const short =
+      mol &&
+      label &&
+      ((zoom < 0.47 && lang !== 'zh') || label.length > 18 || (lang === 'en' && label.length > 14))
+        ? mol.short
+        : label
+    const skeleton = mol && carbon && !compact && mol.carbon > 0 && short && short.length < 10
+    const sub =
+      mol &&
+      lang === 'bi' &&
+      mol.short !== short &&
+      short &&
+      short.length < 10 &&
+      mol.short.length < 20 &&
+      !compact
+
+    if (mol && short)
+      extents.set(
+        p.box,
+        printExtent((p.count > 1 ? p.count + ' × ' : '') + short, sub ? mol.short : '', !!skeleton),
+      )
+    return { mol, label, short, skeleton, sub }
+  })
   const selected = map.gates[active]
   const input = selected.inputs,
     output = selected.outputs
@@ -70,6 +96,8 @@ export function RouteDrawing({
     const pos = possible.indexOf(active)
     return possible[pos + 1] ?? possible[0]
   }
+  const regulated = (i: number) =>
+    !practice && layer !== '只看底物' && layer !== '辅因子' && controlPoint(steps[i]) !== undefined
   return (
     <div
       className={'route-drawing' + (compact ? ' small-scale' : '')}
@@ -81,8 +109,27 @@ export function RouteDrawing({
         } as CSSProperties
       }
     >
+      {!practice && (
+        <svg width={map.width} height={map.height} className="compartments" aria-hidden="true">
+          {map.compartments.map(({ outline, title }, i) => {
+            const d = outline.map((p) => p.join(',')).join(' ')
+            return (
+              <g key={i}>
+                <title>{title}</title>
+                <polyline points={d} stroke="#ae4242" strokeWidth={5} />
+                <polyline points={d} stroke="white" strokeWidth={2} />
+              </g>
+            )
+          })}
+        </svg>
+      )}
       {map.zones.map((z, i) => (
-        <div key={i} className={'map-zone zone-' + z.tone} style={at(z.box)} aria-hidden="true">
+        <div
+          key={i}
+          className={'map-zone' + (!practice && /线粒体|基质|内膜/.test(z.title) ? ' matrix-label' : '')}
+          style={at(z.box)}
+          aria-hidden="true"
+        >
           {z.tag && (
             <span
               style={{
@@ -110,21 +157,32 @@ export function RouteDrawing({
               orient="auto-start-reverse"
               markerUnits="userSpaceOnUse"
             >
-              <path d="M1 1 L11 6 L1 11 L4 6 Z" fill={c} />
+              <path d="M0 1.4 L11 6 L0 10.6 L2 6 Z" fill={c} />
             </marker>
           ))}
         </defs>
+        {outlets.map((o) => (
+          <path
+            key={o.key}
+            d={outletPath(o, extents)}
+            stroke="#63747b"
+            strokeWidth={1.5}
+            strokeDasharray="4 4"
+          />
+        ))}
         {map.lines.map((line, i) => {
           const { step, port, kind } = line
           const selected = step === active
           const concealed = step >= 0 && fields[step][2]
-          const paint = kind !== 'material' ? kind : selected ? 'current' : concealed ? 'quiet' : 'base'
+          const paint = kind !== 'material' ? kind : concealed ? 'quiet' : regulated(step) ? 'key' : 'base'
           const marker = 'url(#route-arrow-' + paint + ')'
           return (
             <path
               key={i}
-              className={'route-wire ' + kind + (selected ? ' lit' : '')}
-              d={line.path}
+              className={
+                'route-wire ' + kind + (selected ? ' lit' : '') + (concealed ? ' hidden-direction' : '')
+              }
+              d={inkPath(line, extents)}
               fill="none"
               stroke={palette[paint]}
               markerEnd={port >= 0 && !concealed ? marker : undefined}
@@ -133,6 +191,44 @@ export function RouteDrawing({
           )
         })}
       </svg>
+      {outlets.map((o) => (
+        <button
+          type="button"
+          key={o.key}
+          className="map-outlet nopan nodrag"
+          style={at(o.box)}
+          aria-label={
+            o.label +
+            ' · ' +
+            term(o.id, lang) +
+            ' · 查看' +
+            (o.label === o.name ? '' : o.name) +
+            '第 ' +
+            (o.step + 1) +
+            ' 步'
+          }
+          onFocus={(e) => {
+            if (e.target.matches(':focus-visible')) reveal(o.box)
+          }}
+          title={o.name + ' · 第 ' + (o.step + 1) + ' 步'}
+          onClick={() => study(o.key, 'explore', o.step)}
+        >
+          {o.label}
+          <span aria-hidden="true">↗</span>
+        </button>
+      ))}
+      {!practice &&
+        !compact &&
+        map.notes.map(
+          (note, i) =>
+            note &&
+            regulated(i) && (
+              <span className="map-regulator" key={i} style={at(note.box)}>
+                <small>{pad(i + 1)}</small>
+                {note.text}
+              </span>
+            ),
+        )}
       {map.pools.map((p, i) => {
         const slot = slots[i],
           masked = slot !== undefined
@@ -141,24 +237,7 @@ export function RouteDrawing({
         const title = masked
           ? '第 ' + (slot + 1) + ' 步产物空位'
           : (p.count > 1 ? p.count + ' × ' : '') + term(p.id, lang)
-        // Masked positions contain no molecule name, tooltip or carbon glyph.
-        const mol = !masked ? molecule(p.id) : undefined
-        const label = mol && (lang === 'en' ? mol.en || mol.short : mol.zh)
-        const short =
-          mol &&
-          label &&
-          ((zoom < 0.47 && lang !== 'zh') || label.length > 18 || (lang === 'en' && label.length > 14))
-            ? mol.short
-            : label
-        const skeleton = mol && carbon && !compact && mol.carbon > 0 && short && short.length < 10
-        const sub =
-          mol &&
-          lang === 'bi' &&
-          mol.short !== short &&
-          short &&
-          short.length < 10 &&
-          mol.short.length < 20 &&
-          !compact
+        const { mol, label, short, skeleton, sub } = names[i]
         return (
           <button
             type="button"
@@ -166,6 +245,7 @@ export function RouteDrawing({
             data-pool={i}
             className={[
               'map-pool',
+              !practice ? poolMark(p.id, p.usedBy.length > 1) : '',
               'nopan',
               'nodrag',
               masked ? 'empty' : !p.madeBy.length || !p.usedBy.length || p.anchor ? 'boundary' : '',
@@ -218,7 +298,8 @@ export function RouteDrawing({
         const showCat = layer !== '只看底物' && layer !== '辅因子'
         const showFlow = layer !== '只看底物' && layer !== '酶与过程'
         const enzyme = hidden[0] ? '待填' : s.cat[0]
-        const flow = hidden[4] || hidden[1] ? '' : s.flow
+        const flow =
+          hidden[4] || hidden[1] || (showCat && !practice && s.flow === '无净辅因子变化') ? '' : s.flow
         const visible = showCat ? enzyme : flow
         const name =
           '第 ' +
@@ -234,6 +315,7 @@ export function RouteDrawing({
           (compact || enzyme.length * 14 > (label?.w ?? 172))
         const caption = concise ? s.cat[1] : visible
         const second = showFlow && showCat && label && label.h >= 42 && !compact && flow
+        const color = changeType(flow)
         const accessible = [pad(i + 1), caption, second, practice && (solved ? '已揭示' : '待重建')]
           .filter(Boolean)
           .join(' ')
@@ -256,6 +338,8 @@ export function RouteDrawing({
             className={[
               'route-node',
               'map-gate',
+              regulated(i) ? 'control-step' : '',
+              !showCat && showFlow ? color : '',
               'nopan',
               'nodrag',
               current ? 'active-step' : '',
@@ -264,17 +348,20 @@ export function RouteDrawing({
             ].join(' ')}
             style={at(gate.box)}
             title={details}
-            aria-label={accessible}
+            aria-label={practice ? accessible : undefined}
             aria-description={concise ? s.cat[0] : undefined}
             disabled={!open}
+            onFocus={(e) => {
+              if (current && e.target.matches(':focus-visible')) reveal(gate.box)
+            }}
             tabIndex={current && open ? 0 : -1}
             onClick={() => jump(i)}
           >
-            <span>{pad(i + 1)}</span>
+            <span className="gate-number">{pad(i + 1)}</span>
             {label && visible && (
-              <span className="gate-caption" aria-hidden="true" style={style}>
+              <span className="gate-caption" aria-hidden={practice || undefined} style={style}>
                 <strong style={{ fontSize }}>{caption}</strong>
-                {second && <span>{flow}</span>}
+                {second && <span className={color}>{flow}</span>}
               </span>
             )}
           </button>

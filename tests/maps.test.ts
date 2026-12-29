@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { minimumCanvasZoom } from '../src/domain/types'
 import { routes } from '../src/data/routes'
 import { sugars } from '../src/data/sugars'
 import { defaults } from '../src/domain/session'
@@ -20,19 +21,28 @@ import { masks } from '../src/map/RouteDrawing'
 import { framing } from '../src/map/useRouteCamera'
 import { validateMaps } from '../scripts/validateMaps'
 
-const mapped = routes.filter((r) => !r.full)
+const mapped = routes
 const layout = (name: string) => planFor(mapped.find((r) => r.name === name)!)
 
-test('52 条通路逐步覆盖，端口、连通性、位置和文字互不冲突', () => {
-  assert.equal(mapped.length, 52)
+test('55 条通路逐步覆盖，端口、连通性、位置和文字互不冲突', () => {
+  assert.equal(mapped.length, 55)
   assert.equal(
     mapped.reduce((n, r) => n + r.steps.length, 0),
-    639,
+    669,
   )
   assert.deepEqual(Object.keys(designs).sort(), mapped.map((r) => r.name).sort())
   const errors: string[] = []
   validateMaps(errors)
   assert.deepEqual(errors, [])
+})
+
+test('长整合图的画布缩放下限可以跨设备备份和恢复', () => {
+  const m = defaults()
+  const key = routes.find((r) => r.name === '进食后的储能')!.key
+  m.courseViews = { [key]: { x: 101, y: 23, zoom: minimumCanvasZoom } }
+  assert.deepEqual(readBackup(backup(m)).courseViews, m.courseViews)
+  m.courseViews[key].zoom = 0
+  assert.throws(() => readBackup(backup(m)))
 })
 
 test('闭环回到同一物质池，跨膜的同名物质分属两处，调节和供料不会串成假反应', () => {
@@ -62,7 +72,7 @@ test('闭环回到同一物质池，跨膜的同名物质分属两处，调节�
   assert.ok(fast.lines.some((l) => l.kind === 'carrier'))
 })
 
-test('639 步逐一遮挡、部分答对、揭晓、前进和独立单项遮挡', () => {
+test('669 步逐一遮挡、部分答对、揭晓、前进和独立单项遮挡', () => {
   for (const r of mapped) {
     const map = arrange(planFor(r)),
       steps = sugars[r.key].steps

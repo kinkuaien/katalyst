@@ -783,12 +783,6 @@ small,
 .diagram button.narrow {
   width: 151px;
 }
-.diagram .terminal {
-  background: #153334 !important;
-  border-color: #3d897c !important;
-  --molecule: #153334;
-  color: #bcf6e7 !important;
-}
 .carbon {
   color: #77beb9;
   pointer-events: none;
@@ -874,9 +868,9 @@ small,
   background: #173637;
 }
 .selected .number {
-  background: var(--mint) !important;
-  color: #06332d !important;
-  border-color: #93f1dd !important;
+  background: var(--mint);
+  color: #06332d;
+  border-color: #93f1dd;
   box-shadow:
     0 0 0 5px #54e9c225,
     0 0 18px #34deb32b;
@@ -3051,70 +3045,82 @@ progress::-webkit-progress-value {
 .diagram-scroller {
   width: 100%;
   overflow: auto;
-  background: #0e1720;
-  border: 1px solid var(--line);
-  border-radius: 12px;
+  border: 1px solid #b9c5c6;
+  border-radius: 8px;
+  background: #fff;
 }
 .overview-map {
   width: 100%;
-  min-width: 730px;
+  min-width: 790px;
   text-anchor: middle;
   display: block;
 }
 .overview-map text {
   font: 550 17px var(--font);
-  fill: #c9d8e9;
+  fill: #212a30;
 }
 .mitochondrial {
-  stroke: #284a59;
-  fill: #12232e;
+  stroke: #a93334;
+  stroke-width: 1.5;
+  fill: none;
 }
 .overview-map .stage-name {
   font-size: 21px;
-  fill: var(--ink);
+  font-weight: 700;
 }
 .overview-map .stage-sub,
 .map-locations text {
   font-size: 15px;
-  fill: #9dafc4;
+  fill: #53616b;
+}
+.map-locations text:last-child {
+  fill: #9c2d2b;
 }
 .overview-flow {
-  stroke: #64bdac;
-  stroke-width: 2.4;
+  stroke: #20282e;
+  stroke-width: 1.9;
   fill: none;
   marker-end: url(#over-arrow);
 }
+.overview-flow.key-path {
+  stroke: #ad302d;
+  marker-end: url(#key-arrow);
+}
 .prior .overview-flow {
-  stroke: #526476;
+  stroke: #687680;
 }
 .prior .stage-name {
-  fill: #92a6b9;
+  fill: #53616c;
 }
 .mini-step {
   cursor: pointer;
   outline: none;
 }
 .mini-step circle:nth-of-type(2) {
-  fill: #172938;
-  stroke: #5b7189;
-  stroke-width: 1.7;
+  fill: white;
+  stroke: #42525c;
+  stroke-width: 1.65;
 }
 .current .mini-step circle:nth-of-type(2) {
-  stroke: #5eaaa6;
-  fill: #163235;
+  fill: #e8f7f3;
+  stroke: #186652;
 }
-.current .regulated circle:nth-of-type(2) {
-  stroke: #ffcf79;
-  fill: #423426;
+.mini-step.regulated circle:nth-of-type(2) {
+  stroke: #aa302c;
+  fill: #fff1e8;
 }
 .mini-step text {
   font: 14px var(--mono);
-  fill: #cee6e7;
+  fill: #283137;
   pointer-events: none;
+}
+.mini-step.regulated text {
+  fill: #a7372e;
+  font-weight: bold;
 }
 .mini-step:hover circle:last-of-type,
 .mini-step:focus-visible circle:last-of-type {
-  stroke: var(--mint);
+  stroke: #096b57;
   stroke-width: 4;
 }
 .overview-jump {
@@ -3570,14 +3576,14 @@ progress::-webkit-progress-value {
   border: 1px solid var(--stroke);
   border-radius: 14px;
   overflow: hidden;
-  background: #081220;
+  background: #fff;
   position: relative;
 }
 .free-map .route-node {
-  background: linear-gradient(145deg, #193847, #0c202f);
-  border: 1px solid #448881;
-  color: var(--ink);
-  border-radius: 14px;
+  background: white;
+  border: 1px solid #bcc8c9;
+  color: #20282e;
+  border-radius: 3px;
   width: 232px;
   min-height: 143px;
   padding: 10px;
@@ -3588,9 +3594,59 @@ progress::-webkit-progress-value {
   cursor: grab;
 }
 .free-map .route-node.selected {
-  border-color: var(--mint);
+  border-color: #076659;
+  box-shadow: 0 0 0 4px #d5efe9;
 }
-.route-node strong,
+.free-tools select {
+  width: 130px;
+  min-width: 100px;
+  max-width: 38%;
+  text-overflow: ellipsis;
+}
+.free-tools small {
+  margin-right: auto;
+}
+.free-map .route-node strong {
+  font: 600 16px/1.4 var(--font);
+  color: #20282e;
+  overflow-wrap: anywhere;
+}
+.free-map .route-node strong i {
+  font-style: normal;
+  font-weight: 600;
+}
+.free-map .route-node small {
+  color: #53616b;
+}
+.free-map .route-node :is(.branch, .substance) {
+  color: #006987;
+}
+.free-map .route-node .shared {
+  color: #73428b;
+}
+.free-map .route-node .energy {
+  color: #076b51;
+}
+.free-map .route-node.control-step :is(.free-enzyme, i) {
+  color: #af302d;
+  font-weight: 700;
+}
+.free-regulator {
+  font-size: 13px;
+  color: #805901;
+}
+.free-map .react-flow__handle {
+  opacity: 0;
+}
+@media (max-width: 600px) {
+  .free-tools small {
+    display: none;
+  }
+  .free-tools select {
+    max-width: 70%;
+    width: 65%;
+  }
+}
 .course [role='timer'] {
   color: var(--mint);
   font: 600 16px var(--mono);
@@ -3605,7 +3661,17 @@ progress::-webkit-progress-value {
   fill: currentColor;
 }
 .free-map .react-flow__minimap {
-  background: #132431;
+  background: white;
+  border: 1px solid #8597a0;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.free-map .react-flow__controls {
+  display: flex;
+  flex-direction: row;
+  bottom: 10px;
+  border-radius: 6px;
+  overflow: hidden;
 }
 .lab-tools select {
   color: var(--ink);
@@ -3794,14 +3860,13 @@ progress::-webkit-progress-value {
   width: 100%;
 }
 .free-map .matrix-step {
-  border-color: #dcad65;
+  border: 4px double #b35753;
 }
 .free-map .exchange-step {
-  border-color: #8ac7ff;
-  background: #182849;
+  border-color: #367995;
 }
 .free-map .cyto-step {
-  border-color: #65d5c4;
+  border-color: #499284;
 }
 .stage {
   position: relative;
@@ -4058,7 +4123,7 @@ progress::-webkit-progress-value {
 .route-stage .route-node {
   cursor: pointer;
 }
-.route-stage .active-step {
+.route-stage .free-map .active-step {
   border-color: var(--mint);
   box-shadow:
     0 0 0 3px #65e6ca35,

@@ -32,7 +32,7 @@ function Group({ id, on, children }: { id: string; on: boolean; children: ReactN
     return (
       <g
         key={t.code}
-        className={'mini-step ' + (reaction(t).reversible ? '' : 'regulated')}
+        className={'mini-step ' + (reaction(t).regulations.length ? 'regulated' : '')}
         role="button"
         data-code={t.code}
         aria-label={t.code.slice(1) + ' · ' + paths[id].zh + ' · ' + enzyme(t).zh}
@@ -45,6 +45,7 @@ function Group({ id, on, children }: { id: string; on: boolean; children: ReactN
           }
         }}
       >
+        <title>{enzyme(t).zh + ' · ' + (reaction(t).reversible ? '可逆' : '基本不可逆')}</title>
         <circle cx={x} cy={y} r="26" fill="transparent" />
         <circle cx={x} cy={y} r="16" />
         <text x={x} y={y + 5}>
@@ -87,11 +88,22 @@ export function Overview() {
               refY="5"
               orient="auto"
             >
-              <path d="M0 0L10 5L0 10Z" fill="#6bcbbf" />
+              <path d="M0 0L10 5L0 10Z" fill="#20282e" />
+            </marker>
+            <marker
+              id="key-arrow"
+              viewBox="0 0 10 10"
+              markerWidth="5"
+              markerHeight="5"
+              refX="8"
+              refY="5"
+              orient="auto"
+            >
+              <path d="M0 0L10 5L0 10Z" fill="#ad302d" />
             </marker>
           </defs>
-          <rect x="530" y="7" width="542" height="343" rx="24" className="mitochondrial" />
-          <path d="M520 22V335" stroke="#3a5a72" strokeWidth="2" strokeDasharray="3 8" />
+          <rect x="530" y="7" width="542" height="343" className="mitochondrial" />
+          <rect x="535" y="12" width="532" height="333" className="mitochondrial" />
           <g className="map-locations">
             <text x="216" y="25">
               胞质
@@ -106,6 +118,18 @@ export function Overview() {
               d="M78 70V206Q78 255 137 255H285Q338 255 338 202V111Q338 67 386 67H461"
             />
             <path className="overview-flow" d="M140 255Q212 327 284 255" />
+            <path className="overview-flow key-path" d="M78 80V132" />
+            <path className="overview-flow key-path" d="M78 186V234" />
+            <path className="overview-flow key-path" d="M374 67H447" />
+            <text className="stage-sub" x={133} y={107}>
+              HK
+            </text>
+            <text className="stage-sub" x={142} y={216}>
+              PFK-1
+            </text>
+            <text className="stage-sub" x={399} y={110}>
+              PK
+            </text>
             <text x="78" y="56">
               葡萄糖
             </text>
@@ -124,7 +148,7 @@ export function Overview() {
           </text>
           <path
             d="M466 67H488Q550 67 550 129V158"
-            stroke="#95a9bd"
+            stroke="#14668a"
             strokeWidth="2.4"
             fill="none"
             strokeDasharray="5 5"
@@ -137,7 +161,7 @@ export function Overview() {
             <text className="stage-name" x="624" y="127">
               丙酮酸氧化
             </text>
-            <path className="overview-flow" d="M550 180H750" />
+            <path className="overview-flow key-path" d="M550 180H750" />
             <path d="M602 202V245" className="overview-flow" />
             <text className="stage-sub" x="606" y="270">
               CO₂ + NADH
@@ -148,6 +172,9 @@ export function Overview() {
           </Group>
           <Group id="tca" on={active('tca')}>
             <path className="overview-flow" d="M775 180A119 119 0 1 1 776 202" />
+            <path className="overview-flow key-path" d="M775 180Q775 153 783 140" />
+            <path className="overview-flow key-path" d="M852 69Q894 52 936 69" />
+            <path className="overview-flow key-path" d="M953 77Q991 98 1005 137" />
             <text className="stage-name" x="894" y="174">
               TCA
             </text>

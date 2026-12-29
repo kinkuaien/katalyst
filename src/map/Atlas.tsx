@@ -1,3 +1,4 @@
+import { observeCanvas } from './observeCanvas'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { ReactFlow, ViewportPortal } from '@xyflow/react'
 import type { ReactFlowInstance, Viewport } from '@xyflow/react'
@@ -22,6 +23,8 @@ import {
   Timer,
   Check,
 } from 'lucide-react'
+import { routes } from '../data/routes'
+import { MapTools } from './MapKey'
 import { Diagram } from './Diagram'
 import { layouts } from './layout'
 import { useApp, pad, modeName } from '../ui/context'
@@ -37,7 +40,8 @@ const layers = [
   ['regulation', '调控', SlidersHorizontal],
 ] as const
 function AtlasTop() {
-  const { m, path, session: s, revise, active, panel, setPanel, show } = useApp()
+  const { m, path, session: s, revise, active, panel, setPanel, show, study } = useApp()
+  const lesson = routes.find((r) => r.full === path.id)!
   const toggle = (k: Layer) =>
     revise((d) => {
       d.layers = active(k) ? d.layers.filter((x) => x !== k) : [...d.layers, k]
@@ -54,6 +58,7 @@ function AtlasTop() {
           </span>
         </div>
         <div className="row">
+          {!s && <MapTools />}
           {s ? (
             <button className="ghost quit" onClick={() => show('exit')}>
               结束练习
@@ -103,6 +108,12 @@ function AtlasTop() {
           <button className="tour-open" onClick={() => show('journey')}>
             <Orbit size={17} />
             串联演示
+          </button>
+          <button
+            className="detail-open"
+            onClick={() => study(lesson.key, 'explore', m.mapViews?.[lesson.key]?.step ?? 0)}
+          >
+            分步详图
           </button>
           {layers.map(([key, name, I]) => (
             <button key={key} aria-pressed={active(key)} data-layer={key} onClick={() => toggle(key)}>
@@ -291,13 +302,11 @@ export function Atlas() {
     }
     document.addEventListener('focusin', onFocus)
     document.addEventListener('focusout', onBlur)
-    const observer = new ResizeObserver(() => fit(true))
-    observer.observe(region)
-    fit(true)
+    const stop = observeCanvas(region, () => fit(true))
     return () => {
       document.removeEventListener('focusin', onFocus)
       document.removeEventListener('focusout', onBlur)
-      observer.disconnect()
+      stop()
     }
   }, [flow, fit])
   function save(v: Viewport) {

@@ -1,8 +1,9 @@
+import { observeCanvas } from './observeCanvas'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactFlowInstance, Viewport } from '@xyflow/react'
 import type { View } from '../domain/types'
 import { useApp } from '../ui/context'
-import type { RouteLayout } from './plans/geometry'
+import type { RouteLayout, Box } from './plans/geometry'
 
 export const minZoom = 0.0125
 export const maxZoom = 3
@@ -14,6 +15,8 @@ function surroundings(map: RouteLayout, step: number) {
   const boxes = [gate.box, ...[...gate.inputs, ...gate.outputs].map((i) => map.pools[i].box)]
   const label = map.labels[step]
   if (label) boxes.push(label)
+  const note = map.notes[step]
+  if (note) boxes.push(note.box)
   return boxes
 }
 
@@ -72,7 +75,12 @@ export function useRouteCamera(key: string, map: RouteLayout, index: number, pra
   const [flow, setFlow] = useState<ReactFlowInstance>()
   const [zoom, setZoom] = useState(1)
   const [size, setSize] = useState({ width: 0, height: 0 })
-  const last = useRef<View | undefined>(m.mapViews?.[key])
+  const saved = m.mapViews?.[key]
+  // An explicit jump from a different pathway may target a step far
+  // outside the last view. Ordinary reopening still restores that view.
+  const last = useRef<View | undefined>(
+    !practice && saved?.step !== undefined && saved.step !== index ? undefined : saved,
+  )
   const focus = useRef({ index, practice })
   const save = useCallback(
     (v: Viewport) => {
@@ -124,22 +132,7 @@ export function useRouteCamera(key: string, map: RouteLayout, index: number, pra
         apply(view, !prev)
       } else apply(prev, false)
     }
-    // React Flow may call onInit during the renderer's ResizeObserver
-    // delivery. Observing its parent in that same turn trips WebKit's loop
-    // guard on fast route switches. Measure now and attach on the next frame.
-    resize()
-    let scheduled = 0
-    const observer = new ResizeObserver(() => {
-      if (el.clientWidth === last.current?.w && el.clientHeight === last.current.h) return
-      cancelAnimationFrame(scheduled)
-      scheduled = requestAnimationFrame(resize)
-    })
-    const attach = requestAnimationFrame(() => observer.observe(el))
-    return () => {
-      cancelAnimationFrame(attach)
-      cancelAnimationFrame(scheduled)
-      observer.disconnect()
-    }
+    return observeCanvas(el, resize)
   }, [flow, map, apply])
 
   const frame = useCallback(
@@ -186,5 +179,16 @@ export function useRouteCamera(key: string, map: RouteLayout, index: number, pra
     focus.current = { index: i, practice }
     save(flow.getViewport())
   }
-  return { box, size, zoom, flow, setFlow, setZoom, save, frame, hold }
+  function reveal(b: Box) {
+    const area = box.current
+    if (!flow || !area) return
+    const v = flow.getViewport()
+    const w = area.clientWidth,
+      h = area.clientHeight
+    const x = v.x + b.x * v.zoom,
+      y = v.y + b.y * v.zoom
+    if (Math.min(x, w - x) < (b.w * v.zoom) / 2 + 6 || Math.min(y, h - y) < (b.h * v.zoom) / 2 + 6)
+      apply({ zoom: v.zoom, x: w / 2 - b.x * v.zoom, y: h / 2 - b.y * v.zoom }, false)
+  }
+  return { box, size, zoom, flow, setFlow, setZoom, save, frame, hold, reveal }
 }

@@ -32,9 +32,10 @@ try {
   const mode = (text) => p.locator('.study-tools').getByText(text, { exact: true }).click()
   let count = 0,
     total = 0
-  for (const { key, name, steps } of routes.filter((r) => !r.full)) {
+  for (const { key, name, steps, full } of routes) {
     await p.getByRole('searchbox').fill(name)
     await p.locator('.route-entry').filter({ hasText: name }).first().click()
+    if (full) await p.getByRole('button', { name: '分步详图' }).click()
     await p.locator('.fixed-map .active-step').waitFor()
     await r.settle()
     await p.waitForFunction(() =>
@@ -97,9 +98,9 @@ try {
     r.clean()
     console.log('PASS', ++count, name, steps.length)
   }
-  assert.equal(count, 52)
-  assert.equal(total, 639)
-  console.log('PASS 52 条专用地图，639 次原位作答、52 次收支核对、离线保存和备份')
+  assert.equal(count, 55)
+  assert.equal(total, 669)
+  console.log('PASS 55 条专用地图，669 次原位作答、55 次收支核对、离线保存和备份')
 } finally {
   await browser.close()
   await web.stop()

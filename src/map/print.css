@@ -1,0 +1,763 @@
+/* Scientific drawing surface. Keep the study controls on the dark shell. */
+.diagram,
+.route-drawing,
+.overview-map {
+  --print-ink: #20282e;
+  --print-key: #af302d;
+  --print-energy: #076b51;
+  --print-blue: #14668a;
+  --print-shared: #73428b;
+  --print-gold: #856000;
+  --print-meta: #53616b;
+}
+.route-drawing button.map-pool.branch,
+.diagram button.metabolite.branch {
+  color: #006987;
+}
+.route-drawing button.map-pool.shared,
+.diagram button.metabolite.shared {
+  color: var(--print-shared);
+}
+.map-head-end,
+.map-tools {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-shrink: 0;
+}
+.map-tools {
+  gap: 3px;
+}
+.map-tools button {
+  color: #c3d9e4;
+  font-size: 13px;
+  background: none;
+  border: none;
+  min-height: 38px;
+  padding: 0 8px;
+  gap: 5px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.map-tools button:hover,
+.map-tools button:focus-visible {
+  background: #1e3542;
+  color: var(--mint);
+}
+.map-links {
+  margin-top: 16px;
+  display: grid;
+  gap: 5px;
+}
+.map-links h4 {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+}
+.map-links button {
+  display: flex;
+  justify-content: flex-start;
+  gap: 7px;
+  color: #d8edf5;
+  background: transparent;
+  min-height: 36px;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  text-align: left;
+  font-size: 13px;
+  padding-inline: 1px;
+}
+.map-links button span {
+  color: var(--mint);
+  font-weight: 650;
+}
+.map-links button svg {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.map-links button:hover {
+  color: var(--mint);
+}
+.dedicated-map .route-info .step-regulation {
+  color: #ffdb7f;
+  font-weight: 650;
+}
+.map-key dl {
+  background: white;
+  margin: 0;
+  padding: 10px 17px;
+  color: #212b32;
+}
+.map-key dl div {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  gap: 18px;
+  padding: 10px 0;
+  border-bottom: 1px solid #dce3e6;
+}
+.map-key dl div:last-child {
+  border: 0;
+}
+.map-key dt {
+  font-weight: 700;
+  flex: none;
+  width: 85px;
+  text-align: center;
+  white-space: pre;
+}
+.map-key dd {
+  margin: 0;
+  line-height: 1.6;
+}
+.map-key dl div:nth-child(9) dt {
+  border: 4px double currentColor;
+}
+.map-key dl div:last-child dt {
+  background: #edf0f1;
+}
+.map-key .modal-body p {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+@media (max-width: 1170px) {
+  .map-tools button {
+    padding-inline: 6px;
+  }
+  .map-tools button svg,
+  .map-head-end small {
+    display: none;
+  }
+}
+@media (max-width: 650px) {
+  .map-tools button {
+    min-width: 42px;
+    min-height: 34px;
+    font-size: 12px;
+    padding: 0 3px;
+  }
+  .map-tools {
+    gap: 0;
+  }
+  .map-key dl {
+    padding-inline: 11px;
+  }
+  .map-key dl div {
+    gap: 9px;
+    font-size: 13px;
+  }
+  .map-key dt {
+    width: 70px;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .map-tools button {
+    min-height: 28px;
+  }
+}
+/* Reaction maps and original three in-place exercises */
+.atlas .map-box {
+  background: white;
+  border-radius: 9px;
+  margin: 1px 13px 0;
+}
+.atlas:before {
+  display: none;
+}
+.diagram {
+  --amber: var(--print-energy);
+  --violet: var(--print-energy);
+  --wire-base: var(--print-ink);
+  --wire-key: var(--print-key);
+  --wire-quiet: #6b7a84;
+  --wire-matter: var(--print-blue);
+  color: var(--print-ink);
+}
+.diagram button.metabolite {
+  background: transparent;
+  border-color: transparent;
+  border-radius: 4px;
+  box-shadow: none;
+  color: var(--print-ink);
+}
+.diagram .carbon,
+.route-drawing .carbon {
+  color: #49796e;
+}
+.diagram button.metabolite.focus {
+  outline: 1px solid #58a594;
+}
+.diagram button.metabolite.focus strong,
+.diagram button.metabolite:enabled:hover strong {
+  background: linear-gradient(0deg, #c9f0e4 35%, transparent 35%);
+}
+.diagram .mol-text small,
+.diagram .qty {
+  color: var(--print-meta);
+}
+.diagram .mol-text strong {
+  font-size: 18px;
+}
+.diagram .mol-text strong.long {
+  font-size: 15px;
+}
+.diagram button.metabolite.masked {
+  border: 2px dashed #81929d;
+  background: #f4f7f9;
+  color: #455662;
+}
+.diagram .wires {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.diagram .number {
+  height: 29px;
+  width: 29px;
+  background: #fff;
+  color: var(--print-meta);
+  border: 1.3px solid currentColor;
+}
+.diagram .key-step .number,
+.diagram .key-step .enz,
+.diagram .enz svg {
+  color: var(--print-key);
+}
+.diagram .edge-hit .enz {
+  color: var(--print-ink);
+  font-size: 16px;
+  font-weight: 550;
+}
+.diagram .edge-hit.key-step .enz {
+  font-weight: 760;
+  color: var(--print-key);
+}
+.diagram .edge-hit .enz small {
+  font-size: 13px;
+  color: var(--print-meta);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.diagram .edge-hit .enz.obscure {
+  color: #445361;
+}
+.diagram .edge-hit .token {
+  color: var(--print-energy);
+  font: 600 15px/1.24 var(--mono);
+  background: none;
+  border: none;
+  padding: 0;
+}
+.diagram .edge-hit .token.co2 {
+  color: var(--print-blue);
+}
+.diagram .edge-hit .number:after {
+  display: none;
+}
+.diagram .edge-hit.selected .number {
+  background: #075d53;
+  color: white;
+  border-color: #075d53;
+  box-shadow: 0 0 0 4px #c6eee5;
+}
+.diagram .edge-hit.key-step.selected .number {
+  background: var(--print-key);
+  border-color: var(--print-key);
+  box-shadow: 0 0 0 4px #f7ded5;
+}
+.diagram .edge-hit.solved:not(.selected) .number {
+  color: #07634f;
+  background: #e1f5ec;
+}
+.diagram .edge-hit.mistake:not(.selected) .number {
+  color: #9d332f;
+  background: #ffeae8;
+}
+.diagram .edge-hit.makes .number,
+.diagram .edge-hit.uses .number {
+  background: #e9f5f3;
+  color: #125e4e;
+}
+.diagram .edge-hit.muted,
+.diagram .wires.muted {
+  opacity: 0.5;
+}
+.diagram .edge-hit:not(:disabled):hover .enz > span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.diagram .regulation {
+  position: absolute;
+  top: calc(50% - 35px);
+  font-size: 13px;
+  line-height: 1.45;
+  font-weight: 620;
+  color: #805901;
+  font-style: normal;
+  background: #fff7d5;
+  padding-inline: 4px;
+  letter-spacing: 0;
+}
+.diagram .right .regulation {
+  left: 0;
+}
+.diagram .left .regulation {
+  right: 0;
+}
+.diagram [data-step='G10'] .regulation {
+  top: calc(50% - 43px);
+}
+.diagram [data-step='G03'] .regulation {
+  top: calc(50% - 38px);
+}
+.diagram [data-step='G06'] .enz {
+  top: calc(50% + 7px);
+}
+.diagram [data-step='G04'] .enz small {
+  top: calc(50% - 31px);
+}
+.diagram [data-step='G05'] .enz {
+  top: calc(50% - 7px);
+}
+.diagram .map-outlet {
+  border: 1px solid #b49d54;
+  color: #67531c;
+  font-weight: 570;
+  font-size: 13px;
+  letter-spacing: 0;
+  border-radius: 1px;
+  background: white;
+  min-height: 29px;
+  min-width: 108px;
+  padding: 3px 7px;
+}
+.diagram .map-outlet:before {
+  position: absolute;
+  inset: -6px 0;
+  content: '';
+}
+.dedicated-map .map-head-end {
+  min-height: 38px;
+}
+@media (max-width: 650px) {
+  .dedicated-map .map-head-end {
+    min-height: 34px;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .dedicated-map .map-head-end {
+    min-height: 28px;
+  }
+}
+.diagram .map-outlet:hover,
+.diagram .map-outlet:focus-visible {
+  background: #fff1ba;
+}
+.gly-outlets {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  stroke: #63747b;
+  stroke-width: 1.45;
+  stroke-dasharray: 4 3;
+}
+.diagram.compact .number {
+  width: 42px;
+  height: 42px;
+}
+.diagram.tca:before {
+  content: '';
+  position: absolute;
+  inset: 7px 5px;
+  border: 5px double #af4941;
+  pointer-events: none;
+}
+.diagram.tca:after {
+  content: '线粒体基质';
+  position: absolute;
+  top: 28px;
+  left: 33px;
+  color: #a23831;
+  font-size: 16px;
+  font-weight: 630;
+  pointer-events: none;
+}
+.diagram .ring-inside,
+.diagram .ring-inside > .mono,
+.diagram .closed {
+  color: var(--print-ink);
+}
+.diagram .ring-inside > .mono {
+  font-size: 29px;
+}
+.diagram .ring-values span {
+  color: var(--print-energy);
+}
+.diagram .ring-values .co2 {
+  color: var(--print-blue);
+}
+.diagram .ring-inside button,
+.diagram .cofactor-row button,
+.diagram .to-tca,
+.diagram .from-gly {
+  background: #fff;
+  color: #175f60;
+  border: 1px solid #98bdb9;
+  border-radius: 3px;
+}
+.diagram [data-step='T01'] .regulation {
+  left: calc(50% + 62px);
+  top: 12px;
+}
+.diagram [data-step='T03'] .regulation {
+  right: 0;
+  top: calc(50% - 46px);
+}
+.diagram [data-step='T04'] .regulation {
+  right: 0;
+  top: calc(50% - 38px);
+}
+.diagram [data-step='T05'] .enz {
+  top: calc(50% + 5px);
+}
+.diagram [data-step='T05'] .tokens {
+  bottom: calc(50% + 20px);
+}
+.diagram [data-step='T06'] .token {
+  font-size: 13.8px;
+}
+.diagram [data-step='T06'] .tokens {
+  top: calc(50% - 38px);
+  right: calc(50% + 34px);
+}
+.diagram.bridge .membrane-zone {
+  display: none;
+}
+.diagram.bridge .zone,
+.diagram.bridge .bridge-prompt,
+.diagram.bridge .role-text b {
+  color: var(--print-ink);
+}
+.diagram.bridge .matrix {
+  color: #a63734;
+}
+.diagram.bridge .zone span,
+.diagram.bridge .transport-title,
+.diagram.bridge .role-text {
+  color: var(--print-meta);
+}
+.diagram.bridge .bridge-react {
+  color: var(--print-blue);
+}
+.diagram.bridge .b-a {
+  color: var(--print-energy);
+}
+.diagram.bridge :is(.b-c, .b-d, .b-e) {
+  left: 640px;
+  font-size: 14px;
+}
+.diagram.bridge .cofactor-guide {
+  border-color: #a9b7bf;
+}
+.diagram.bridge .cofactor-row button[aria-pressed='true'] {
+  color: #075d53;
+  background: #d8f2ec;
+}
+.diagram.bridge .role-text {
+  font-size: 14px;
+  padding: 10px 0;
+}
+.diagram.bridge .regulation {
+  top: calc(50% - 37px);
+}
+.diagram.bridge [data-step='P01'] .enz small {
+  top: calc(50% + 13px);
+}
+.diagram :focus-visible,
+.route-drawing button:focus-visible {
+  outline: 3px solid #026a9e;
+}
+@media (max-width: 760px) {
+  .atlas .map-box {
+    margin: 0 7px;
+  }
+}
+
+.diagram.compact .edge-hit .enz svg {
+  display: none;
+}
+
+/* Searchable, zoomable relationship page */
+.dialog.network-dialog {
+  max-width: min(98vw, 2048px);
+  width: 98vw;
+  max-height: 98vh;
+  height: calc(var(--vh, 100dvh) - 18px);
+}
+.network-dialog .modal-body {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 12px 12px;
+  overflow: hidden;
+  flex-direction: column;
+}
+.network-dialog .modal-head {
+  padding: 4px 12px 0 19px;
+}
+.network-tools,
+.network-camera {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.network-tools {
+  margin: 0 0 6px;
+  flex-wrap: wrap;
+}
+.network-tools > span {
+  font-size: 13px;
+  color: var(--muted);
+  margin: auto;
+}
+.network-tools select {
+  width: min(238px, 38vw);
+  font-size: 14px;
+  height: 38px;
+  text-overflow: ellipsis;
+}
+.network-tools .icon {
+  background: transparent;
+  color: var(--ink);
+}
+.network-go {
+  font-size: 14px;
+  color: var(--mint);
+  background: var(--tea);
+  padding: 0 11px;
+  gap: 5px;
+}
+.network-camera {
+  gap: 0;
+  margin-left: auto;
+}
+.network-camera output {
+  font: 13px var(--mono);
+  text-align: center;
+  min-width: 46px;
+}
+.network-map {
+  background: #fff;
+  min-height: 0;
+  min-width: 0;
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: none;
+  border-radius: 6px;
+}
+.network-map .react-flow__pane {
+  cursor: grab;
+}
+.network-map .react-flow__pane.dragging {
+  cursor: grabbing;
+}
+.network-sheet {
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
+}
+.network-link {
+  pointer-events: all;
+  cursor: pointer;
+  outline: none;
+}
+.network-link:is(:hover, :focus-visible) rect {
+  fill: #ffe8a1;
+  stroke: #946b03;
+  stroke-width: 2px;
+}
+.network-open {
+  color: var(--mint);
+}
+@media (max-width: 1080px) {
+  .network-tools > span {
+    display: none;
+  }
+}
+@media (max-width: 680px) {
+  .network-dialog .modal-body {
+    padding: 0 6px 7px;
+  }
+  .network-dialog .modal-head h2 {
+    font-size: 17px;
+  }
+  .network-tools {
+    gap: 1px;
+    margin-bottom: 4px;
+  }
+  .network-tools select {
+    width: calc(100% - 161px);
+    font-size: 13px;
+  }
+  .network-camera {
+    position: absolute;
+    bottom: 17px;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 1px solid var(--stroke);
+    background: var(--pane);
+    z-index: 10;
+    border-radius: 8px;
+  }
+  .network-map {
+    margin-bottom: 54px;
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  .network-dialog .modal-head {
+    padding: 0 4px 0 10px;
+  }
+  .network-dialog .modal-head h2 {
+    font-size: 16px;
+  }
+  .network-tools {
+    position: absolute;
+    top: 0;
+    left: 141px;
+    right: 53px;
+    overflow: hidden;
+    flex-wrap: nowrap;
+    gap: 3px;
+  }
+  .network-tools select {
+    flex: 1;
+    min-width: 0;
+  }
+  .network-camera {
+    position: static;
+    transform: none;
+    border: none;
+  }
+  .network-tools .network-go {
+    font-size: 12px;
+    white-space: nowrap;
+    padding: 0 6px;
+  }
+  .network-tools .icon {
+    min-width: 34px;
+    width: 34px;
+  }
+  .network-map {
+    margin: 0;
+  }
+}
+.map-head-end .return-main {
+  color: #b5ddd8;
+  background: transparent;
+  padding: 0 5px;
+  min-height: 34px;
+  font-size: 13px;
+}
+@media (max-width: 420px) {
+  .atlas .layer-bar {
+    gap: 1px;
+    justify-content: space-between;
+    padding-inline: 0;
+  }
+  .atlas .layer-bar button {
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+  .atlas .layer-bar button svg {
+    display: none;
+  }
+  .atlas .layer-bar button[data-layer] {
+    min-width: 32px;
+  }
+  .atlas .layer-bar .tour-open,
+  .atlas .layer-bar .detail-open {
+    min-width: 50px;
+  }
+}
+.network-fit {
+  color: var(--mint);
+  border: 0;
+  background: transparent;
+  gap: 5px;
+  padding: 0 7px;
+  min-height: 39px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.diagram.compact .edge-hit .enz {
+  font-size: 23px;
+}
+.diagram.compact .mol-text strong {
+  font-size: 26px;
+}
+.diagram.compact .mol-text strong.long {
+  font-size: 22px;
+}
+.diagram.compact .qty {
+  font-size: 20px;
+}
+.diagram.compact .edge-hit .token {
+  font-size: 20px;
+}
+.diagram.tca.compact .edge-hit .token {
+  font-size: 17px;
+}
+.diagram.tca.compact [data-step='T06'] .token {
+  font-size: 15px;
+}
+.diagram.tca.compact .ring-inside > b {
+  font-size: 24px;
+}
+.diagram.compact [data-step='G04'] .enz {
+  top: calc(50% - 7px);
+}
+@media (max-width: 370px) {
+  .study .study-tools button {
+    padding-inline: 0;
+    min-width: 0;
+    font-size: 10px;
+  }
+  .study .study-tools .references {
+    font-size: 9px;
+  }
+  .atlas .path-title h1 {
+    font-size: 16px;
+  }
+  .atlas .atlas-title .row {
+    gap: 2px;
+  }
+  .atlas .atlas-title .scope {
+    font-size: 11px;
+    white-space: nowrap;
+    padding: 0;
+  }
+  .atlas .map-tools button {
+    min-width: 36px;
+  }
+  .atlas .atlas-title .icon {
+    min-width: 35px;
+    width: 35px;
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) and (max-width: 700px) {
+  .network-tools {
+    left: 128px;
+  }
+  .network-camera output {
+    display: none;
+  }
+  .network-tools .network-go svg {
+    display: none;
+  }
+}

@@ -18,6 +18,9 @@ import { chooseQuestion, mapRound, recordRound } from '../domain/rebuild'
 import type { MapDrill } from '../domain/types'
 import { useApp, pad } from '../ui/context'
 import { Icon } from '../ui/Common'
+import { pending } from '../domain/session'
+import { MapTools, Junctions } from './MapKey'
+import { controlPoint } from './marks'
 import { SugarLab } from './SugarLab'
 import { planFor } from './plans'
 import { arrange } from './plans/geometry'
@@ -27,8 +30,9 @@ import { useRouteCamera, minZoom, maxZoom } from './useRouteCamera'
 
 type Route = (typeof routes)[number]
 export function DedicatedMap({ route, practice }: { route: Route; practice: boolean }) {
-  const { m, study, revise, modal, active } = useApp()
+  const { m, study, revise, modal, active, go } = useApp()
   const { key, name, pages } = route
+  const draft = route.full && pending(m, route.full)
   const sugar = sugars[key],
     steps = sugar.steps
   const map = useMemo(() => arrange(planFor(route)), [route])
@@ -42,7 +46,7 @@ export function DedicatedMap({ route, practice }: { route: Route; practice: bool
   const current = practice ? (order[index] ?? order.at(-1)!) : origin
   const step = steps[current]
   const mask = masks(map, key, practice ? round : undefined, kind)
-  const { box, size, zoom, flow, setFlow, setZoom, save, frame, hold } = useRouteCamera(
+  const { box, size, zoom, flow, setFlow, setZoom, save, frame, hold, reveal } = useRouteCamera(
     key,
     map,
     current,
@@ -123,9 +127,17 @@ export function DedicatedMap({ route, practice }: { route: Route; practice: bool
     <main className="route-body course dedicated-map" data-mode={practice ? 'practice' : 'explore'}>
       <div className="route-heading">
         <h2>{name}</h2>
-        <small>
-          {steps.length} 步 · 课件 {pages} 页
-        </small>
+        <div className="map-head-end">
+          <small>
+            {steps.length} 步 · 课件 {pages} 页
+          </small>
+          {route.full && !practice && (
+            <button className="return-main" onClick={() => go(route.full!)}>
+              主图
+            </button>
+          )}
+          {!practice && <MapTools />}
+        </div>
       </div>
       <div className="route-explore">
         <section className="route-stage" aria-label="反应地图">
@@ -245,6 +257,7 @@ export function DedicatedMap({ route, practice }: { route: Route; practice: bool
                   practice={practice}
                   steps={steps}
                   jump={inPlace}
+                  reveal={reveal}
                   layer={practice ? '全部' : layer}
                   lang={m.lang}
                   mask={mask}
@@ -311,6 +324,11 @@ export function DedicatedMap({ route, practice }: { route: Route; practice: bool
           </div>
         </section>
         <aside className="route-info" ref={aside} aria-label={practice ? '原位重建' : '反应详情'}>
+          {practice && draft && route.full && (
+            <button className="sugar-line" onClick={() => go(route.full!)}>
+              继续原主图练习 · {draft.current}
+            </button>
+          )}
           {practice ? (
             <SugarLab
               embedded
@@ -332,11 +350,13 @@ export function DedicatedMap({ route, practice }: { route: Route; practice: bool
               </h3>
               <b>{[...new Set(step.cat.slice(0, 2))].join(' · ')}</b>
               <p className="step-flow">{step.flow}</p>
+              {controlPoint(step) && <p className="step-regulation">{controlPoint(step)}</p>}
               <p>{step.note}</p>
               <button className="primary" onClick={() => study(key, 'tour', current)}>
                 <Orbit size={17} />
                 观看这一步
               </button>
+              <Junctions routeKey={key} ids={[...step.outputs, ...step.inputs]} />
               <div className="map-guide">
                 <h4>读图提示</h4>
                 <p>{map.story}</p>

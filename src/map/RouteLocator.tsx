@@ -37,18 +37,25 @@ export function RouteLocator({ map, width, height, current, choices, locate }: P
   const scale = Math.min((unit - 10) / w, (unit - 10) / h)
   const tw = Math.max(56, w * scale + 10),
     th = Math.max(56, h * scale + 10)
-  const target = map.gates[current]
-  const preferred = [
-    target.box,
-    ...target.inputs.map((i) => map.pools[i].box),
-    ...target.outputs.map((i) => map.pools[i].box),
+  // Never cover a label or a tap target with the locator. When there is no
+  // free margin the permanent fit and locate controls remain available.
+  const occupied = [
+    ...map.gates.map((g) => g.box),
+    ...map.pools.map((p) => p.box),
+    ...map.labels,
+    ...map.zones.map((z) => z.tag),
+    ...map.notes.map((n) => n?.box),
+    ...map.outlets.map((o) => o.box),
   ]
-  if (map.labels[current]) preferred.push(map.labels[current]!)
   const corners = [
     [width - tw - 11, height - th - 11],
     [width - tw - 11, 11],
     [11, 11],
     [11, height - th - 29],
+    [width - tw - 11, (height - th) / 2],
+    [11, (height - th) / 2],
+    [(width - tw) / 2, 11],
+    [(width - tw) / 2, height - th - 14],
   ]
   const corner = corners
     .map(([left, top]) => {
@@ -58,12 +65,10 @@ export function RouteLocator({ map, width, height, current, choices, locate }: P
         w: tw / zoom,
         h: th / zoom,
       }
-      const count = [...map.gates, ...map.pools].filter((o) => overlap(box, o.box, 6 / zoom)).length
-      const blocked = preferred.some((b) => overlap(box, b, 10 / zoom))
-      return { left, top, count, blocked }
+      const blocked = occupied.some((b) => b && overlap(box, b, 5 / zoom))
+      return { left, top, blocked }
     })
-    .filter((c) => !c.blocked)
-    .sort((a, b) => a.count - b.count)[0]
+    .find((c) => !c.blocked)
   if (!corner) return null
   const X = (u: number) => (u - map.x1 - w / 2) * scale + tw / 2
   const Y = (v: number) => (v - map.y1 - h / 2) * scale + th / 2
@@ -90,7 +95,7 @@ export function RouteLocator({ map, width, height, current, choices, locate }: P
       <svg width={tw} height={th} aria-hidden="true">
         <g transform={'translate(' + X(0) + ' ' + Y(0) + ') scale(' + scale + ')'}>
           {map.lines.map((wire, i) => (
-            <path key={i} d={wire.path} stroke="#7090a9" strokeWidth={1 / scale} fill="none" />
+            <path key={i} d={wire.path} stroke="#414c55" strokeWidth={1 / scale} fill="none" />
           ))}
           {map.pools.map(({ box: b }, i) => (
             <rect
@@ -100,7 +105,7 @@ export function RouteLocator({ map, width, height, current, choices, locate }: P
               width={b.w}
               height={b.h}
               rx="12"
-              fill="#849cb2"
+              fill="#445763"
             />
           ))}
         </g>
@@ -109,12 +114,12 @@ export function RouteLocator({ map, width, height, current, choices, locate }: P
           y={Y(-y / zoom)}
           width={(scale * width) / zoom}
           height={(scale * height) / zoom}
-          fill="#64eaca20"
-          stroke="#6cebcd"
+          fill="#00816d15"
+          stroke="#0c786a"
           strokeWidth={1.2}
           rx="2"
         />
-        <circle cx={X(target.box.x)} cy={Y(target.box.y)} r="3.5" fill="#72ffda" stroke="#10262c" />
+        <circle cx={X(currentBox.x)} cy={Y(currentBox.y)} r="3.5" fill="#ac2926" stroke="#ffffff" />
       </svg>
     </button>
   )

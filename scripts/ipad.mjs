@@ -40,6 +40,7 @@ execFileSync(
   'zip',
   [
     '-q',
+    '-X',
     '-r',
     out,
     program + '.swiftpm/Assets.xcassets',

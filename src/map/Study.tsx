@@ -124,10 +124,9 @@ export function Study({ children }: { children: ReactNode }) {
   const route = routes.find((r) => (m.study ? r.key === m.study.key : r.full === m.path))!
   const { key, pages } = route
   const mode = m.study?.mode ?? 'explore'
-  const { path, step, go } = useApp()
+  const { path, step } = useApp()
   const coreIndex = Math.max(0, path.steps.indexOf(step))
   const startIndex = path.id === 'tca' ? [0, 2, 4, 6, 11, 12, 13, 14][coreIndex] : coreIndex
-  const draft = route.full && pending(m, route.full)
   return (
     <div className="study">
       {m.session ? (
@@ -146,7 +145,15 @@ export function Study({ children }: { children: ReactNode }) {
               key={id}
               aria-pressed={mode === id}
               onClick={() =>
-                study(key, id, mode === 'explore' && route.full && id === 'tour' ? startIndex : undefined)
+                study(
+                  key,
+                  id,
+                  !m.study && route.full && id === 'tour'
+                    ? startIndex
+                    : mode === 'practice' && route.full && id === 'explore'
+                      ? (m.mapViews?.[key]?.step ?? m.study?.step)
+                      : undefined,
+                )
               }
             >
               <Icon size={16} />
@@ -164,9 +171,9 @@ export function Study({ children }: { children: ReactNode }) {
           </button>
         </nav>
       )}
-      {mode === 'explore' && route.full ? (
+      {mode === 'explore' && route.full && !m.study ? (
         <div className="study-main">{children}</div>
-      ) : mode === 'explore' || (mode === 'practice' && !route.full) ? (
+      ) : mode === 'explore' || mode === 'practice' ? (
         <DedicatedMap key={key} route={route} practice={mode === 'practice'} />
       ) : (
         <main className="route-body course" key={key + mode}>
@@ -185,11 +192,6 @@ export function Study({ children }: { children: ReactNode }) {
               <Assess route={route} exam={mode === 'exam'} />
             ) : (
               <>
-                {mode === 'practice' && draft && route.full && (
-                  <button className="sugar-line" onClick={() => go(route.full!)}>
-                    继续原主图练习 · {draft.current}
-                  </button>
-                )}
                 <SugarLab
                   embedded
                   name={key}

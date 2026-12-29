@@ -1,3 +1,5 @@
+import { canvasLayout } from '../src/map/plans/canvas'
+import { controlPoint } from '../src/map/marks'
 import { routes } from '../src/data/routes'
 import { sugars } from '../src/data/sugars'
 import { designs, planFor } from '../src/map/plans'
@@ -19,18 +21,36 @@ function intersects(p: Point[], q: Point[]) {
 }
 
 export function validateMaps(errors: string[]) {
-  const mapped = routes.filter((r) => !r.full)
+  const mapped = routes
   const layouts = new Set<string>()
   for (const name of Object.keys(designs))
     if (!mapped.some((r) => r.name === name)) errors.push('未使用的地图 ' + name)
   for (const r of mapped) {
-    const g = arrange(planFor(r))
+    const plan = planFor(r)
+    const g = arrange(plan)
     const check = (pass: unknown, detail: string) => {
       if (!pass) errors.push(r.name + ' · ' + detail)
     }
     const key = JSON.stringify([g.gates.map((gate) => gate.at), g.pools.map((p) => p.at)])
     check(!layouts.has(key), '与其他通路完全重用布局')
     layouts.add(key)
+    const { arcs, positions } = canvasLayout(plan)
+    const linked = new Set([0])
+    for (let n = 0; n !== linked.size;) {
+      n = linked.size
+      for (const { from, to } of arcs)
+        if (linked.has(from) || linked.has(to)) {
+          linked.add(from)
+          linked.add(to)
+        }
+    }
+    check(linked.size === g.steps.length, '自由画布连接不完整')
+    for (const [i, pos] of positions.entries()) {
+      check(
+        !positions.slice(i + 1).some((p) => Math.abs(pos.x - p.x) < 280 && Math.abs(pos.y - p.y) < 215),
+        '画布位置重叠 ' + i,
+      )
+    }
     const objects = [...g.pools, ...g.gates]
     const boxes = objects.map((o) => o.box)
     const connected = new Set([boxes[0]])
@@ -70,6 +90,28 @@ export function validateMaps(errors: string[]) {
     for (const caption of [...g.labels, ...g.zones.map((z) => z.tag)]) {
       if (!caption) errors.push(r.name + ' 没有放下全部标签')
       else boxes.push(caption)
+    }
+    for (const [i, note] of g.notes.entries()) {
+      if (note) boxes.push(note.box)
+      else check(!controlPoint(g.steps[i]), '调控标注未放下 ' + (i + 1))
+    }
+    for (const { id, key, step, box, pool, end } of g.outlets) {
+      const target = sugars[key]?.steps[step]
+      check(
+        key !== r.key && target && [...target.inputs, ...target.outputs].includes(id),
+        '关联入口错误 ' + id,
+      )
+      check(box.x - box.w / 2 >= g.x1 && box.x + box.w / 2 <= g.width, '关联入口超出图面 ' + id)
+      const path: Point[] = [
+        [pool.x, pool.y],
+        [end, pool.y],
+      ]
+      check(!boxes.some((b) => b !== pool && crosses(path, b, 3)), '关联入口遮挡文字 ' + id)
+      check(!g.lines.some((l) => intersects(path, l.points)), '关联入口穿过反应线 ' + id)
+      boxes.push(box)
+    }
+    for (const { outline } of g.compartments) {
+      check(!boxes.some((b) => crosses(outline, b, 4)), '区室边界遮挡文字或题位')
     }
     for (const [i, box] of boxes.entries()) {
       check(!boxes.slice(i + 1).some((q) => overlap(q, box, 5)), '位置重叠 ' + i)

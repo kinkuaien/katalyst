@@ -2,6 +2,8 @@ import { createContext, useContext } from 'react'
 import type { Memory, Pathway, Step, Session, Layer } from '../domain/types'
 import type { Ready } from '../storage'
 export type Modal =
+  | 'network'
+  | 'mapkey'
   | 'overview'
   | 'journey'
   | 'start'

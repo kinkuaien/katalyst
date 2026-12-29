@@ -1,3 +1,5 @@
+import { MetabolicNetwork } from '../map/MetabolicNetwork'
+import { MapKey } from '../map/MapKey'
 import { Overview } from '../map/Overview'
 import { useEffect, useState } from 'react'
 import {
@@ -351,6 +353,8 @@ function Settings() {
 declare const __NOTICES__: string
 export function Dialogs() {
   const { modal, show, m, session: s, revise, launch } = useApp()
+  if (modal === 'network' && !s && !m.paper && m.study?.mode !== 'practice') return <MetabolicNetwork />
+  if (modal === 'mapkey') return <MapKey />
   if (modal === 'overview') return <Overview />
   if (modal === 'settings') return <Settings />
   if (modal === 'start') return <Start />

@@ -15,6 +15,6 @@ test "$(plutil -extract DTPlatformName raw "$app/Info.plist")" = iphoneos
 test "$(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")" = "${v#*v}"
 plutil -extract UIDeviceFamily json -o - "$app/Info.plist" |node -e 'let a=JSON.parse(require("fs").readFileSync(0));if(!a.includes(1)||!a.includes(2))process.exit(1);console.log("iPhone + iPad",a)'
 if codesign -dv "$app" 2>/dev/null;then exit 1;fi
-zip -qry "$v.ipa" Payload
+zip -qXry "$v.ipa" Payload
 mv "$v.ipa" "$root/artifacts/"
 echo "$v.ipa 未签名"

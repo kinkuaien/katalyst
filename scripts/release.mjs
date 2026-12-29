@@ -45,7 +45,10 @@ for (const ext of ['apk', 'ipa']) {
   assert.ok(bytes.equals(fs.readFileSync('artifacts/' + single)))
   copy('artifacts/' + k, k)
 }
-for (const k of [single, zip, 'THIRD_PARTY_NOTICES.txt']) copy('artifacts/' + k, k)
+const sheets = fs.readdirSync('artifacts/maps/' + program).filter((k) => k.endsWith('.svg'))
+assert.equal(sheets.length, 55)
+for (const file of sheets) copy('artifacts/maps/' + program + '/' + file, 'maps/' + file)
+for (const k of [single, zip, program + '.svg', 'THIRD_PARTY_NOTICES.txt']) copy('artifacts/' + k, k)
 for (const k of [
   'index.html',
   'manifest.webmanifest',
@@ -105,6 +108,7 @@ const source = 'source/' + program + '.zip'
 fs.mkdirSync(root + '/source')
 execFileSync('zip', [
   '-q',
+  '-X',
   '-r',
   root + '/' + source,
   'src',
@@ -149,5 +153,6 @@ const sums = maps.sort().map(
 )
 fs.writeFileSync(root + '/SHA256SUMS', sums.join('\n') + '\n')
 fs.mkdirSync('releases', { recursive: true })
+execFileSync('python3', ['scripts/archives.py', root, program])
 fs.renameSync(root, release)
 console.log(program, '校验通过，生成 ' + release)

@@ -196,7 +196,9 @@ export function App({ initial }: { initial: Memory }) {
       show(null)
       return
     }
-    if (route.full && mode === 'explore') {
+    // Core lessons have an overview and a full reaction map. An explicit
+    // index opens the matching detailed step. A plain navigation opens the overview.
+    if (route.full && mode === 'explore' && index === undefined) {
       go(route.full)
       return
     }

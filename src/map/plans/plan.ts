@@ -32,6 +32,8 @@ export type Line = {
   points: Point[]
 }
 export type Blueprint = {
+  name: string
+  steps: SugarStep[]
   story: string
   pools: Pool[]
   gates: Gate[]
@@ -42,7 +44,7 @@ export type Blueprint = {
 export type Design = (b: Builder) => void
 export type Catalog = Record<string, Design>
 type Context = { name: string; steps: SugarStep[]; layout: Blueprint }
-const pointKey = ([x, y]: Point) => Math.round(x * 10000) + ',' + Math.round(y * 10000)
+export const pointKey = ([x, y]: Point) => Math.round(x * 10000) + ',' + Math.round(y * 10000)
 const asPorts = (p: Ports): Point[] => (typeof p[0] === 'number' ? [p as Point] : (p as Point[]))
 const directions: Record<string, Point> = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] }
 
@@ -172,7 +174,16 @@ export class Builder {
   }
 }
 export function drawPlan(name: string, steps: SugarStep[], design: Design) {
-  const layout: Blueprint = { story: '', pools: [], gates: [], lines: [], zones: [], chapters: [] }
+  const layout: Blueprint = {
+    name,
+    steps,
+    story: '',
+    pools: [],
+    gates: [],
+    lines: [],
+    zones: [],
+    chapters: [],
+  }
   design(new Builder({ layout, name, steps }))
   for (let i = 0; i < steps.length; i++)
     if (!layout.gates[i]) throw Error(name + ' 缺少第 ' + (i + 1) + ' 步')

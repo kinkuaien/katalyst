@@ -1,6 +1,8 @@
 import { Check, LockKeyhole, CircleAlert, CornerDownRight } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { RingCenter, BridgeNotes, Membrane } from './PathExtras'
+import { poolMark, regulation } from './marks'
+import { routes } from '../data/routes'
 import { layouts } from './layout'
 import type { Position, Link, Place } from './layout'
 import { steps, enzyme, mets, paths, balance, reaction, termName, stepFor, signed } from '../domain/catalog'
@@ -119,6 +121,7 @@ function Molecule({ n, compact }: { n: Position; compact: boolean }) {
         'nodrag',
         'nopan',
         special ? 'terminal' : '',
+        !s ? poolMark(n.met) : '',
         focus ? 'focus' : '',
         n.narrow ? 'narrow' : '',
         !visible ? 'masked' : '',
@@ -186,22 +189,17 @@ function useEdge(code: string) {
   return { s, key, selected, visible, status, relation, onlyName }
 }
 function Arrows({ code, link }: EdgeProps) {
-  const { selected, relation, visible, onlyName, status } = useEdge(code)
+  const { selected, relation, visible, onlyName, s } = useEdge(code)
+  const { active } = useApp()
   const shown = visible || onlyName
-  const color = selected
-    ? 'mint'
-    : relation === 'uses'
-      ? 'gold'
-      : relation === 'makes' || status === 'solved'
-        ? 'green'
-        : 'base'
+  const color = !shown ? 'quiet' : !s && active('regulation') && regulation(code) ? 'key' : 'base'
   const start = shown && reaction(code).reversible ? 'url(#arrow-' + color + ')' : undefined
   return (
     <g
       className={'wires ' + relation + ' ' + (selected ? 'lit' : '')}
       stroke={'var(--wire-' + color + ')'}
       fill="none"
-      strokeWidth={selected ? 3.3 : 2.2}
+      strokeWidth={selected ? 2.9 : 1.9}
     >
       {link.d.map((d, i) => (
         <path
@@ -231,7 +229,7 @@ function Badge({ code, link, compact, expanded }: EdgeProps) {
           ? active('redox')
           : active('carbon')),
   )
-  const isKey = shown && !r.reversible && active('regulation')
+  const isKey = !s && visible && r.regulations.length > 0 && active('regulation')
   const initial = Number(code.slice(1))
   const title =
     (path.steps.length === 1 ? '连接反应' : '第 ' + initial + ' 步') +
@@ -282,14 +280,15 @@ function Badge({ code, link, compact, expanded }: EdgeProps) {
           code.slice(1)
         )}
       </span>
-      {!compact && (
+      {(!compact || !s) && (
         <span className={'enz ' + (!visible ? 'obscure' : '')}>
           <span>{body}</span>
           {isKey && <LockKeyhole size={13} strokeWidth={2.2} aria-label="基本不可逆" />}
-          {expanded && visible && !link.tight && <small>{termName(e, m.lang)}</small>}
+          {visible && !compact && (expanded || !s) && !link.tight && <small>{termName(e, m.lang)}</small>}
+          {isKey && !compact && <em className="regulation">{regulation(code)}</em>}
         </span>
       )}
-      {shown && energy.length > 0 && !compact && (
+      {shown && energy.length > 0 && (!compact || !s) && (
         <span className="tokens">
           {energy.map((k) => (
             <span key={k} className={'token ' + k}>
@@ -301,6 +300,44 @@ function Badge({ code, link, compact, expanded }: EdgeProps) {
     </button>
   )
 }
+function GlycolysisLinks() {
+  const { study, go } = useApp()
+  const branches = [
+    ['丙酮酸氧化', 382, 40, 'M466 40H446'],
+    ['糖原合成', 381, 170, 'M283 172H320'],
+    ['磷酸戊糖途径 · 氧化阶段', 381, 218, 'M307 172V218H315'],
+    ['磷酸戊糖途径 · 非氧化阶段', 431, 568, 'M357 568H370'],
+  ] as const
+  return (
+    <>
+      <svg className="gly-outlets" viewBox="0 0 760 752" aria-hidden="true">
+        {branches.map(([name, , , d]) => (
+          <path key={name} d={d} />
+        ))}
+      </svg>
+      {branches.map(([name, x, y]) => {
+        const route = routes.find((r) => r.name === name)!
+        const label = name
+          .replace('磷酸戊糖途径 · 氧化阶段', '磷酸戊糖氧化')
+          .replace('磷酸戊糖途径 · 非氧化阶段', '戊糖碳重排')
+        return (
+          <button
+            type="button"
+            key={name}
+            className="map-outlet nopan nodrag"
+            style={{ left: x, top: y }}
+            onClick={() => (route.full ? go(route.full) : study(route.key))}
+            title={name}
+            aria-label={label + ' ↗ · ' + name}
+          >
+            {label} ↗
+          </button>
+        )
+      })}
+    </>
+  )
+}
+
 export function Diagram({ zoom }: { zoom: number }) {
   const { path, session: s } = useApp()
   const layout = layouts[path.id]
@@ -318,11 +355,12 @@ export function Diagram({ zoom }: { zoom: number }) {
         { width: layout.w, height: layout.h, '--hit': Math.max(54, 44 / zoom) + 'px' } as CSSProperties
       }
     >
+      {!s && zoom >= 0.6 && path.id === 'glycolysis' && <GlycolysisLinks />}
       {path.id === 'bridge' && <BridgeNotes />}
       {path.anchor && <RingCenter />}
       <svg width={layout.w} height={layout.h} aria-hidden="true" className="connections">
         <defs>
-          {['mint', 'base', 'gold', 'green'].map((k) => (
+          {['base', 'key', 'quiet', 'matter'].map((k) => (
             <marker
               key={k}
               id={'arrow-' + k}
@@ -333,7 +371,7 @@ export function Diagram({ zoom }: { zoom: number }) {
               orient="auto-start-reverse"
               markerUnits="userSpaceOnUse"
             >
-              <path d="M0 0 10 5 0 10 2 5Z" fill={'var(--wire-' + k + ')'} />
+              <path d="M0 1 10 5 0 9 1.5 5Z" fill={'var(--wire-' + k + ')'} />
             </marker>
           ))}
         </defs>
@@ -343,7 +381,7 @@ export function Diagram({ zoom }: { zoom: number }) {
             d="M284 597V648Q284 663 269 663H209Q184 663 184 676"
             fill="none"
             stroke="var(--wire-base)"
-            strokeWidth="2.2"
+            strokeWidth="1.9"
             strokeDasharray={masked ? '5 5' : undefined}
             markerEnd={masked ? undefined : 'url(#arrow-base)'}
           />

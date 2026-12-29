@@ -241,6 +241,17 @@ export function Rail({ mobile = false }: { mobile?: boolean }) {
       <div className="rail-scroll">
         {expanded && <h4>{s ? '正在重建' : '代谢通路 · ' + routes.length}</h4>}
         <div className="path-list">
+          {!s && !m.paper && m.study?.mode !== 'practice' && (
+            <button
+              className="overview-link network-open"
+              title="代谢关系总图"
+              aria-label="代谢关系总图"
+              onClick={() => show('network')}
+            >
+              <Network size={19} />
+              <span>代谢关系总图</span>
+            </button>
+          )}
           {!s && (
             <button
               className="overview-link"

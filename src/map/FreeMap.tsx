@@ -1,9 +1,10 @@
+import { minimumCanvasZoom } from '../domain/types'
+import { observeCanvas } from './observeCanvas'
 import { prefix, baseName } from '../data/detail'
 import { advanced } from '../data/advanced'
 import {
   Position,
   ReactFlow,
-  Background,
   Controls,
   MiniMap,
   MarkerType,
@@ -13,9 +14,14 @@ import {
   type Edge,
 } from '@xyflow/react'
 import { useMemo, useState, useEffect, useRef } from 'react'
+import { routes } from '../data/routes'
+import { planFor } from './plans'
+import { canvasLayout } from './plans/canvas'
+import { controlPoint, ink, changeType, poolMark } from './marks'
 import { molecule, sugars } from '../data/sugars'
 import { useApp } from '../ui/context'
-function graph(name: string) {
+// Older summaries have their own, shorter step lists and position arrays.
+function legacyGraph(name: string) {
   const steps = sugars[name].steps
   const edges: Edge[] = []
   const nodes: Node[] = steps.map((s, i) => {
@@ -58,8 +64,8 @@ function graph(name: string) {
         source: String(k),
         target: String(i),
         type: 'smoothstep',
-        markerEnd: { type: MarkerType.ArrowClosed, color: '#59cbb6' },
-        style: { stroke: '#59cbb6', strokeWidth: 2 },
+        markerEnd: { type: MarkerType.ArrowClosed, color: ink.base },
+        style: { stroke: ink.base, strokeWidth: 2 },
       })
     }
     return {
@@ -94,6 +100,81 @@ function graph(name: string) {
   })
   return { nodes, edges }
 }
+function graph(name: string) {
+  const route = routes.find((r) => r.key === name)
+  if (!route) return legacyGraph(name)
+  const plan = planFor(route)
+  const { arcs, positions } = canvasLayout(plan)
+  function side(i: number, j: number | undefined, defaultSide: Position) {
+    if (j === undefined) return defaultSide
+    const dx = positions[j].x - positions[i].x,
+      dy = positions[j].y - positions[i].y
+    return Math.abs(dx) > Math.abs(dy)
+      ? dx > 0
+        ? Position.Right
+        : Position.Left
+      : dy > 0
+        ? Position.Bottom
+        : Position.Top
+  }
+  const group = (ids: string[]) =>
+    ids.map((id, k) => (
+      <span key={k}>
+        {k ? ' + ' : ''}
+        <b className={poolMark(id)}>{molecule(id).short}</b>
+      </span>
+    ))
+  const nodes: Node[] = plan.steps.map((s, i) => {
+    const mark = controlPoint(s)
+    const matrix = /线粒体|基质/.test(s.place) && !s.place.includes('外膜胞质侧')
+    return {
+      id: String(i),
+      position: positions[i],
+      sourcePosition: side(i, arcs.find((a) => a.from === i)?.to, Position.Bottom),
+      targetPosition: side(i, arcs.find((a) => a.to === i)?.from, Position.Top),
+      className:
+        'route-node' + (matrix ? ' matrix-step' : '') + (mark === undefined ? '' : ' control-step'),
+      data: {
+        label: (
+          <>
+            <small>
+              {i + 1} · {s.place} · ×{s.runs}
+            </small>
+            <strong>
+              {group(s.inputs)} <i>{s.rev ? '⇌' : '→'}</i> {group(s.outputs)}
+            </strong>
+            <span className="free-enzyme">{s.cat[0]}</span>
+            {mark && <span className="free-regulator">{mark}</span>}
+            <small className={changeType(s.flow)}>{s.flow}</small>
+          </>
+        ),
+      },
+    }
+  })
+  const edges: Edge[] = arcs.map(({ from, to, kind }) => {
+    const color =
+      kind === 'signal'
+        ? ink.signal
+        : kind === 'context'
+          ? ink.material
+          : kind === 'carrier'
+            ? ink.shared
+            : ink.base
+    return {
+      id: from + '-' + to,
+      source: String(from),
+      target: String(to),
+      type: 'smoothstep',
+      markerEnd: { type: MarkerType.ArrowClosed, color },
+      style: { stroke: color, strokeWidth: 1.9, strokeDasharray: kind === 'material' ? undefined : '6 5' },
+    }
+  })
+  return { nodes, edges }
+}
+
+// In this version of React Flow numeric paddings are pixels. Reserve the
+// lower controls and the inset on initial fit and on explicit refit.
+const canvasFit = { minZoom: minimumCanvasZoom, maxZoom: 1.2, padding: { x: 17, top: 18, bottom: 94 } }
 export function FreeMap({
   name,
   visit,
@@ -124,6 +205,7 @@ export function FreeMap({
     const el = wrap.current
     if (!api || !el || focus === undefined) return
     const center = () => {
+      if (!el.clientWidth || !el.clientHeight) return
       const { x, y } = layout.nodes[focus].position
       const cols = Math.min(3, layout.nodes.length)
       const width = (cols - 1) * 295 + 232,
@@ -141,16 +223,33 @@ export function FreeMap({
         zoom,
       })
     }
-    const ro = new ResizeObserver(center)
-    ro.observe(el)
-    center()
-    return () => ro.disconnect()
+    return observeCanvas(el, center)
   }, [api, layout, focus])
   return (
     <>
       {!explore && (
-        <div className="course-tools">
-          <small>拖动空白处平移，滚轮或双指缩放。拖动卡片排布，点按进入分子之旅。</small>
+        <div className="course-tools free-tools">
+          <small>拖动反应调整位置，点按进入分子之旅。虚线表示关联或转接。</small>
+          <select
+            aria-label="画布定位反应"
+            value=""
+            onChange={(e) => {
+              if (e.target.value === '') return
+              const { x, y } = nodes[+e.target.value].position
+              void api?.setCenter(x + 116, y + 83, {
+                zoom: Math.min(1.2, (wrap.current?.clientWidth ?? 400) / 310),
+              })
+            }}
+          >
+            <option disabled value="">
+              定位反应
+            </option>
+            {sugars[name].steps.map((s, i) => (
+              <option key={i} value={i}>
+                {i + 1} · {s.cat[0]}
+              </option>
+            ))}
+          </select>
           <button
             onClick={() => {
               setNodes(layout.nodes)
@@ -202,11 +301,11 @@ export function FreeMap({
           }
           nodesConnectable={false}
           deleteKeyCode={null}
-          minZoom={0.1}
+          minZoom={canvasFit.minZoom}
           maxZoom={2.5}
           defaultViewport={stored}
           fitView={!explore && !stored}
-          fitViewOptions={{ maxZoom: 1.2, padding: 0.25 }}
+          fitViewOptions={canvasFit}
           onMoveEnd={
             explore
               ? undefined
@@ -217,9 +316,17 @@ export function FreeMap({
           }
           onNodeClick={(_, node) => visit(Number(node.id))}
         >
-          <Background />
-          <Controls showInteractive={false} />
-          <MiniMap zoomable pannable nodeColor="#68e5c8" style={{ width: 92, height: 64 }} />
+          <Controls showInteractive={false} orientation="horizontal" fitViewOptions={canvasFit} />
+          <MiniMap
+            zoomable
+            pannable
+            nodeColor="#345367"
+            bgColor="#ffffff"
+            maskColor="#dce5eaa6"
+            maskStrokeColor="#157d72"
+            maskStrokeWidth={1.2}
+            style={{ width: 92, height: 64 }}
+          />
         </ReactFlow>
       </div>
     </>

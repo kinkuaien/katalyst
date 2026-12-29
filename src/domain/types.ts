@@ -1,3 +1,6 @@
+// The same lower bound is used when fitting long integration maps and
+// validating their saved free-canvas viewports.
+export const minimumCanvasZoom = 0.009
 export type Pair = [string, number]
 export type Term = { id: string; zh: string; en: string; short: string; aliases: string[] }
 export type Metabolite = Term & { carbon: number }
