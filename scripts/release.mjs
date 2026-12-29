@@ -112,10 +112,9 @@ exec node scripts/serve.mjs --lan
 maps.push(launcher)
 const source = 'source/' + program + '.zip'
 fs.mkdirSync(root + '/source')
-execFileSync('zip', [
-  '-q',
-  '-X',
-  '-r',
+execFileSync('python3', [
+  'scripts/archives.py',
+  '--source',
   root + '/' + source,
   'src',
   'tests',
@@ -132,10 +131,6 @@ execFileSync('zip', [
   'CHANGELOG.md',
   'README.md',
   ...previews,
-  '-x',
-  '*/xcuserdata/*',
-  '*/project.xcworkspace/*',
-  '*/.DS_Store',
 ])
 maps.push(source)
 const privateText =
