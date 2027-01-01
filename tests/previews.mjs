@@ -15,7 +15,7 @@ try {
     [1366, 880],
     [390, 844],
   ]) {
-    const page = await browser.newPage({ ...config, viewport: { width, height }, serviceWorkers: 'block' })
+    const page = await browser.newPage({ ...config, viewport: { width, height } })
     const r = runner(page)
     const save = async (folder) => {
       await r.settle()
@@ -35,7 +35,25 @@ try {
     await r.goto(web.url)
     assert.ok((await page.title()).startsWith(program), '请先构建本版网页')
     await page.locator('.diagram').waitFor()
-    if (width < 600) await save('手机主图')
+    if (width < 600) {
+      await save('手机主图')
+      await r.tap('.layer-toggle')
+      await save('手机图层')
+      await page.keyboard.press('Escape')
+    } else {
+      await r.expect('.storage', '可离线启动')
+      await save('主图')
+      await r.click('专注读图')
+      await save('专注读图')
+      await r.click('退出专注')
+      await r.tap('.detail-open')
+      await page.locator('.fixed-map .active-step').waitFor()
+      await page.locator('.study-tools').getByText('完整重建', { exact: true }).tap()
+      await page.locator('.piece').first().waitFor()
+      await save('分步重建')
+      await r.tap('.route-entry[data-core="glycolysis"]')
+      await page.locator('.diagram').waitFor()
+    }
     await r.tap('.map-tools button[title="代谢关系总图"]')
     await page.locator('.network-sheet').waitFor()
     if (width >= 600) await save('关系总图')

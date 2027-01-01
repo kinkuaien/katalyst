@@ -384,7 +384,7 @@ small,
   flex: 1;
   scrollbar-width: none;
 }
-.rail h4 {
+.rail h2 {
   margin: 0 0 10px 10px;
   font-size: 12px;
   letter-spacing: 0.04em;
@@ -450,7 +450,7 @@ small,
   padding-top: 22px;
   gap: 0;
 }
-.rail-block h4 {
+.rail-block h2 {
   margin-bottom: 8px;
 }
 .tool-link {
@@ -580,12 +580,6 @@ small,
   background-color: var(--side);
   isolation: isolate;
 }
-.atlas-top {
-  padding: 11px 22px 0;
-}
-.atlas-title,
-.path-title,
-.layer-bar,
 .practice-head,
 .canvas-footer,
 .player,
@@ -596,27 +590,6 @@ small,
   display: flex;
   align-items: center;
 }
-.atlas-title {
-  justify-content: space-between;
-  gap: 6px;
-  min-height: 45px;
-}
-.path-title {
-  gap: 12px;
-}
-.path-title h1 {
-  flex-shrink: 0;
-  color: var(--ink);
-}
-.path-title .en {
-  font-size: 17px;
-  font-weight: 550;
-  color: var(--sub);
-  letter-spacing: 0.02em;
-}
-.location,
-.scope,
-.layer-bar button,
 .meta-row,
 .legend,
 .live-balance,
@@ -625,52 +598,8 @@ small,
   color: var(--muted);
   font-weight: 550;
 }
-.location {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  border-left: 1px solid var(--stroke);
-  padding-left: 13px;
-}
-.scope {
-  gap: 7px;
-  border-radius: 9px;
-  padding: 0 5px;
-}
-.layer-bar,
 .practice-head {
   margin: 1px 0 6px;
-}
-.layer-bar {
-  gap: 6px;
-}
-.layer-bar button {
-  padding: 0 11px;
-  height: 44px;
-  position: relative;
-  isolation: isolate;
-  color: var(--sub);
-  gap: 7px;
-  font-size: 13px;
-  font-weight: 600;
-}
-.layer-bar button:before {
-  content: '';
-  position: absolute;
-  inset: 5px 0;
-  z-index: -1;
-  border-radius: 8px;
-  border: 1px solid transparent;
-}
-.layer-bar button[aria-pressed='true'] {
-  color: var(--layer);
-}
-.layer-bar button[aria-pressed='true']:before {
-  background: var(--tint);
-}
-.layer-bar button[aria-pressed='false'] {
-  color: var(--sub);
-  font-weight: 500;
 }
 [data-layer='carbon'] {
   --tint: var(--tea);
@@ -1080,9 +1009,17 @@ small,
 .tag.amber {
   background: var(--honey);
 }
+.step-trace {
+  float: right;
+  width: 72px;
+  height: 72px;
+  margin: 0 -3px 0 10px;
+  color: var(--step-trace);
+  pointer-events: none;
+}
 .detail-heading h2 {
   font-size: 34px;
-  font-weight: 750;
+  font-weight: 780;
   letter-spacing: -0.035em;
   margin: 8px 0 2px;
   line-height: 1.2;
@@ -1100,9 +1037,9 @@ small,
   line-height: 1.45;
 }
 .equation {
-  background: var(--raised);
-  border: 1px solid var(--line);
-  border-radius: 12px;
+  clear: both;
+  background: var(--reaction-pair);
+  border-radius: 14px;
   padding: 13px 14px 14px;
   margin: 20px 0 12px;
 }
@@ -1112,30 +1049,41 @@ small,
   color: var(--sub);
 }
 .chem-line {
-  gap: 8px;
-  flex-wrap: wrap;
-  line-height: 1.6;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  text-align: center;
+  text-wrap: balance;
+  gap: 6px;
   color: var(--ink);
   font: 14px/1.55 var(--mono);
   margin: 12px 0 8px;
 }
 .chem-line strong {
   font-size: 18px;
+  width: 18px;
   color: var(--mint);
 }
 .chem-line > span {
+  min-width: 0;
   max-width: 100%;
   overflow-wrap: anywhere;
 }
 .flow-names {
-  gap: 8px;
-  font-size: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  text-align: center;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 650;
   line-height: 1.6;
-  color: var(--muted);
-  flex-wrap: wrap;
+  color: var(--ink);
 }
 .flow-names svg {
-  color: var(--sub);
+  color: var(--mint);
 }
 .facts {
   margin: 9px 0 0;
@@ -1149,6 +1097,9 @@ small,
   line-height: 1.55;
 }
 .facts > div > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   flex: none;
 }
 .facts b {
@@ -1187,6 +1138,15 @@ small,
   font-size: 13.5px;
   line-height: 1.8;
   color: var(--muted);
+}
+.reg-list h4 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.facts > div > span svg,
+.reg-list h4 svg {
+  color: var(--mint);
 }
 .reg-list > div {
   margin: 11px 0 14px;
@@ -1300,8 +1260,8 @@ summary::-webkit-details-marker {
   position: fixed;
   color: var(--ink);
   background: var(--pane);
-  border: 1px solid var(--stroke);
-  border-radius: 18px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
   max-width: min(450px, calc(100vw - 32px));
   width: 100%;
   padding: 0;
@@ -1351,8 +1311,8 @@ summary::-webkit-details-marker {
   text-align: left;
   padding: 14px 13px;
   border-radius: 11px;
-  background: var(--raised);
-  border: 1px solid var(--stroke);
+  background: var(--side);
+  border: 1px solid var(--line);
   gap: 14px;
 }
 .mode-list button[aria-pressed='true'],
@@ -2006,6 +1966,7 @@ progress::-webkit-progress-value {
 .review-stats section,
 .resume {
   padding: 15px 19px 8px;
+  box-shadow: var(--shadow);
   background: var(--pane);
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -2013,6 +1974,17 @@ progress::-webkit-progress-value {
 .review-stats h2,
 .empty h2 {
   font-size: 17px;
+}
+.review-stats h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.review-stats h2 .glyph {
+  width: 26px;
+  height: 26px;
+  color: var(--mint);
+  --glyph: var(--pane);
 }
 .review-stats p {
   font-size: 13px;
@@ -2071,6 +2043,9 @@ progress::-webkit-progress-value {
   text-align: center;
   color: var(--sub);
   padding: 32px 0;
+}
+.empty > svg {
+  color: var(--mint);
 }
 .empty h2 {
   margin: 12px 0 6px;
@@ -2155,24 +2130,14 @@ progress::-webkit-progress-value {
     --gutter: 18px;
   }
   .inspector-top {
-    min-height: 54px;
+    min-height: 55px;
   }
   .inspector-body {
     padding-top: 16px;
   }
-  .atlas-top {
-    padding: 10px 17px 0;
-  }
-  .layer-bar,
   .practice-head {
     gap: 6px;
     margin: 1px 0;
-  }
-  .path-title h1 {
-    font-size: 23px;
-  }
-  .path-title .en {
-    font-size: 15px;
   }
   .canvas-footer {
     padding: 5px 15px 0;
@@ -2198,7 +2163,7 @@ progress::-webkit-progress-value {
     padding-left: 8px;
   }
   .detail-heading h2 {
-    font-size: 29px;
+    font-size: 31px;
   }
   .equation {
     margin: 14px 0 8px;
@@ -2235,8 +2200,6 @@ progress::-webkit-progress-value {
   }
 }
 @container map (max-width:635px) {
-  .path-title .en,
-  .location,
   .zoom-label,
   .legend span:last-child {
     display: none;
@@ -2248,13 +2211,6 @@ progress::-webkit-progress-value {
   .playback,
   .zoom-controls {
     min-height: 46px;
-  }
-  .layer-bar {
-    gap: 4px;
-  }
-  .layer-bar button {
-    padding: 0 8px;
-    font-size: 12px;
   }
   .live-balance {
     padding-left: 8px;
@@ -2273,31 +2229,8 @@ progress::-webkit-progress-value {
   .legend {
     min-height: 32px;
   }
-  .atlas-top {
-    padding: 6px 11px 0;
-  }
-  .path-title h1 {
-    font-size: 20px;
-  }
-  .scope {
-    font-size: 12px;
-  }
   .playback {
     padding: 2px;
-  }
-  .layer-bar {
-    gap: 4px;
-    overflow: auto;
-    scrollbar-width: none;
-  }
-  .layer-bar button {
-    font-size: 12px;
-    gap: 4px;
-    flex-shrink: 0;
-    padding: 0 7px;
-  }
-  .layer-bar button svg {
-    width: 14px;
   }
   .practice-head {
     gap: 7px;
@@ -2351,12 +2284,6 @@ progress::-webkit-progress-value {
   .app {
     --bar: 53px;
   }
-  .atlas-top {
-    padding-top: 0;
-  }
-  .atlas-title {
-    min-height: 39px;
-  }
   .legend,
   .progress-card {
     display: none;
@@ -2364,7 +2291,6 @@ progress::-webkit-progress-value {
   .canvas-footer {
     padding-bottom: 6px;
   }
-  .layer-bar,
   .practice-head {
     margin-top: -4px;
   }
@@ -2534,8 +2460,7 @@ progress::-webkit-progress-value {
     margin: 0;
   }
   .small.with-panel .atlas .canvas-footer,
-  .small.with-panel .atlas .legend,
-  .small.with-panel .atlas .layer-bar {
+  .small.with-panel .atlas .legend {
     visibility: hidden;
   }
   .small .inspector-top {
@@ -3135,25 +3060,52 @@ progress::-webkit-progress-value {
   margin-top: 9px;
 }
 
-/* Keep submission within reach above the software keyboard. */
-@media (max-height: 620px) {
-  .exercise-panel form:has(input:focus) > .submit {
-    position: sticky;
-    bottom: 0;
+/* The keyboard changes panel height even when the page width is stable.
+   Keep the submit target in place between touch-down, blur and click. */
+.exercise-panel {
+  container: exercise / size;
+}
+@container exercise (min-height: 168px) and (max-height: 500px) {
+  .exercise-panel .inspector-body:has(form > .submit) {
+    margin-bottom: 60px;
+    padding-block: 10px 14px;
+    scroll-padding-block: 8px;
+  }
+  .exercise-panel form > .submit {
+    position: absolute;
+    inset: auto var(--gutter) 8px;
+    width: auto;
+    min-height: 44px;
     z-index: 3;
-    box-shadow:
-      0 8px 0 var(--pane),
-      0 -5px 12px var(--pane);
-  }
-  .exercise-panel .inspector-body {
-    scroll-padding-bottom: 64px;
-  }
-  .exercise-panel input {
-    scroll-margin-bottom: 66px;
   }
 }
-.layer-bar .tour-open {
-  color: var(--mint);
+@container exercise (max-height: 500px) {
+  .exercise-panel input {
+    scroll-margin-block: 8px;
+  }
+  .exercise-panel .question {
+    font-size: 16px;
+    line-height: 1.36;
+    margin: 4px 0 8px;
+  }
+  .exercise-panel .question-kicker {
+    font-size: 12px;
+  }
+  .exercise-panel .field > label {
+    margin-bottom: 4px;
+  }
+}
+@container exercise (max-height: 270px) {
+  .exercise-panel .inspector-top {
+    min-height: 44px;
+    padding-block: 0;
+  }
+  .exercise-panel .question {
+    margin-bottom: 5px;
+  }
+  .exercise-panel .inspector-body:has(form > .submit) {
+    padding-top: 6px;
+  }
 }
 .dialog.journey {
   max-width: min(680px, 97vw);
@@ -3278,12 +3230,6 @@ progress::-webkit-progress-value {
   }
   .journey h3 {
     font-size: 17px;
-  }
-  .layer-bar button {
-    padding: 0 5px;
-  }
-  .layer-bar button[data-layer] svg {
-    display: none;
   }
 }
 .tour-retry {
@@ -4330,19 +4276,6 @@ progress::-webkit-progress-value {
 .rail-scroll > .rail-block {
   margin-top: 16px;
 }
-.layer-bar .tour-open:before,
-.layer-bar .detail-open:before {
-  border-color: var(--line);
-  background: var(--nav);
-}
-.layer-bar .detail-open {
-  color: var(--ink);
-}
-@container map (min-width: 680px) {
-  .layer-bar .detail-open {
-    margin-right: 9px;
-  }
-}
 .rail .path-tree .course-find input::placeholder {
   color: var(--sub);
   opacity: 1;
@@ -4382,10 +4315,6 @@ progress::-webkit-progress-value {
     min-width: 14px;
     padding: 3px;
   }
-  .atlas .layer-bar button:before {
-    inset-block: 6px;
-    border-radius: 6px;
-  }
   .study .study-tools .references {
     white-space: nowrap;
     font-size: 10px;
@@ -4403,9 +4332,6 @@ progress::-webkit-progress-value {
   .canvas-footer .playback,
   .canvas-footer .zoom-controls {
     padding-inline: 1px;
-  }
-  .atlas .layer-bar {
-    gap: 3px;
   }
 }
 @media (max-width: 375px) {

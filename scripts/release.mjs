@@ -89,9 +89,9 @@ fs.writeFileSync(root + '/scripts/serve.mjs', server.outputFiles[0].text)
 maps.push('scripts/serve.mjs')
 copy('README.md', 'README.md')
 copy('CHANGELOG.md', 'CHANGELOG.md')
-// Only the two versioned illustrations referenced by the offline README.
+// Only the versioned illustrations referenced by the offline README.
 // Other simulator evidence and local study data stay out of the packages.
-const previews = ['日间', '夜间']
+const previews = ['主图', '日间', '夜间']
   .map((mode) => 'docs/验收/' + program + '/' + mode + '/' + program + '.png')
   .filter((file) => read('README.md').includes(file.replaceAll(' ', '%20')))
 for (const file of previews) copy(file, file)

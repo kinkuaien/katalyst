@@ -48,6 +48,9 @@
 .piece-rack {
   --hue: var(--violet);
   --tint: var(--lilac);
+  --piece: var(--enzyme-piece);
+  --piece-line: var(--enzyme-line);
+  --piece-shadow: var(--enzyme-shadow);
   margin: 4px 0 10px;
   container: cards / inline-size;
   min-width: 0;
@@ -55,10 +58,16 @@
 .piece-rack[data-category='product'] {
   --hue: var(--blue);
   --tint: var(--ice);
+  --piece: var(--product-piece);
+  --piece-line: var(--product-line);
+  --piece-shadow: var(--product-shadow);
 }
 .piece-rack[data-category='flow'] {
   --hue: var(--amber);
   --tint: var(--honey);
+  --piece: var(--flow-piece);
+  --piece-line: var(--flow-line);
+  --piece-shadow: var(--flow-shadow);
 }
 .piece-tabs {
   gap: 4px;
@@ -82,6 +91,7 @@
 }
 .piece-tabs [aria-pressed='true'] {
   background: var(--tint);
+  box-shadow: inset 0 -2px var(--hue);
   color: var(--hue);
   font-weight: 710;
 }
@@ -110,9 +120,10 @@
   line-height: 1.3;
   cursor: grab;
   white-space: normal;
-  background: var(--side);
-  border: 1px solid var(--line);
-  border-radius: 9px;
+  background: var(--piece);
+  border: 1px solid var(--piece-line);
+  border-radius: 11px;
+  box-shadow: 0 2px 0 var(--piece-shadow);
   color: var(--ink);
   transition: none;
 }
@@ -126,7 +137,9 @@
 }
 .piece-grid .piece strong {
   font-size: 13px;
-  font-weight: 600;
+  line-height: 1.35;
+  font-weight: 660;
+  text-wrap: balance;
 }
 .piece-grid .piece small {
   color: var(--hue);
@@ -135,11 +148,13 @@
 }
 .piece-rack .piece[aria-pressed='true'],
 .piece-rack .piece[data-moving] {
+  box-shadow: inset 0 0 0 1px var(--hue);
   border-color: var(--hue);
   background: var(--tint);
 }
 @media (hover: hover) {
-  .piece-rack .piece:hover {
+  .piece-rack .piece:enabled:hover {
+    filter: none;
     border-color: var(--hue);
     background: var(--tint);
   }
@@ -171,7 +186,7 @@
   color: var(--muted);
 }
 .piece-nav button {
-  min-width: 35px;
+  min-width: 37px;
   border: 1px solid var(--line);
   background: var(--nav);
   padding: 0 7px;
@@ -318,6 +333,7 @@
   }
   .piece-grid .piece strong {
     font-size: 12px;
+    line-height: 1.26;
   }
   .piece-grid .piece small {
     font-size: 11px;
@@ -505,7 +521,7 @@
     min-height: 39px;
   }
 }
-@media (max-width: 740px) and (orientation: portrait), (max-width: 560px) {
+@media (max-width: 740px) and (orientation: portrait), (max-width: 510px) {
   /* Switching between reading and answering must not move the reaction. */
   .network-stage .network-rail {
     flex-basis: clamp(40%, 45%, 370px);
@@ -564,8 +580,8 @@
     padding: 0;
   }
   .piece-tabs .find-piece {
-    flex-basis: 23px;
-    min-width: 23px;
+    flex-basis: 28px;
+    min-width: 28px;
   }
 }
 .session-choices {
@@ -668,5 +684,41 @@
   .small .exercise-panel:has(.session-choices) {
     border-radius: 0;
     border-top: none;
+  }
+}
+
+/* If the answer sheet is narrower than the combined tab and paging rows,
+   put pagination after the pieces. Each button retains its own touch target. */
+@container cards (max-width: 231px) {
+  .piece-tabs {
+    grid-column: 1/-1;
+    gap: 2px;
+  }
+  .piece-tabs button {
+    min-height: 32px;
+    font-size: 12px;
+  }
+  .piece-tabs .find-piece {
+    min-width: 32px;
+  }
+  .piece-nav {
+    grid-column: 1/-1;
+    grid-row: auto;
+    justify-content: center;
+    gap: 5px;
+  }
+  .piece-nav span {
+    min-width: 37px;
+    font-size: 11px;
+  }
+  .piece-nav button {
+    min-width: 32px;
+  }
+  .piece-grid .piece {
+    text-align: center;
+    justify-content: center;
+  }
+  .piece-grid .piece svg {
+    display: none;
   }
 }

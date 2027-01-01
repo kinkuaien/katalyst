@@ -320,9 +320,15 @@
     min-height: 34px;
   }
 }
+/* Reserve the same title space when the map tools give way to the quiz. */
+@media (max-width: 420px) and (orientation: portrait) {
+  .dedicated-map .map-head-end {
+    min-height: 42px;
+  }
+}
 @media (max-height: 550px) and (orientation: landscape) {
   .dedicated-map .map-head-end {
-    min-height: 28px;
+    min-height: 34px;
   }
 }
 .diagram .map-outlet:hover,
@@ -468,27 +474,6 @@
   min-height: 34px;
   font-size: 13px;
 }
-@media (max-width: 420px) {
-  .atlas .layer-bar {
-    gap: 1px;
-    justify-content: space-between;
-    padding-inline: 0;
-  }
-  .atlas .layer-bar button {
-    padding-inline: 4px;
-    font-size: 12px;
-  }
-  .atlas .layer-bar button svg {
-    display: none;
-  }
-  .atlas .layer-bar button[data-layer] {
-    min-width: 32px;
-  }
-  .atlas .layer-bar .tour-open,
-  .atlas .layer-bar .detail-open {
-    min-width: 50px;
-  }
-}
 .diagram.compact .edge-hit .enz {
   font-size: 23px;
 }
@@ -525,22 +510,7 @@
   .study .study-tools .references {
     font-size: 9px;
   }
-  .atlas .path-title h1 {
-    font-size: 16px;
-  }
-  .atlas .atlas-title .row {
-    gap: 2px;
-  }
-  .atlas .atlas-title .scope {
-    font-size: 11px;
-    white-space: nowrap;
-    padding: 0;
-  }
   .atlas .map-tools button {
     min-width: 36px;
-  }
-  .atlas .atlas-title .icon {
-    min-width: 35px;
-    width: 35px;
   }
 }

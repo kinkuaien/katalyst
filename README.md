@@ -4,32 +4,39 @@
 
 katalyst 用一张可缩放的代谢关系总图连接 55 条通路、669 个学习步骤。点一条反应线就能高亮整条通路。放大后沿箭头读反应，再遮住中间物、酶或辅因子，把带中文名和缩写的卡片拖回原位。浏览、练习、考试和复习均可离线使用。
 
-## 下载 katalyst v0.15.0
+## 下载 katalyst v0.16.0
 
 | 平台或内容 | 下载 | 使用方法 |
 | --- | --- | --- |
-| Android 9 及以上 | [已签名 APK](https://github.com/kinkuaien/katalyst/releases/download/v0.15.0/katalyst.v0.15.0.apk) | 通用包，直接安装 |
-| iPhone 和 iPad | [未签名 IPA](https://github.com/kinkuaien/katalyst/releases/download/v0.15.0/katalyst.v0.15.0.ipa) | iOS 或 iPadOS 16 及以上，arm64，签名后安装 |
-| iPad 的 Swift Playground | [SwiftPM 项目](https://github.com/kinkuaien/katalyst/releases/download/v0.15.0/katalyst.v0.15.0.swiftpm.zip) | 解压，用 Swift Playground 打开 |
-| 电脑离线学习 | [单文件 HTML](https://github.com/kinkuaien/katalyst/releases/download/v0.15.0/katalyst.v0.15.0.html) | 下载后用浏览器打开 |
-| 阅读与打印 | [总图 SVG](https://github.com/kinkuaien/katalyst/releases/download/v0.15.0/katalyst.v0.15.0.svg) · [全部 56 张图](https://github.com/kinkuaien/katalyst/releases/download/v0.15.0/katalyst.v0.15.0.maps.zip) | 图谱包包含总图和 55 张详图 |
-| 完整发行包 | [完整 ZIP](https://github.com/kinkuaien/katalyst/releases/download/v0.15.0/katalyst.v0.15.0.zip) · [校验值](https://github.com/kinkuaien/katalyst/releases/download/v0.15.0/SHA256SUMS) | 含离线网页、安装包、图谱、源码和局域网启动器 |
+| Android 9 及以上 | [已签名 APK](https://github.com/kinkuaien/katalyst/releases/download/v0.16.0/katalyst.v0.16.0.apk) | 通用包，直接安装 |
+| iPhone 和 iPad | [未签名 IPA](https://github.com/kinkuaien/katalyst/releases/download/v0.16.0/katalyst.v0.16.0.ipa) | iOS 或 iPadOS 16 及以上，arm64，签名后安装 |
+| iPad 的 Swift Playground | [SwiftPM 项目](https://github.com/kinkuaien/katalyst/releases/download/v0.16.0/katalyst.v0.16.0.swiftpm.zip) | 解压，用 Swift Playground 打开 |
+| 电脑离线学习 | [单文件 HTML](https://github.com/kinkuaien/katalyst/releases/download/v0.16.0/katalyst.v0.16.0.html) | 下载后用浏览器打开 |
+| 阅读与打印 | [总图 SVG](https://github.com/kinkuaien/katalyst/releases/download/v0.16.0/katalyst.v0.16.0.svg) · [全部 56 张图](https://github.com/kinkuaien/katalyst/releases/download/v0.16.0/katalyst.v0.16.0.maps.zip) | 图谱包包含总图和 55 张详图 |
+| 完整发行包 | [完整 ZIP](https://github.com/kinkuaien/katalyst/releases/download/v0.16.0/katalyst.v0.16.0.zip) · [校验值](https://github.com/kinkuaien/katalyst/releases/download/v0.16.0/SHA256SUMS) | 含离线网页、安装包、图谱、源码和局域网启动器 |
 
 打开即见糖酵解十步图，默认选中第 3 步 PFK-1。左侧「代谢通路」列出全部 55 条路线。点「全程地图」查看 19 个反应如何衔接。
 
-## 日间和夜间配色
+![新版糖酵解主图与反应详情](docs/验收/katalyst%20v0.16.0/主图/katalyst%20v0.16.0.png)
 
-首次打开使用浅灰蓝底色。点顶栏或总图里的月亮切换到夜间模式，点太阳切换回日间模式。窄屏手机也可以在「设置」里开关「夜间模式」。配色保存在当前设备的应用或浏览器中，独立于学习备份。切换时保留缩放位置、当前题和草稿。导出的 SVG 仍使用适合打印的白底。
+## 专注读图与配色
+
+- 分步详图两侧的金色通路名可跳到对应反应。拖到画布边缘时，名称会分两行显示。空间只够容纳箭头时，点 ↗ 也能跳转。
+- 想放大画布时，点标题旁的「专注」或四个向外的箭头，暂时收起通路目录和顶部导航。点「退出专注」、按 Esc 或使用 Android 返回键即可恢复。分步图重建时也能切换，已选卡片和草稿会保留。
+- 想少看几类标注时，在主图下方开关碳骨架、能量、还原当量和调控。手机点「图层」展开选项。右下角可切换计量口径。
+- 在糖酵解和三羧酸循环主图中，反应详情里的小图会标出当前步骤。浏览分步详图或总图时，点标题旁的收起按钮可以隐藏反应详情，再点一次恢复。进入重建后自动显示答题区。
+
+首次打开使用浅青底色。点顶栏或总图里的月亮切换到夜间模式，点太阳切换回日间模式。窄屏手机也可以在「设置」里开关「夜间模式」。配色保存在当前设备的应用或浏览器中，独立于学习备份。切换时保留缩放位置、当前题和草稿。导出的 SVG 仍使用适合打印的白底。
 
 | 日间 · 糖酵解第 3 步 | 夜间 · 同一反应 |
 | --- | --- |
-| ![浅灰蓝底的糖酵解详图](docs/验收/katalyst%20v0.15.0/日间/katalyst%20v0.15.0.png) | ![深蓝灰底的糖酵解详图](docs/验收/katalyst%20v0.15.0/夜间/katalyst%20v0.15.0.png) |
+| ![浅青底的糖酵解详图](docs/验收/katalyst%20v0.16.0/日间/katalyst%20v0.16.0.png) | ![深蓝灰底的糖酵解详图](docs/验收/katalyst%20v0.16.0/夜间/katalyst%20v0.16.0.png) |
 
 ## 代谢通路
 
 在左侧展开分类，直接点选通路。手机上点左上角「通路导航」，侧栏折叠时点「全部代谢通路」。搜索框支持通路名、酶、代谢物和课件页码。输入 990 可找到尿素循环。
 
-图谱含 55 条路线、669 个学习步骤。页码用于定位课件主题。路线在课件基础上补入中间体和转运等机制，并非逐页转录。每步列出实际起点，分支和再生步骤可能从更早的产物开始。点工具栏右侧的课件页码，再点「遮挡自测」，先想出下一站再揭晓，选择「再练一次」可在本轮结束时复习。关闭后不保留本次自评。
+图谱含 55 条路线、669 个学习步骤。页码用于定位课件主题。路线在课件基础上补入中间体和转运等机制，并非逐页转录。每步列出实际起点，分支和再生步骤可能从更早的产物开始。点工具栏右侧的课件页码，手机上点「说明」，再点「遮挡自测」，先想出下一站再揭晓，选择「再练一次」可在本轮结束时复习。关闭后不保留本次自评。
 
 所有通路共用「探索地图、分子之旅、完整重建、自由画布、限时考试、复习」六个入口。55 条通路均有按反应走向绘制的分步详图。糖酵解、丙酮酸氧化和三羧酸循环默认显示主图，点「分步详图」可分别展开 10、5、15 步，点「主图」返回。
 
@@ -147,15 +154,15 @@ katalyst 用一张可缩放的代谢关系总图连接 55 条通路、669 个学
 
 ## 手机和平板安装
 
-- Android 9 及以上可安装已签名的 [katalyst v0.15.0.apk](https://github.com/kinkuaien/katalyst/releases/download/v0.15.0/katalyst.v0.15.0.apk)。建议先更新 Android System WebView。应用未申请联网权限。
-- iPhone 和 iPad 共用 [katalyst v0.15.0.ipa](https://github.com/kinkuaien/katalyst/releases/download/v0.15.0/katalyst.v0.15.0.ipa)，需 iOS 或 iPadOS 16 及以上。此包未签名，须用适用于设备的证书和描述文件签名后安装。
+- Android 9 及以上可安装已签名的 [katalyst v0.16.0.apk](https://github.com/kinkuaien/katalyst/releases/download/v0.16.0/katalyst.v0.16.0.apk)。建议先更新 Android System WebView。应用未申请联网权限。
+- iPhone 和 iPad 共用 [katalyst v0.16.0.ipa](https://github.com/kinkuaien/katalyst/releases/download/v0.16.0/katalyst.v0.16.0.ipa)，需 iOS 或 iPadOS 16 及以上。此包未签名，须用适用于设备的证书和描述文件签名后安装。
 - 安装后可直接从桌面打开，三段练习均可离线使用。各端进度独立。在设置中确认「已保存」后，点「导出记录」，把 JSON 传到新设备，点「恢复备份」并核对预览。恢复会覆盖目标设备进度，先备份已有记录。
 
 ## 其他使用方式
 
 [打开公网版](https://katalyst-3ff.pages.dev/)。用 Safari 添加到主屏幕，从图标联网打开一次，确认显示「可离线启动」。从局域网版迁移请先导出备份。
 
-1. **离线练习**　把 [katalyst v0.15.0.swiftpm.zip](https://github.com/kinkuaien/katalyst/releases/download/v0.15.0/katalyst.v0.15.0.swiftpm.zip) 传到 iPad，在「文件」中轻点解压，用 Apple 的 Swift Playground 打开里面的 `.swiftpm`，点运行。横屏使用，先确认设置中写着本机离线可用。应用和知识库均在包内。每次从同一份项目进入，可保留本机进度。可参考 [Apple 的运行说明](https://support.apple.com/guide/playgrounds-ipad/itc650868b1f/ipados)。
+1. **离线练习**　把 [katalyst v0.16.0.swiftpm.zip](https://github.com/kinkuaien/katalyst/releases/download/v0.16.0/katalyst.v0.16.0.swiftpm.zip) 传到 iPad，在「文件」中轻点解压，用 Apple 的 Swift Playground 打开里面的 `.swiftpm`，点运行。横屏使用，先确认设置中写着本机离线可用。应用和知识库均在包内。每次从同一份项目进入，可保留本机进度。可参考 [Apple 的运行说明](https://support.apple.com/guide/playgrounds-ipad/itc650868b1f/ipados)。
 2. **局域网试用**　在 Mac 双击版本目录中的 `.command`，保持终端打开。在同一可信网络上，用 iPad 扫描终端二维码，或在 Safari 打开显示的网址，点「设置 → 下载 iPad 离线包」或访问路径 `/ipad` 可下载离线包。需要 Mac 安装 Node.js 22.18 以上版本。用 Control + C 停止服务。该服务只读取应用文件和离线包，不提供学习记录、源码或目录浏览。普通 HTTP 地址需要 Mac 在线才能重新打开。
 3. **主屏幕网页**　将 `web` 内全部文件放到自己管理的 HTTPS 静态站点，在 Safari 打开后添加到主屏幕。用新图标联网启动一次，等待设置中显示「可离线启动」。未显示前不要依赖离线冷启动。
 4. **Mac 单文件**　直接用浏览器打开同名 HTML。浏览器的站点或文件存储规则可能不同。文件位置、新版本、设备或入口改变前，先从设置导出记录。
@@ -201,8 +208,9 @@ npm run preview -- --lan
 - `npm run export:maps` 可重新生成 SVG 总图及全部通路详图，未嵌入用户学习记录。
 - `npm run check` 会核对每一步与底物、产物的连接，检查分支连通性、闭环锚点、节点重叠和连线穿越。`npm run build` 后执行 `npm run test:maps`，浏览器会在总图和各自的分步详图中分别答完 669 步，核对 55 份收支，并在手机和平板视口验证遮挡位置、触屏缩放和草稿续答。
 - `npm run build` 后执行 `npm run test:choices`，会在总图逐页选卡答完 669 步和 55 份收支。执行 `node --import tsx tests/mapPractice.mjs --choices` 检查专用图。另有 `tests/choiceDrag.mjs` 验证鼠标拖放、触摸中断、点选、键盘、撤回和离线续练。
+- `npm run build` 后运行 `npm run test:ui`，在 Chrome 和 WebKit 检查主图边界、专注读图、图层、反应详情、长标题切换和跨图草稿。
 - `npm run build` 后可用 `npm run preview:images` 从空白的 WebKit 环境生成本版截图。`tests/networkFocus.mjs` 检查点线选路、分支与闭环、高亮切换、分级标注和连续放大。`tests/appearance.mjs` 检查总图是否贴合屏幕、日夜配色、图例、步骤定位和练习恢复。
-- `npm run test:all` 会运行判题、WebKit、Chrome 离线重启、异常恢复与跨版本检查。跨版本测试使用 `releases/` 下的 v0.1.0、v0.9.0、v0.10.0、v0.11.0、v0.12.0、v0.13.0 和 v0.14.0 的 web 目录，也可通过 `OLD_SITE` 指定首版 web 文件夹。发行验收设置 `REQUIRE_UPGRADE=1` 可阻止跳过这项检查。
+- `npm run test:all` 会运行判题、WebKit、Chrome 离线重启、异常恢复与跨版本检查。跨版本测试使用 `releases/` 下的 v0.1.0、v0.9.0、v0.10.0、v0.11.0、v0.12.0、v0.13.0、v0.14.0 和 v0.15.0 的 web 目录，也可通过 `OLD_SITE` 指定首版 web 文件夹。发行验收设置 `REQUIRE_UPGRADE=1` 可阻止跳过这项检查。
 - `tests/answers.mjs` 与单元测试使用独立答案。检查脚本会拒绝来源不完整、系数错误或断开的主链。课程反应式省略部分质子，计量范围只含直接收支。
 - `npm run build` 将运行时依赖、字体、许可与知识打入单文件，并为 PWA 生成可核验的缓存清单。缓存校验与学习记录分开。先用 Xcode 构建 Apple 包，用 JDK 21 和 Android SDK 36（Build Tools 36.0.0）构建 APK。首次构建 APK 时会生成签名密钥，请将 `~/.android/katalyst-signing/` 整个目录加密备份，后续覆盖升级须使用同一密钥。发行前检查两个安装包，然后运行 `npm run release` 留下不可覆盖的版本目录和源码快照。发行脚本使用 Python 3 标准库生成完整包、源码快照和独立图谱包，保留中文文件名。
 - `ipad` 中的 SwiftUI 容器只加载内置页面。`tests/ipad` 是独立 XCUITest。只对干净的测试模拟器安装和运行，测试会故意产生错题。开发机可在 SwiftPM 项目目录内运行 `xcodebuild -scheme katalyst -destination 'platform=iOS Simulator,id=<设备编号>' -derivedDataPath <临时目录> build`，再用 `xcrun simctl install` 安装，回到源码目录运行 `xcodebuild test -project tests/ipad/KatalystChecks.xcodeproj -scheme KatalystChecks -parallel-testing-enabled NO -destination 'platform=iOS Simulator,id=<设备编号>'`。

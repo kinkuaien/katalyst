@@ -3,13 +3,33 @@
 .dedicated-map .route-explore {
   overflow: hidden;
 }
+.dedicated-map {
+  background: var(--side);
+}
 .dedicated-map .route-heading {
-  padding: 9px 18px 11px;
+  padding: 8px 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--pane);
+}
+.dedicated-map .route-heading h2 {
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-size: 20px;
+}
+.dedicated-map .map-head-end small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.dedicated-map .route-explore {
+  padding-top: 10px;
 }
 .dedicated-map .route-info {
   min-width: 0;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
+  box-shadow: var(--shadow);
+  border-radius: 16px;
 }
 .dedicated-map .route-info small {
   color: var(--muted);
@@ -62,12 +82,19 @@
   flex: none;
 }
 .dedicated-map .route-controls button {
+  border-color: transparent;
+  background: transparent;
   flex: none;
   width: 44px;
   padding: 0;
 }
-.dedicated-map .route-controls select {
+.dedicated-map .route-controls select,
+.dedicated-map .route-foot select {
   text-overflow: ellipsis;
+  font-weight: 580;
+  color: var(--ink);
+  border-color: var(--line);
+  background-color: var(--pane);
 }
 .dedicated-map .map-mode {
   max-width: 46%;
@@ -119,8 +146,8 @@
   min-height: 0;
   flex: 1;
   isolation: isolate;
-  border: 1px solid var(--stroke);
-  border-radius: 10px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
   background: var(--paper);
 }
 .fixed-map .react-flow__pane {
@@ -512,7 +539,125 @@
   text-underline-offset: 5px;
   text-decoration-thickness: 1.5px;
 }
+.outlet-caption {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.route-drawing button.map-outlet:has(.wrap, .arrow) {
+  text-decoration: none;
+}
+.outlet-caption.align-right {
+  margin-left: auto;
+}
+.outlet-caption.align-left {
+  margin-right: auto;
+}
+.outlet-caption.align-right.extend {
+  margin-right: -16px;
+}
+.outlet-caption.align-left.extend {
+  margin-left: -16px;
+}
+.outlet-caption.wrap,
+.outlet-caption.arrow {
+  background: var(--honey);
+  box-shadow: 0 0 0 3px var(--paper);
+}
+.outlet-caption.wrap {
+  display: block;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: pre-line;
+  text-wrap: balance;
+}
+.outlet-caption.arrow {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 18px;
+}
+.outlet-caption.arrow > :first-child,
+.outlet-caption.off-edge {
+  display: none;
+}
+.route-drawing button.map-outlet:has(.off-edge) {
+  pointer-events: none;
+}
 .route-drawing button.map-outlet:hover,
 .route-drawing button.map-outlet:focus-visible {
   background: var(--honey);
+}
+
+@media (max-width: 800px) {
+  .dedicated-map .route-heading h2 {
+    font-size: 16px;
+    line-height: 1.3;
+  }
+  .dedicated-map .route-explore {
+    padding-top: 5px;
+  }
+  .dedicated-map .fixed-map {
+    border-radius: 12px;
+  }
+}
+@media (max-width: 420px), (max-height: 550px) {
+  .dedicated-map .route-heading {
+    gap: 4px;
+    padding-inline: 9px;
+  }
+  .dedicated-map .route-zoom .icon,
+  .dedicated-map .route-controls .icon {
+    width: 37px;
+    min-width: 37px;
+  }
+  .dedicated-map .route-controls select {
+    padding-inline: 5px;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .dedicated-map .route-explore {
+    padding-block: 0;
+  }
+  .dedicated-map .route-heading h2 {
+    font-size: 15px;
+    line-height: 1.12;
+  }
+  .dedicated-map .route-controls button,
+  .dedicated-map .route-controls select,
+  .dedicated-map .route-zoom button,
+  .route-foot select {
+    min-height: 34px;
+    height: 34px;
+  }
+  .dedicated-map .route-info {
+    margin: 0 5px 5px 0;
+  }
+}
+@media (max-height: 550px) and (max-width: 710px) and (orientation: landscape) {
+  .dedicated-map .route-zoom span {
+    display: none;
+  }
+  .dedicated-map .route-stage {
+    padding-inline: 4px;
+  }
+  .dedicated-map .route-controls .map-mode {
+    max-width: 40%;
+    font-size: 12px;
+  }
+  .dedicated-map .route-controls .icon {
+    width: 32px;
+    min-width: 32px;
+  }
+  .dedicated-map .route-controls select {
+    font-size: 11px;
+    padding-inline: 1px;
+  }
+  .dedicated-map .route-info {
+    flex-basis: 42%;
+    padding-inline: 7px;
+  }
 }

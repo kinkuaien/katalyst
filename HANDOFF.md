@@ -2,16 +2,21 @@
 
 ## 交接与任务
 
-2026-12-30 · 建档基线 main / 7db64dac。本轮只核对工程资料，业务回归未执行。
+2027-01-02 · main · 基线 c01eb4a · katalyst v0.16.0。接手时工作区、暂存区和 origin/main 一致。U01 的源码、测试、13 张截图与说明随本版提交，未改课程数据、判分规则或存档格式。
+
+- [界面与实测尺寸](docs/验收/README.md)记录专注读图、窄屏图层和重建。专注状态由 `src/map/MapFocus.tsx` 管理，边缘入口见 `RouteDrawing.tsx`，软键盘提交见 `src/ui/Exercise.tsx` 和 `src/style.css`。取舍、问题与复现见[维护说明](CONTRIBUTING.md)的 ADR-001 和 F-001 至 F-007。
+- Node 26.7.0，`REQUIRE_UPGRADE=1 npm run test:all` 通过，27 项单元测试无跳过，覆盖首版和 v0.9.0 至 v0.15.0 的进度恢复。专用图与总图的手填和点选各检查 669 步、55 次收支，点选另跑 `npm run test:choices` 和 `node --import tsx tests/mapPractice.mjs --choices`。鼠标拖动和触屏交互由 `tests/choiceDrag.mjs` 单独验证。
+- Chrome 与 WebKit 各检查 69 组尺寸、6 个场景，未发现越界。桌面与手机日夜共 38 个场景未检出 axe 违规。Android 14 模拟器从 v0.15.0 覆盖升级保留 HK。iPhone 17 和 11 英寸 iPad Air 模拟器分别通过 3 项 XCUITest，含横屏键盘复测、冷启动和专注切换。
+- [构建与使用](README.md)列出安装入口。核对发布时比较 [v0.16.0 标签、安装包及校验值](https://github.com/kinkuaien/katalyst/releases/tag/v0.16.0) 和[线上版本](https://katalyst-3ff.pages.dev/)。IPA 未签名。真机签名安装、Apple Pencil、Swift Playground 导入和 Safari 添加主屏幕仍需设备验证。
 
 | 状态 | 编号 | 负责人 | 工作与证据 |
 | --- | --- | --- | --- |
 | 已完成 | M01 | 维护者 | 建立工程入口和交接，核对项目索引与验收入口。仅文档。 |
-| 进行中 | — | — | 本轮没有接续中的开发任务。工作树另查。 |
-| 计划中 | Q01 | 未认领 | 核对总图标注和练习答案是否来自同一反应数据。限下次相关迭代，按验收节记录结果。 |
-| 待确认 | D01 | 项目负责人 | 下次变更的具体范围、目标环境和验收样例。未确认前不扩展功能。 |
+| 已完成 | U01 | Codex | 优化通路导航、读图和重建界面，范围限展示、交互及对应测试和资料。依赖 Q01。验收日夜及触屏布局、缩放拖选和旧进度。 |
+| 已完成 | Q01 | Codex | network.ts 手工概览经 key 关联目录。NetworkSurface 与 DedicatedMap 共用 sugars 步骤，courseStudy 和 choiceBank 据此评分。三张经典图沿用 catalog。maps、choiceBank、networkReading 共 12 项通过，覆盖 55 条 669 步。 |
+| 已完成 | D01 | 项目负责人 | 已确认寻找可用设计技能，优化现有界面。沿用网页入口、离线应用和教学功能。 |
 
-**接手第一步**　核对 git status -sb、git diff 和 git diff --cached，区分已有改动与本人工作。对照最新需求与 Q01。若分支或文件已变，先重查受影响模块，再决定是否认领。Q01 是维护建议，不代表已排期。
+**接手第一步**　核对 git status -sb、git diff 和 git diff --cached，区分已有改动与本人工作。对照最新需求与交接。若分支或文件已变，先重查受影响模块，再决定是否认领。
 
 每项任务只占一行，沿用编号移动状态。认领时补依赖、允许修改的文件和完成条件。阶段完成、测试失败、交棒或上下文将满时，替换顶部快照，写日期、分支与基线、未提交范围、已做与未做、验证命令及结果、阻塞和下一步。保留最近结论，历史转入变更记录或关联提交，不复制对话、原始数据或凭据。
 

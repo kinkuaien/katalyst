@@ -13,33 +13,96 @@ final class KatalystChecks: XCTestCase {
             XCTAssertTrue(control.waitForExistence(timeout: 60), title)
             return control
         }
-        func screen(_ name: String) {
+        // The accessibility tree can switch before the rendered WebView.
+        // Check the whole surface, away from the contrast of individual labels.
+        func painted(_ shot: XCUIScreenshot, night: Bool) -> Bool {
+            let size = 24
+            guard let image = shot.image.cgImage,
+                  let ctx = CGContext(data: nil, width: size, height: size, bitsPerComponent: 8,
+                                      bytesPerRow: size, space: CGColorSpaceCreateDeviceGray(),
+                                      bitmapInfo: CGImageAlphaInfo.none.rawValue),
+                  let bytes = ctx.data else { return false }
+            ctx.draw(image, in: CGRect(x: 0, y: 0, width: size, height: size))
+            let pixels = bytes.assumingMemoryBound(to: UInt8.self)
+            let total = (0..<(size * size)).reduce(0) { $0 + Int(pixels[$1]) }
+            let brightness = total / (size * size)
+            return night ? brightness < 110 : brightness > 150
+        }
+        func screen(_ name: String, night: Bool) {
             // A restored exercise can expose its toolbar before the diagram is ready.
             if app.buttons["缩小总图"].exists && app.webViews.textFields.firstMatch.exists {
                 let step = NSPredicate(format: "label CONTAINS '待重建' OR label CONTAINS '已揭示'")
                 XCTAssertTrue(app.buttons.matching(step).firstMatch.waitForExistence(timeout: 30))
             }
-            let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            let deadline = Date().addingTimeInterval(12)
+            var capture = XCUIScreen.main.screenshot()
+            while !painted(capture, night: night) && Date() < deadline {
+                RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+                capture = XCUIScreen.main.screenshot()
+            }
+            let shot = XCTAttachment(screenshot: capture)
             shot.lifetime = .keepAlways
             shot.name = name
             add(shot)
+            XCTAssertTrue(painted(capture, night: night), name + " 配色尚未绘制")
         }
 
         XCUIDevice.shared.orientation = .portrait
         app.launch()
         let moon = themeButton("切换到夜间模式")
-        screen("Day")
+        screen("Day", night: false)
         moon.tap()
         _ = themeButton("切换到日间模式")
-        screen("Night")
+        screen("Night", night: true)
         app.terminate()
         app.launch()
         let sun = themeButton("切换到日间模式")
-        screen("NightAgain")
+        screen("NightAgain", night: true)
         sun.tap()
         _ = themeButton("切换到夜间模式")
-        screen("DayAgain")
+        screen("DayAgain", night: false)
         app.terminate()
+    }
+
+    /// Start on the default map of a clean simulator. Verify the actual WKWebView
+    /// controls and capture the extra drawing space before starting an exercise.
+    @MainActor
+    func testAtlasFocus() {
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait
+        let app = XCUIApplication(bundleIdentifier: "app.katalyst.biology")
+        app.launch()
+        defer { app.terminate() }
+
+        func button(_ name: String) -> XCUIElement {
+            let predicate = NSPredicate(format: "label BEGINSWITH %@", name)
+            // WKWebView can expose aria-pressed controls as toggles.
+            return app.descendants(matching: .any).matching(predicate).firstMatch
+        }
+        let start = button("开始重建")
+        XCTAssertTrue(start.waitForExistence(timeout: 40), "开始重建")
+        let focus = button("专注读图")
+        XCTAssertTrue(focus.waitForExistence(timeout: 10), "专注读图")
+        let before = focus.frame.midY
+        focus.tap()
+        let exit = button("退出专注")
+        XCTAssertTrue(exit.waitForExistence(timeout: 10), "退出专注")
+        XCTAssertFalse(start.exists)
+        XCTAssertLessThan(exit.frame.midY, before - 40)
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            let layers = button("图层")
+            XCTAssertTrue(layers.waitForExistence(timeout: 10), "图层")
+            layers.tap()
+            XCTAssertTrue(button("还原当量").waitForExistence(timeout: 10), "还原当量")
+            layers.tap()
+        }
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.lifetime = .keepAlways
+        shot.name = "专注读图"
+        add(shot)
+        exit.tap()
+        XCTAssertTrue(start.waitForExistence(timeout: 10), "恢复开始重建")
+        XCTAssertEqual(focus.frame.midY, before, accuracy: 2)
     }
 
     /// Run on a fresh iPhone simulator. A correct accessibility label can still
@@ -156,7 +219,11 @@ final class KatalystChecks: XCTestCase {
         tap("换问法复测")
         XCTAssertTrue(field.waitForExistence(timeout: 15))
         enterAndSave("PFK1")
-        tap("核对答案")
+        let submit = button("核对答案")
+        XCTAssertTrue(submit.waitForExistence(timeout: 15))
+        XCTAssertLessThanOrEqual(field.frame.maxY, submit.frame.minY, "软键盘上方的按钮遮住了输入框")
+        screen("键盘与复测提交")
+        submit.tap()
         XCTAssertTrue(button("查看今日复习").waitForExistence(timeout: 15))
         screen("复测完成")
         tap("返回地图")

@@ -7,7 +7,7 @@ artifacts/
 .DS_Store
 *.local
 .env*
-katalyst-项目启动提示词.md
+*启动提示词*.md
 *.tsbuildinfo
 .playwright-cli/
 *.xcuserstate

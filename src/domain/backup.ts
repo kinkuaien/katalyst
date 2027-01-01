@@ -7,6 +7,10 @@ import { defaults } from './session'
 import { fields, verify } from './grading'
 import { minimumCanvasZoom, type Memory, type Session } from './types'
 
+// Use the same validator even when a WebView or the offline server forbids
+// dynamic compilation. This also avoids a CSP violation during Zod's probe.
+z.config({ jitless: true })
+
 const name = z
   .string()
   .min(1)

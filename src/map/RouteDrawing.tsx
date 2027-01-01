@@ -1,11 +1,13 @@
 import type { ChoiceBoard } from './useChoiceBoard'
 import type { CSSProperties } from 'react'
+import { useViewportStore } from '@xyflow/react'
 import { molecule, type SugarStep } from '../data/sugars'
 import { hiddenFields } from '../domain/rebuild'
 import type { Language, MapDrill, SugarRound } from '../domain/types'
 import { pad, useApp } from '../ui/context'
 import { screenPens, controlPoint, changeType, poolMark } from './marks'
 import { Carbon } from './Diagram'
+import { compactOutlet } from './plans/outlets'
 import { printExtent, inkPath, outletPath, type Box, type RouteLayout } from './plans/geometry'
 
 export const layerOptions = ['全部', '酶与过程', '辅因子', '只看底物'] as const
@@ -32,6 +34,40 @@ export function masks(map: RouteLayout, name: string, round?: SugarRound, kind?:
   return { pending, fields, slots }
 }
 const at = (box: Box): CSSProperties => ({ left: box.x, top: box.y, width: box.w, height: box.h })
+
+// The dedicated drawing uses React Flow coordinates directly. Only the
+// captions at the viewport edge need to update during a pan, never the map.
+function OutletCaption({ outlet }: { outlet: RouteLayout['outlets'][number] }) {
+  const { box, label } = outlet
+  const short = compactOutlet(label)
+  const edge = useViewportStore(({ transform: [x, , z], width }) => {
+    const left = x + (box.x - box.w / 2) * z
+    const right = left + box.w * z
+    if (left >= 0 && right <= width) return ''
+    // At high zoom both edges of the same label can be offscreen.
+    if (left < 0 && right > width) return Math.round((width - left - right) / (2 * z))
+    // Borrow space only on the side with the 34-unit dotted connector.
+    const extend = left < 0 === outlet.side < 0
+    const space = (Math.min(right, width) - Math.max(0, left)) / z + (extend ? 16 : 0)
+    if (space < 37) return 'off-edge'
+    const align = left < 0 ? 'align-right ' : 'align-left '
+    return align + (extend ? 'extend ' : '') + (space >= short.width + 4 ? 'wrap' : 'arrow')
+  })
+  const mode = typeof edge === 'number' ? 'wrap' : edge
+  const wrap = mode.endsWith('wrap')
+  return (
+    <span
+      className={'outlet-caption ' + mode}
+      style={{
+        width: wrap ? short.width : undefined,
+        transform: typeof edge === 'number' ? 'translateX(' + edge + 'px)' : undefined,
+      }}
+    >
+      <span>{wrap ? short.text : label}</span>
+      <span aria-hidden="true">↗</span>
+    </span>
+  )
+}
 
 type DrawingProps = {
   board?: ChoiceBoard
@@ -244,8 +280,14 @@ export function RouteDrawing({
           title={o.name + ' · 第 ' + (o.step + 1) + ' 步'}
           onClick={() => (follow ? follow(o.key, o.step) : study(o.key, 'explore', o.step))}
         >
-          {o.label}
-          <span aria-hidden="true">↗</span>
+          {follow ? (
+            <>
+              {o.label}
+              <span aria-hidden="true">↗</span>
+            </>
+          ) : (
+            <OutletCaption outlet={o} />
+          )}
         </button>
       ))}
       {!practice &&

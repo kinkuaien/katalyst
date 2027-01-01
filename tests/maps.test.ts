@@ -17,6 +17,7 @@ import {
 } from '../src/domain/rebuild'
 import { planFor, designs } from '../src/map/plans'
 import { arrange } from '../src/map/plans/geometry'
+import { compactOutlet } from '../src/map/plans/outlets'
 import { masks } from '../src/map/RouteDrawing'
 import { framing } from '../src/map/useRouteCamera'
 import { validateMaps } from '../scripts/validateMaps'
@@ -34,6 +35,19 @@ test('55 条通路逐步覆盖，端口、连通性、位置和文字互不冲�
   const errors: string[] = []
   validateMaps(errors)
   assert.deepEqual(errors, [])
+})
+
+test('边缘关联通路名保留文字、数字和希腊字母，紧凑标签仍在预留宽度内', () => {
+  const words = (s: string) => s.replace(/[·\s]/g, '')
+  for (const route of mapped) {
+    for (const { label, box } of arrange(planFor(route)).outlets) {
+      const { text, width } = compactOutlet(label)
+      assert.equal(words(text), words(label))
+      assert.ok(text.split('\n').length <= 2 && width <= box.w, label)
+    }
+  }
+  assert.equal(compactOutlet('谷氨酰胺运氨').text, '谷氨酰胺\n运氨')
+  assert.equal(compactOutlet('磷酸戊糖 · 氧化').text, '磷酸戊糖\n氧化')
 })
 
 test('长整合图的画布缩放下限可以跨设备备份和恢复', () => {

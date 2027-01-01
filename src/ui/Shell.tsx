@@ -24,6 +24,9 @@ import {
   PencilLine,
   RotateCcw,
   TriangleAlert,
+  CalendarDays,
+  ArrowUpRight,
+  SearchX,
 } from 'lucide-react'
 import { Glyph, Icon, Logo, ModalBox, ThemeKey } from './Common'
 import { useApp, modeName, offlineNames } from './context'
@@ -169,8 +172,9 @@ function PathList({ expanded }: { expanded: boolean }) {
         <Search size={16} />
         <input
           aria-label="搜索通路"
+          name="pathway"
           type="search"
-          placeholder="搜通路 / 页码"
+          placeholder="通路、酶或页码"
           value={query}
           onChange={(e) => search(e.target.value)}
         />
@@ -182,6 +186,20 @@ function PathList({ expanded }: { expanded: boolean }) {
         </button>
       )}
       {term && <small role="status">找到 {list.length} 条通路</small>}
+      {!list.length && (
+        <div className="empty-search">
+          <SearchX size={24} />
+          <p>试试通路名、缩写或课件页码</p>
+          <button
+            onClick={() => {
+              search('')
+              root.current?.querySelector('input')?.focus()
+            }}
+          >
+            清空搜索
+          </button>
+        </div>
+      )}
       {sections.map((chapter) => {
         const items = list.filter((r) => r.chapter === chapter)
         if (!items.length) return null
@@ -226,6 +244,24 @@ function PathList({ expanded }: { expanded: boolean }) {
     </div>
   )
 }
+// The network shortcut stands apart from individual lessons in the index.
+function NetworkMark() {
+  return (
+    <svg aria-hidden="true" className="network-mark" viewBox="0 0 92 68" fill="none">
+      <g stroke="currentColor" strokeWidth="1.25">
+        <path d="M18 48 37 37V15L56 4l19 11v22L56 48 37 37M75 15 94 4M75 37l19 11M56 48v22M37 15 18 4" />
+        <path d="M42 18 56 10M70 18v16M42 34l14 8" />
+      </g>
+      <g fill="currentColor">
+        <circle cx="18" cy="48" r="3" />
+        <circle cx="37" cy="37" r="3.5" />
+        <circle cx="56" cy="4" r="3" />
+        <circle cx="75" cy="37" r="4" />
+        <circle cx="56" cy="48" r="3" />
+      </g>
+    </svg>
+  )
+}
 export function Rail({ mobile = false }: { mobile?: boolean }) {
   const { m, path, session: s, rail, show, review, offline, select } = useApp()
   const expanded = mobile || rail
@@ -240,7 +276,17 @@ export function Rail({ mobile = false }: { mobile?: boolean }) {
   return (
     <aside className={'rail ' + (expanded ? '' : 'mini')} aria-label="学习导航">
       <div className="rail-scroll">
-        {expanded && <h4>{s ? '正在重建' : '代谢通路 · ' + routes.length}</h4>}
+        {expanded && (
+          <h2>
+            {s ? (
+              '正在重建'
+            ) : (
+              <>
+                代谢通路 <span>{routes.length}</span>
+              </>
+            )}
+          </h2>
+        )}
         <div className="path-list">
           {!s && !m.paper && m.study?.mode !== 'practice' && (
             <button
@@ -251,6 +297,12 @@ export function Rail({ mobile = false }: { mobile?: boolean }) {
             >
               <Network size={19} />
               <span>代谢关系总图</span>
+              {expanded && (
+                <>
+                  <NetworkMark />
+                  <ArrowUpRight size={15} />
+                </>
+              )}
             </button>
           )}
           {!s && (
@@ -267,7 +319,7 @@ export function Rail({ mobile = false }: { mobile?: boolean }) {
           <PathList expanded={expanded} />
         </div>
         <div className="rail-block">
-          {expanded && <h4>{s ? modeName(s, path) : '学习工具'}</h4>}
+          {expanded && <h2>{s ? modeName(s, path) : '学习工具'}</h2>}
           {s ? (
             <>
               {expanded && (
@@ -338,7 +390,11 @@ export function Rail({ mobile = false }: { mobile?: boolean }) {
           {detailed ? (
             <>
               <p>{detailed.name}</p>
-              <progress value={round?.index ?? 0} max={round?.order.length ?? detailed.steps.length} />
+              <progress
+                aria-label="通路重建进度"
+                value={round?.index ?? 0}
+                max={round?.order.length ?? detailed.steps.length}
+              />
               <p>
                 已重建 {round?.index ?? 0} / {round?.order.length ?? detailed.steps.length} 步 · 待复习{' '}
                 {due}
@@ -364,7 +420,7 @@ export function Rail({ mobile = false }: { mobile?: boolean }) {
           )}
           {m.examPlan && days >= 0 && (
             <button className="exam-date" onClick={() => show('settings')}>
-              距考试 <b>{days}</b> 天
+              <CalendarDays size={15} /> 距考试 <b>{days}</b> 天
             </button>
           )}
         </div>

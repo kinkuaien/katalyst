@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ReactFlow, ReactFlowProvider, ViewportPortal } from '@xyflow/react'
 import {
+  Network,
   Highlighter,
   Maximize,
   Minus,
@@ -20,6 +21,7 @@ import { useApp, pad } from '../ui/context'
 import { Icon, ModalBox, ThemeKey } from '../ui/Common'
 import { atlasMax, atlasMin, detailScale, siteFor } from './networkLayout'
 import { Junctions } from './MapKey'
+import { DetailsToggle } from './MapFocus'
 import { ReactionDetails } from './ReactionDetails'
 import { NetworkSurface, NetworkLocator, ZoomLevel } from './NetworkSurface'
 import { masks } from './RouteDrawing'
@@ -45,6 +47,7 @@ export function MetabolicNetwork() {
   const single = kind === 'enzyme' || kind === 'products'
   const choices = practice && !single ? mask.pending.toSorted((a, b) => a - b) : steps.map((_, i) => i)
   const at = choices.indexOf(current)
+  const [hidden, hide] = useState(false)
   const [highlight, setHighlight] = useState(true)
   // The camera can also change routes when zooming into another name.
   useLayoutEffect(() => setHighlight(true), [key])
@@ -100,6 +103,7 @@ export function MetabolicNetwork() {
   }
   function changeMode(toPractice: boolean) {
     if (practice === toPractice) return
+    hide(false)
     const again = mapRound(m, key, steps.length, current)
     const next = toPractice ? (again.order[again.index] ?? again.order.at(-1)!) : current
     const readable = (pos.view?.zoom ?? 0) * site.scale >= detailScale
@@ -153,6 +157,7 @@ export function MetabolicNetwork() {
   }
   const actions = (
     <>
+      <Network size={22} className="network-symbol" aria-hidden="true" />
       <span className="network-status" role="status">
         {saving}
       </span>
@@ -218,6 +223,9 @@ export function MetabolicNetwork() {
               <Highlighter size={15} />
               <span>高亮</span>
             </button>
+            {detail && !practice && (
+              <DetailsToggle id="network-inspector" hidden={hidden} toggle={() => hide(!hidden)} />
+            )}
           </div>
           <span className="network-hint">
             {practice
@@ -272,7 +280,7 @@ export function MetabolicNetwork() {
             </ReactFlow>
           </div>
           {detail && (
-            <div className="network-rail">
+            <div id="network-inspector" hidden={!practice && hidden} className="network-rail">
               <div className="network-steps">
                 <Icon
                   label={practice ? '上一空' : '上一步'}

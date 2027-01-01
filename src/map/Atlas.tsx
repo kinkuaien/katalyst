@@ -1,5 +1,5 @@
 import { observeCanvas } from './observeCanvas'
-import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ReactFlow, ViewportPortal } from '@xyflow/react'
 import type { ReactFlowInstance, Viewport } from '@xyflow/react'
 import {
@@ -16,7 +16,8 @@ import {
   SkipForward,
   SkipBack,
   PanelRightOpen,
-  ChevronDown,
+  ArrowLeftRight,
+  Layers3,
   Droplets,
   MapPin,
   ScanSearch,
@@ -27,6 +28,7 @@ import {
 } from 'lucide-react'
 import { routes } from '../data/routes'
 import { MapTools } from './MapKey'
+import { MapFocus, useMapDismiss } from './MapFocus'
 import { Diagram } from './Diagram'
 import { layouts } from './layout'
 import { useApp, pad, modeName } from '../ui/context'
@@ -45,6 +47,9 @@ import {
 import { examActive, filled } from '../domain/session'
 import type { Layer, View } from '../domain/types'
 
+// Portrait phones have room for a larger overview. Let a short landscape
+// fit both ends of the route even with the playback bar visible.
+const minZoom = 0.13
 const layers = [
   ['carbon', '碳骨架', Atom],
   ['energy', '能量', Zap],
@@ -52,43 +57,63 @@ const layers = [
   ['regulation', '调控', SlidersHorizontal],
 ] as const
 function AtlasTop() {
-  const { m, path, session: s, revise, active, panel, setPanel, show, study } = useApp()
+  const { m, path, session: s, panel, setPanel, show, study } = useApp()
   const lesson = routes.find((r) => r.full === path.id)!
-  const toggle = (k: Layer) =>
-    revise((d) => {
-      d.layers = active(k) ? d.layers.filter((x) => x !== k) : [...d.layers, k]
-    })
   return (
     <div className="atlas-top">
       <div className="atlas-title">
-        <div className="path-title">
-          <h1>{m.lang === 'en' ? path.en : path.zh}</h1>
-          {m.lang === 'bi' && <span className="en">{path.en}</span>}
-          <span className="location">
-            <MapPin size={13} />
-            {path.location}
-          </span>
-        </div>
+        {s ? (
+          <div className="practice-head">
+            <span>{modeName(s, path)}</span>
+            <progress
+              aria-label="答题进度"
+              value={s.keys.filter((k) => (examActive(s) ? filled(s, k) : s.cards[k].success)).length}
+              max={s.keys.length}
+            />
+            <span className="mono">
+              {s.keys.filter((k) => (examActive(s) ? filled(s, k) : s.cards[k].success)).length} /{' '}
+              {s.keys.length}
+            </span>
+            {s.endAt && (
+              <span className="exam-tag">
+                <Timer size={15} />
+                {s.handed ? '已交卷' : '限时'}
+              </span>
+            )}
+          </div>
+        ) : (
+          <div className="path-title">
+            <h1>{m.lang === 'en' ? path.en : path.zh}</h1>
+            {m.lang === 'bi' && <span className="en">{path.en}</span>}
+            <span className="location">
+              <MapPin size={13} />
+              {path.location}
+            </span>
+          </div>
+        )}
         <div className="row">
-          {!s && <MapTools />}
           {s ? (
             <button className="ghost quit" onClick={() => show('exit')}>
               结束练习
             </button>
           ) : (
-            <button
-              className="scope"
-              aria-label={scopeTitle(path, m.scope) + ' · 切换计量口径'}
-              onClick={() =>
-                revise((d) => {
-                  d.scope = d.scope === 'glucose' ? 'unit' : 'glucose'
-                })
-              }
-            >
-              {scopeTitle(path, m.scope)}
-              <ChevronDown size={15} />
-            </button>
+            <>
+              <button className="tour-open" aria-label="串联演示" onClick={() => show('journey')}>
+                <Orbit size={17} />
+                <span>串联</span>演示
+              </button>
+              <button
+                className="detail-open"
+                aria-label="分步详图"
+                onClick={() => study(lesson.key, 'explore', m.mapViews?.[lesson.key]?.step ?? 0)}
+              >
+                <ScanSearch size={17} />
+                <span>分步</span>详图
+              </button>
+              <MapTools />
+            </>
           )}
+          {!s && <MapFocus />}
           {!panel && (
             <Icon label="打开侧栏" onClick={() => setPanel(true)}>
               <PanelRightOpen />
@@ -96,46 +121,88 @@ function AtlasTop() {
           )}
         </div>
       </div>
-      {s ? (
-        <div className="practice-head">
-          <span>{modeName(s, path)}</span>
-          <progress
-            aria-label="答题进度"
-            value={s.keys.filter((k) => (examActive(s) ? filled(s, k) : s.cards[k].success)).length}
-            max={s.keys.length}
-          />
-          <span className="mono">
-            {s.keys.filter((k) => (examActive(s) ? filled(s, k) : s.cards[k].success)).length} /{' '}
-            {s.keys.length}
-          </span>
-          {s.endAt && (
-            <span className="exam-tag">
-              <Timer size={15} />
-              {s.handed ? '已交卷' : '限时'}
-            </span>
-          )}
-        </div>
-      ) : (
-        <div className="layer-bar" role="group" aria-label="图层">
-          <button className="tour-open" onClick={() => show('journey')}>
-            <Orbit size={17} />
-            串联演示
-          </button>
-          <button
-            className="detail-open"
-            onClick={() => study(lesson.key, 'explore', m.mapViews?.[lesson.key]?.step ?? 0)}
-          >
-            <ScanSearch size={16} />
-            分步详图
-          </button>
+    </div>
+  )
+}
+
+/** Wide canvases show the switches inline. On smaller ones the same controls
+ * open above the footer, without resizing the map or changing its viewport. */
+function ReadingTools() {
+  const { m, path, revise, active } = useApp()
+  const [open, setOpen] = useState(false)
+  const root = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  useMapDismiss(open, () => {
+    setOpen(false)
+    trigger.current?.focus({ preventScroll: true })
+  })
+  useEffect(() => {
+    if (!open) return
+    const dismiss = (e: Event) => {
+      if (!root.current?.contains(e.target as Node)) setOpen(false)
+    }
+    const resize = () => {
+      if (!trigger.current?.offsetWidth) setOpen(false)
+    }
+    const observer = new ResizeObserver(resize)
+    observer.observe(trigger.current!)
+    document.addEventListener('pointerdown', dismiss, true)
+    document.addEventListener('focusin', dismiss, true)
+    return () => {
+      observer.disconnect()
+      document.removeEventListener('pointerdown', dismiss, true)
+      document.removeEventListener('focusin', dismiss, true)
+    }
+  }, [open])
+  const toggle = (k: Layer) =>
+    revise((d) => {
+      d.layers = active(k) ? d.layers.filter((x) => x !== k) : [...d.layers, k]
+    })
+  return (
+    <div className="reading-tools">
+      <div className="layer-bar" ref={root}>
+        <button
+          ref={trigger}
+          className="layer-toggle"
+          aria-expanded={open}
+          aria-controls="map-layers"
+          onClick={() => setOpen(!open)}
+        >
+          <Layers3 size={16} />
+          图层
+          {m.layers.length !== layers.length && <b>{m.layers.length}</b>}
+        </button>
+        <div id="map-layers" role="group" aria-label="图层">
           {layers.map(([key, name, I]) => (
             <button key={key} aria-pressed={active(key)} data-layer={key} onClick={() => toggle(key)}>
               <I size={16} />
               {name}
+              <Check size={14} className="layer-check" />
             </button>
           ))}
         </div>
-      )}
+      </div>
+      <div className="legend">
+        {active('regulation') && (
+          <span>
+            <LockKeyhole size={13} />
+            基本不可逆
+          </span>
+        )}
+        <span>⇌ 可逆</span>
+      </div>
+      <button
+        className="scope"
+        aria-label={scopeTitle(path, m.scope) + ' · 切换计量口径'}
+        onClick={() =>
+          revise((d) => {
+            d.scope = d.scope === 'glucose' ? 'unit' : 'glucose'
+          })
+        }
+      >
+        {scopeTitle(path, m.scope)}
+        <ArrowLeftRight size={14} />
+      </button>
     </div>
   )
 }
@@ -230,7 +297,7 @@ function CurrentStep() {
   if (!small || panel || session || m.focus || m.selected[path.id] === 'reset') return null
   const catalyst = enzyme(step)
   return (
-    <button className="step-peek" onClick={() => setPanel(true)} aria-label="展开当前反应详情">
+    <button className="step-peek" onClick={() => setPanel(true)} title="展开当前反应详情">
       <span className="step-code">{step.code.slice(1)}</span>
       <span>
         <strong>{termName(catalyst, m.lang)}</strong>
@@ -241,7 +308,7 @@ function CurrentStep() {
   )
 }
 export function Atlas() {
-  const { path, session: s, m, revise, active, select } = useApp()
+  const { path, session: s, m, revise, select } = useApp()
   const layout = layouts[path.id]
   const [flow, setFlow] = useState<ReactFlowInstance>()
   const [zoom, setZoom] = useState(1)
@@ -310,20 +377,19 @@ export function Atlas() {
         void flow.setViewport({ zoom, x: w / 2 - x.center * zoom, y: h / 2 - y.center * zoom })
         return
       }
-      const z = Math.min(1.42, Math.max(0.28, Math.min((w - 12) / layout.w, (h - 10) / layout.h)))
+      const fitted = (width: number, height: number) =>
+        Math.max(minZoom, Math.min(1.42, (width - 12) / layout.w, (height - 10) / layout.h))
+      const z = fitted(w, h)
       let target = { x: (w - layout.w * z) / 2, y: (h - layout.h * z) / 2, zoom: z }
       const saved = past.current
       if (saved && restore) {
-        const oldFit = Math.min(
-          1.42,
-          Math.max(0.28, Math.min((saved.w - 12) / layout.w, (saved.h - 10) / layout.h)),
-        )
+        const oldFit = fitted(saved.w, saved.h)
         if (
           Math.abs(saved.zoom - oldFit) > 0.02 ||
           Math.abs(saved.x - (saved.w - layout.w * saved.zoom) / 2) > 2 ||
           Math.abs(saved.y - (saved.h - layout.h * saved.zoom) / 2) > 2
         ) {
-          const ratio = Math.max(0.28 / oldFit, Math.min(3 / saved.zoom, z / oldFit))
+          const ratio = Math.max(minZoom / saved.zoom, Math.min(3 / saved.zoom, z / oldFit))
           target = {
             x: (saved.x - saved.w / 2) * ratio + w / 2,
             y: (saved.y - saved.h / 2) * ratio + h / 2,
@@ -381,7 +447,7 @@ export function Atlas() {
         <ReactFlow
           nodes={[]}
           edges={[]}
-          minZoom={0.25}
+          minZoom={minZoom}
           maxZoom={3}
           zoomOnDoubleClick={false}
           onInit={setFlow}
@@ -428,25 +494,14 @@ export function Atlas() {
           </Icon>
         </div>
       </div>
-      <div className="legend">
-        {!s ? (
-          <>
-            {active('regulation') && (
-              <span>
-                <LockKeyhole size={12} />
-                基本不可逆
-              </span>
-            )}
-            <span>⇌　可逆</span>
-            <span>点选物质查看去向</span>
-          </>
-        ) : (
-          <>
-            <span>点编号可跳步</span>
-            <span>自动保存草稿</span>
-          </>
-        )}
-      </div>
+      {s ? (
+        <div className="legend">
+          <span>点编号可跳步</span>
+          <span>自动保存草稿</span>
+        </div>
+      ) : (
+        <ReadingTools />
+      )}
     </main>
   )
 }

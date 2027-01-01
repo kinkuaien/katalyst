@@ -208,6 +208,7 @@ export function ChoiceRack({ board: b }: { board: RackProps }) {
         <input
           ref={find}
           className="piece-search"
+          name="card-filter"
           aria-label="搜索卡片名称或缩写"
           placeholder={'搜索' + names[field] + ' · 中文或缩写'}
           onKeyDown={(e) => {

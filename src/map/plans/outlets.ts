@@ -54,6 +54,19 @@ const short: Record<string, string> = {
   '葡萄糖-丙氨酸循环': '丙氨酸循环',
   '甘油-3-磷酸穿梭': '甘油-3-P 穿梭',
 }
+// Break at the reaction or phase name, leaving space for the link arrow.
+export function compactOutlet(label: string) {
+  const text = label.includes(' · ')
+    ? label.replace(' · ', '\n')
+    : label.replace(
+        / ?(循环|运氨|从头合成|补救合成|合成|磷酸化|穿梭|呼吸链|补充|脱氨基|脱氨|β 氧化|AMP)$/,
+        '\n$1',
+      )
+  const [top, bottom] = text.split('\n')
+  const columns = bottom ? Math.max(top.length, bottom.length + 1) : Math.ceil((top.length + 1) / 2)
+  return { text, width: Math.max(58, columns * 13 + 6) }
+}
+
 export function outletFor(id: string, home: string, used: Set<string>) {
   const names = preferred[id]
   if (!names) return

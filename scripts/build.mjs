@@ -97,7 +97,7 @@ write(
     lang: 'zh-Hans',
     display: 'standalone',
     theme_color: '#ffffff',
-    background_color: '#eef3f6',
+    background_color: '#f5faf9',
     description: '双语生物化学通路重建与复习',
     icons: [192, 512].map((n) => ({
       src: './icon-' + n + '.png',

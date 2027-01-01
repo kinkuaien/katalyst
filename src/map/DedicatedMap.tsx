@@ -20,6 +20,7 @@ import { useApp, pad } from '../ui/context'
 import { Icon } from '../ui/Common'
 import { pending } from '../domain/session'
 import { MapTools, Junctions } from './MapKey'
+import { MapFocus, DetailsToggle } from './MapFocus'
 import { ReactionDetails } from './ReactionDetails'
 import { useChoiceBoard } from './useChoiceBoard'
 import { SugarLab } from './SugarLab'
@@ -38,6 +39,7 @@ export function DedicatedMap({ route, practice }: { route: Route; practice: bool
     steps = sugar.steps
   const map = useMemo(() => arrange(planFor(route)), [route])
   const [playing, play] = useState(false)
+  const [hidden, hide] = useState(false)
   const [layer, choose] = useState<string>(layerOptions[0])
   const origin = m.study?.step ?? 0
   const kind = practice ? m.study?.drill : undefined
@@ -148,6 +150,8 @@ export function DedicatedMap({ route, practice }: { route: Route; practice: bool
           ) : (
             <MapTools />
           )}
+          <MapFocus />
+          {!practice && <DetailsToggle id="route-inspector" hidden={hidden} toggle={() => hide(!hidden)} />}
         </div>
       </div>
       <div className="route-explore">
@@ -335,7 +339,13 @@ export function DedicatedMap({ route, practice }: { route: Route; practice: bool
             </div>
           </div>
         </section>
-        <aside className="route-info" ref={aside} aria-label={practice ? '原位重建' : '反应详情'}>
+        <aside
+          id="route-inspector"
+          hidden={!practice && hidden}
+          className="route-info"
+          ref={aside}
+          aria-label={practice ? '原位重建' : '反应详情'}
+        >
           {practice && draft && route.full && (
             <button className="sugar-line" onClick={() => go(route.full!)}>
               继续原主图练习 · {draft.current}

@@ -2,23 +2,23 @@
    print colours in marks.ts and remain independent of display preferences. */
 :root {
   color-scheme: light;
-  --ink: #162e42;
-  --muted: #496176;
-  --sub: #5a7082;
+  --ink: #113541;
+  --muted: #415e6c;
+  --sub: #516d79;
   --nav: #ffffff;
-  --side: #f6f9fb;
-  --canvas: #eef3f6;
+  --side: #f5f9f9;
+  --canvas: #eaf2f3;
   --pane: #ffffff;
-  --raised: #f1f5f8;
-  --soft: #e9eff4;
-  --line: #dce5ec;
-  --stroke: #c4d2dd;
-  --mint: #006f61;
+  --raised: #edf4f5;
+  --soft: #e5eff0;
+  --line: #d9e6e7;
+  --stroke: #bbd0d5;
+  --mint: #006b60;
   --on-mint: #ffffff;
-  --accent: #067a6a;
+  --accent: #00786c;
   --accent-hover: #005e53;
-  --tea: #d8f2eb;
-  --wash: #edf9f5;
+  --tea: #d0f2ea;
+  --wash: #e9f8f4;
   --amber: #915411;
   --honey: #fff2d9;
   --violet: #7047a3;
@@ -29,11 +29,11 @@
   --ice: #e4f0fe;
   --float: #1537481a;
   --veil: #0b253e50;
-  --paper: #f7fbfc;
-  --dot: #6d9da533;
+  --paper: #f5faf9;
+  --dot: #54848840;
   --minimap-mask: #dce5eaa6;
-  --print-ink: #20394c;
-  --print-key: #bc3a31;
+  --print-ink: #183946;
+  --print-key: #b63229;
   --print-energy: #007154;
   --print-blue: #1a6495;
   --print-branch: #006d94;
@@ -51,6 +51,23 @@
   --wire-mint: var(--mint);
   --wire-gold: var(--amber);
   --wire-green: var(--print-energy);
+  --reaction-pair: linear-gradient(105deg, var(--wash), var(--tea));
+  --shelf: #103b46;
+  /* Pre-mixed inks keep borders and shadows stable in older WebViews. */
+  --shelf-input: #0d3540;
+  --step-trace: #62a29d;
+  --enzyme-piece: #fbfafe;
+  --enzyme-line: #c9cedd;
+  --enzyme-shadow: #7047a31c;
+  --product-piece: #f9fcff;
+  --product-line: #bed2de;
+  --product-shadow: #265eaa1c;
+  --flow-piece: #fffcf6;
+  --flow-line: #ced0c7;
+  --flow-shadow: #9154111c;
+  --shelf-top: #154751;
+  --shelf-active: #a0f1dc;
+  --shadow: 0 2px 4px #14354008, 0 6px 24px #14354009;
 }
 :root[data-night] {
   color-scheme: dark;
@@ -81,8 +98,8 @@
   --ice: #213e56;
   --float: #03081266;
   --veil: #030810a8;
-  --paper: #10222e;
-  --dot: #7fabb629;
+  --paper: #0e222d;
+  --dot: #89c6c633;
   --minimap-mask: #132431b0;
   --print-ink: #d4e3ed;
   --print-key: #ff9481;
@@ -99,4 +116,19 @@
   --halo: #275a53;
   --halo-key: #643f43;
   --molecule: #10222e;
+  --shelf: #0a1d27;
+  --shelf-input: #081c26;
+  --step-trace: #559991;
+  --enzyme-piece: #202d3e;
+  --enzyme-line: #44536b;
+  --enzyme-shadow: #d3b6ff1c;
+  --product-piece: #1b3040;
+  --product-line: #3d556b;
+  --product-shadow: #a3c9ff1c;
+  --flow-piece: #232e33;
+  --flow-line: #4b5659;
+  --flow-shadow: #ffce851c;
+  --shelf-top: #102d38;
+  --shelf-active: #75ddc3;
+  --shadow: 0 3px 12px #03081224;
 }

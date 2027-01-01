@@ -162,12 +162,14 @@ export function Study({ children }: { children: ReactNode }) {
           ))}
           <button
             className="references"
-            title="查看逐步说明和遮挡自测"
+            aria-label={pages + ' 页 · 逐步说明和遮挡自测'}
+            title={pages + ' 页 · 查看逐步说明和遮挡自测'}
             aria-pressed={mode === 'outline'}
             onClick={() => study(key, 'outline')}
           >
             <BookOpen size={15} />
-            {pages} 页
+            <span className="page-number">{pages} 页</span>
+            <span className="page-label">说明</span>
           </button>
         </nav>
       )}

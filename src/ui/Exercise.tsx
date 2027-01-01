@@ -243,6 +243,27 @@ function Form({ s }: { s: Session }) {
   const first = firstError(m, s, k)
   const ref = useRef<HTMLDivElement>(null)
   const composing = useRef(false)
+  useEffect(() => {
+    const body = ref.current?.closest<HTMLElement>('.inspector-body')
+    if (!body) return
+    // The keyboard can open after the browser has scrolled to the input.
+    // Correct only this panel, without moving the adjacent map.
+    const showField = () => {
+      const field = document.activeElement
+      if (!(field instanceof HTMLInputElement) || !body.contains(field)) return
+      const view = body.getBoundingClientRect()
+      const box = field.getBoundingClientRect()
+      if (box.bottom > view.bottom - 5) body.scrollTop += box.bottom - view.bottom + 8
+      else if (box.top < view.top + 5) body.scrollTop += box.top - view.top - 8
+    }
+    const observer = new ResizeObserver(showField)
+    observer.observe(body)
+    body.addEventListener('focusin', showField)
+    return () => {
+      observer.disconnect()
+      body.removeEventListener('focusin', showField)
+    }
+  }, [])
   const clear = () => {
     setError('')
     focus('')

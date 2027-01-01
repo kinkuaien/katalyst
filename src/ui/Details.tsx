@@ -9,7 +9,9 @@ import {
   BookOpen,
   GitBranch,
   X,
-  MoveRight,
+  Zap,
+  FlaskConical,
+  SlidersHorizontal,
 } from 'lucide-react'
 import { useApp, pad } from './context'
 import { StepNav, Source, Tag, Icon } from './Common'
@@ -29,6 +31,38 @@ import {
 import type { Step } from '../domain/types'
 import { TransportNote } from '../map/PathExtras'
 import { Carbon, Jump } from '../map/Diagram'
+import { layouts } from '../map/layout'
+
+// Reuse the actual diagram coordinates to orient the reader after panning.
+// Kept out of exercises, including the post-answer explanation.
+function StepTrace({ step }: { step: Step }) {
+  const { path, active } = useApp()
+  const layout = layouts[path.id]
+  const edge = layout.edges[step.code]
+  if (!edge || path.steps.length < 2) return null
+  const key = active('regulation') && reaction(step).regulations.length > 0
+  return (
+    <svg
+      className="step-trace"
+      viewBox={[-12, -12, layout.w + 24, layout.h + 24].join(' ')}
+      aria-hidden="true"
+      fill="none"
+    >
+      <g stroke="currentColor" strokeWidth="15" strokeLinecap="round">
+        {Object.values(layout.edges).map(({ d }, i) => (
+          <path key={i} d={d.join(' ')} />
+        ))}
+      </g>
+      {layout.nodes.map(({ key, x, y }) => (
+        <circle key={key} cx={x} cy={y} r="29" fill="currentColor" />
+      ))}
+      <g fill={key ? 'var(--print-key)' : 'var(--mint)'}>
+        <circle cx={edge.x} cy={edge.y} r="73" opacity=".18" />
+        <circle cx={edge.x} cy={edge.y} r="44" stroke="var(--pane)" strokeWidth="13" />
+      </g>
+    </svg>
+  )
+}
 
 export function SectionContent({ step, condensed = false }: { step: Step; condensed?: boolean }) {
   const { m, session } = useApp()
@@ -44,6 +78,7 @@ export function SectionContent({ step, condensed = false }: { step: Step; conden
   return (
     <>
       <div className="detail-heading">
+        {!condensed && !session && <StepTrace step={step} />}
         <div className="step-kicker">
           <span>{step.code}</span>
           {r.reversible ? (
@@ -74,13 +109,16 @@ export function SectionContent({ step, condensed = false }: { step: Step; conden
         </div>
         <div className="row flow-names">
           <span>{step.inputs.map((k) => termName(mets[k], m.lang)).join(' + ')}</span>
-          <MoveRight size={17} />
+          {r.reversible ? <ArrowLeftRight size={18} /> : <ArrowRight size={18} />}
           <span>{step.outputs.map((k) => termName(mets[k], m.lang)).join(' + ')}</span>
         </div>
       </section>
       <div className="facts">
         <div>
-          <span>本步收支</span>
+          <span>
+            <Zap size={15} />
+            本步收支
+          </span>
           <b>
             {tokens.length
               ? tokens.map((k) => (
@@ -93,15 +131,18 @@ export function SectionContent({ step, condensed = false }: { step: Step; conden
           </b>
         </div>
         <div>
-          <span>发生位置</span>
-          <b>
-            <MapPin size={14} />
-            {r.compartment}
-          </b>
+          <span>
+            <MapPin size={15} />
+            发生位置
+          </span>
+          <b>{r.compartment}</b>
         </div>
         {r.factors.length > 0 && (
           <div>
-            <span>辅助因子</span>
+            <span>
+              <FlaskConical size={15} />
+              辅助因子
+            </span>
             <b>{r.factors.map((k) => mets[k].short).join('、')}</b>
           </div>
         )}
@@ -138,7 +179,10 @@ export function SectionContent({ step, condensed = false }: { step: Step; conden
       )}
       {r.regulations.length > 0 && (
         <section className="reg-list">
-          <h4>关键调控</h4>
+          <h4>
+            <SlidersHorizontal size={15} />
+            关键调控
+          </h4>
           {r.regulations.map((g) => (
             <div key={g.id} className={g.sign}>
               <div className="regulator">

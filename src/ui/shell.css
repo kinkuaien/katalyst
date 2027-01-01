@@ -1,0 +1,359 @@
+/* The index has its own ink and surface colours in both themes. Scope them
+   to the index so controls in a modal or lesson always use the page theme. */
+.app.expanded {
+  --rail: clamp(188px, 15.6vw, 244px);
+}
+.app:not(.small) .brand {
+  width: var(--rail);
+  height: var(--bar);
+  background: var(--shelf-top);
+  --logo-fill: var(--shelf-top);
+  color: var(--ink);
+  padding-inline: clamp(12px, 1.4vw, 23px) 7px;
+  gap: 8px;
+}
+.workspace > .rail,
+.app.expanded:not(.small) .brand {
+  color-scheme: dark;
+  --ink: #f3fdfc;
+  --muted: #d0e5e8;
+  --sub: #b0cbd1;
+  --line: #f0ffff24;
+  --stroke: #ffffff40;
+  --mint: var(--shelf-active);
+  --tea: #65eac320;
+  --side: var(--shelf);
+  --raised: #b0dedf19;
+  --soft: #b0dedf20;
+  --amber: #ffcf86;
+  --wire-faint: #709ca3;
+}
+.app:not(.small) .brand > svg {
+  width: 30px;
+}
+.app:not(.small) .brand > .icon {
+  margin-right: 0;
+}
+.app:not(.small):not(.expanded) .brand {
+  width: auto;
+  background: var(--nav);
+  --mint: var(--accent);
+  --logo-fill: var(--nav);
+  color: var(--print-ink);
+  padding-left: 18px;
+}
+.workspace > .rail {
+  background: linear-gradient(var(--shelf-top), var(--shelf) 42%);
+  border: 0;
+  color: var(--ink);
+  padding-top: 12px;
+}
+.rail-scroll {
+  scrollbar-width: none;
+  scroll-padding: 8px;
+}
+.rail-scroll > h2 {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  gap: 8px;
+}
+.rail-scroll > h2 span {
+  font: 12px var(--mono);
+}
+.rail-scroll > h2::after {
+  content: '';
+  flex: 1;
+  margin-right: 8px;
+  height: 1px;
+  background: var(--line);
+}
+.rail :focus-visible {
+  outline-offset: -2px;
+}
+.rail .overview-link.network-open {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  gap: 8px;
+  min-height: 49px;
+}
+.workspace > .rail .overview-link.network-open {
+  background: var(--tea);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px #9ff8e12b;
+}
+.workspace > .rail .network-open > svg {
+  color: var(--mint);
+}
+.network-mark {
+  position: absolute;
+  right: -21px;
+  top: -4px;
+  width: 86px;
+  opacity: 0.21;
+  z-index: -1;
+  pointer-events: none;
+}
+.network-mark + svg {
+  margin-left: auto;
+}
+.rail .path-tree {
+  margin-top: 8px;
+}
+.workspace > .rail .course-find {
+  background: var(--shelf-input);
+}
+.rail .course-find input {
+  font-size: 13px;
+  color: var(--ink);
+}
+.rail .path-heading {
+  gap: 8px;
+  padding-inline: 9px;
+}
+.rail .path-heading small {
+  font-family: var(--mono);
+}
+.rail .route-entry {
+  --glyph: var(--shelf);
+  min-height: 44px;
+  padding-inline: 11px;
+  gap: 9px;
+}
+.nav-dialog .route-entry {
+  --glyph: var(--pane);
+}
+.rail .route-entry small {
+  font-weight: 500;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.rail .route-entry[aria-current] {
+  padding-left: 11px;
+  --glyph: var(--tea);
+}
+.workspace > .rail .route-entry[aria-current],
+.workspace > .rail .mini-steps [aria-current] {
+  --glyph: var(--shelf-active);
+  background: var(--shelf-active);
+  color: #093d3d;
+}
+.workspace > .rail .route-entry[aria-current] small {
+  color: #0c534f;
+}
+.workspace > .rail .route-entry[aria-current] i {
+  background: currentColor;
+}
+.empty-search {
+  padding: 24px 10px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+.empty-search p {
+  margin: 10px auto 4px;
+  max-width: 12em;
+  text-wrap: balance;
+  line-height: 1.65;
+}
+.empty-search button {
+  color: var(--mint);
+}
+.progress-card {
+  margin: 0 2px;
+  padding: 6px 10px 9px;
+  color: var(--muted);
+}
+.progress-card progress {
+  display: block;
+  accent-color: var(--mint);
+  height: 7px;
+  margin: 11px 0;
+}
+.progress-bars i {
+  height: 5px;
+}
+.progress-card .exam-date {
+  margin-top: 1px;
+  min-height: 36px;
+  gap: 6px;
+}
+.progress-card .exam-date svg {
+  color: var(--amber);
+}
+.rail .storage {
+  min-height: 65px;
+  padding: 11px;
+  font-size: 12px;
+  color: var(--sub);
+}
+.rail .storage svg {
+  color: var(--mint);
+}
+.rail .storage small {
+  white-space: nowrap;
+}
+.bar-actions .action {
+  border-radius: 12px;
+  min-height: 42px;
+}
+.bar nav button {
+  min-height: 40px;
+}
+.bar > nav [aria-current] {
+  background: var(--wash);
+}
+.study-tools .references {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  max-width: none;
+}
+.study-tools button[aria-pressed='true'] svg {
+  stroke-width: 2.25;
+}
+@media (hover: hover) {
+  .study-tools button:enabled:hover,
+  .bar nav button:enabled:hover {
+    background: var(--wash);
+    color: var(--mint);
+    filter: none;
+  }
+  .rail button:enabled:hover {
+    background: var(--soft);
+    color: var(--ink);
+    filter: none;
+  }
+  .workspace > .rail .network-open:enabled:hover {
+    background: #65eac331;
+  }
+}
+@media (min-width: 900px) and (max-width: 1250px) {
+  .app.expanded {
+    --rail: 192px;
+  }
+  .brand > span {
+    font-size: 21px;
+  }
+}
+@media (min-width: 900px) and (max-width: 1060px) {
+  .app.expanded {
+    --rail: 181px;
+  }
+  .bar nav {
+    gap: 3px;
+  }
+  .bar nav button {
+    padding-inline: 10px;
+  }
+}
+@media (min-width: 801px) and (max-width: 960px) {
+  .study-tools {
+    padding-inline: 8px;
+    gap: 3px;
+  }
+  .study-tools button {
+    padding-inline: 5px;
+    gap: 5px;
+  }
+}
+@media (max-width: 800px) {
+  .study-tools .references {
+    min-width: max-content;
+    flex: 0 0 auto;
+    padding-inline: 9px;
+    font-size: 11px;
+  }
+}
+@media (max-width: 600px) {
+  .nav-dialog .rail .course-find input {
+    font-size: 16px;
+  }
+  .study .study-tools .references {
+    min-width: 0;
+    flex: 1;
+    padding-inline: 0;
+    font-size: 11px;
+  }
+  .study-tools .page-number {
+    display: none;
+  }
+  .bar nav {
+    padding-left: 4px;
+  }
+}
+@media (min-width: 601px) {
+  .study-tools .page-label {
+    display: none;
+  }
+}
+@media (max-height: 740px) {
+  .progress-card {
+    padding-block: 2px;
+  }
+  .rail .storage {
+    padding-block: 6px;
+    min-height: 54px;
+  }
+}
+
+/* Rotate the lesson tabs with the handset. Short landscapes need the
+   vertical room for the map, and the same rail width during a session. */
+@media (orientation: landscape) and (max-height: 550px) and (min-width: 540px) and (max-width: 899px) {
+  .small .study {
+    flex-direction: row;
+  }
+  .small .study-tools {
+    width: clamp(64px, 10.5vw, 92px);
+    flex-direction: column;
+    padding: 1px 0;
+    gap: 0;
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
+    height: 100%;
+  }
+  .small .study-tools button {
+    min-height: 36px;
+    padding-inline: 2px;
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    flex-direction: row;
+    font-size: 11px;
+    gap: 4px;
+    justify-content: center;
+  }
+  .small .study-tools button[aria-pressed='true'] {
+    box-shadow: inset 3px 0 var(--mint);
+    background: var(--wash);
+  }
+  .small .study-tools .references {
+    margin: 0;
+  }
+  .small .study-tools .page-number {
+    display: none;
+  }
+  .small .study-tools .page-label {
+    display: inline;
+  }
+  .small .during-session {
+    justify-content: center;
+    text-align: center;
+    font-size: 12px;
+    padding: 5px;
+    gap: 10px;
+  }
+}
+@media (orientation: landscape) and (max-height: 550px) and (max-width: 680px) {
+  .study .study-tools button svg {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 550px) and (max-width: 755px) {
+  .small.with-panel .atlas {
+    margin-right: 0;
+  }
+  .small .details .inspector-top {
+    display: flex;
+  }
+}

@@ -3,11 +3,44 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="在代谢关系总图上学习 55 条生物化学通路，逐步查看底物、产物、酶和辅因子。拖选卡片原位重建，按学习进度复习，支持离线使用。"
+    />
     <meta name="theme-color" content="#ffffff" />
     <style>
+      html {
+        background-color: var(--paper, #f5faf9);
+      }
       html[data-night] {
         color-scheme: dark;
         background-color: var(--canvas, #0e1b25);
+      }
+      .opening {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 8px;
+        color: #415e6c;
+        background: #f5faf9;
+        font:
+          15px/1.2 -apple-system,
+          system-ui,
+          sans-serif;
+      }
+      .opening strong {
+        color: #006b60;
+        font-size: 28px;
+        letter-spacing: -0.03em;
+      }
+      html[data-night] .opening {
+        color: #b4c8d8;
+        background: #0e1b25;
+      }
+      html[data-night] .opening strong {
+        color: #78e1c6;
       }
     </style>
     <script>
@@ -32,7 +65,12 @@
     <!-- offline -->
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="opening" role="status">
+        <strong>katalyst</strong>
+        正在打开代谢地图…
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

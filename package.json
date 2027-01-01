@@ -1,6 +1,6 @@
 {
   "name": "katalyst",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -28,7 +28,8 @@
     "test:all": "npm test && npm run build && npm run e2e && node tests/journey.mjs && node --import tsx tests/detail.mjs && node --import tsx tests/course.mjs && node --import tsx tests/navigation.mjs && node --import tsx tests/sugars.mjs && node --import tsx tests/courseStudy.mjs && node --import tsx tests/advanced.mjs && npm run test:maps && npm run test:pathways && npm run test:offline && npm run test:resilience && npm run test:desktop && npm run test:upgrade",
     "format": "prettier --write src tests scripts index.html",
     "test:choices": "node --import tsx tests/mapPractice.mjs --network --choices",
-    "test:maps": "node --import tsx tests/network.mjs && node --import tsx tests/networkFlow.mjs && node --import tsx tests/mapUpgrade.mjs && node --import tsx tests/mapUpgrade.mjs v0.11.0 && node --import tsx tests/mapUpgrade.mjs v0.12.0 && node --import tsx tests/mapUpgrade.mjs v0.13.0 && node --import tsx tests/mapUpgrade.mjs v0.14.0 && node --import tsx tests/networkFocus.mjs && node --import tsx tests/choiceDrag.mjs && node --import tsx tests/appearance.mjs && node --import tsx tests/mapPractice.mjs && node --import tsx tests/mapPractice.mjs --network && node --import tsx tests/mapTouch.mjs"
+    "test:ui": "node --import tsx tests/readingUI.mjs",
+    "test:maps": "npm run test:ui && node --import tsx tests/network.mjs && node --import tsx tests/networkFlow.mjs && node --import tsx tests/mapUpgrade.mjs && node --import tsx tests/mapUpgrade.mjs v0.11.0 && node --import tsx tests/mapUpgrade.mjs v0.12.0 && node --import tsx tests/mapUpgrade.mjs v0.13.0 && node --import tsx tests/mapUpgrade.mjs v0.14.0 && node --import tsx tests/mapUpgrade.mjs v0.15.0 && node --import tsx tests/networkFocus.mjs && node --import tsx tests/choiceDrag.mjs && node --import tsx tests/appearance.mjs && node --import tsx tests/mapPractice.mjs && node --import tsx tests/mapPractice.mjs --network && node --import tsx tests/mapTouch.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "6.0.0",

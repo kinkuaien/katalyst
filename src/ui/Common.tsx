@@ -32,7 +32,7 @@ export function Logo() {
       <g stroke="currentColor" strokeWidth="4.7" strokeLinecap="round" strokeLinejoin="round">
         <path d="M8 7v26M9 22 29 7M16 17l14 16" />
       </g>
-      <g fill="var(--nav)" stroke="currentColor" strokeWidth="3.1">
+      <g fill="var(--logo-fill, var(--nav))" stroke="currentColor" strokeWidth="3.1">
         <circle cx="8" cy="7" r="4" />
         <circle cx="29" cy="7" r="4" />
         <circle cx="30" cy="33" r="4" />

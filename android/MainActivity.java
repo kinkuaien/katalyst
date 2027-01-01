@@ -87,7 +87,7 @@ public final class MainActivity extends Activity {
     @SuppressWarnings("deprecation")
     private void applyAppearance(boolean night) {
         int surface = night ? 0xff142530 : 0xffffffff;
-        web.setBackgroundColor(surface);
+        web.setBackgroundColor(night ? 0xff0e1b25 : 0xfff5faf9);
         getWindow().getDecorView().setBackgroundColor(surface);
         if (Build.VERSION.SDK_INT < 35) {
             getWindow().setStatusBarColor(surface);

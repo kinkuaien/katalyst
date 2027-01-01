@@ -71,6 +71,11 @@
   gap: 14px;
   border-bottom: 1px solid var(--line);
 }
+.network-symbol {
+  order: -1;
+  color: var(--mint);
+  margin-right: -5px;
+}
 .network-dialog .modal-head h2 {
   outline: none;
   margin-right: auto;
@@ -92,14 +97,13 @@
   min-width: 0;
 }
 .network-modes {
-  background: var(--canvas);
-  border: 1px solid var(--line);
-  border-radius: 9px;
+  background: var(--raised);
+  border-radius: 12px;
   padding: 3px;
 }
 .network-modes button,
 .network-frames button {
-  border-radius: 6px;
+  border-radius: 9px;
   font-size: 14px;
   gap: 6px;
   min-height: 34px;
@@ -149,12 +153,21 @@
 }
 .network-tools select {
   width: min(248px, 28vw);
+  font-weight: 690;
+  border-radius: 9px;
+  color: var(--ink);
+  background-color: var(--pane);
+  border-color: var(--line);
+  box-shadow: var(--shadow);
 }
 .network-hint {
   margin-inline: auto;
 }
 .network-camera {
   margin-left: auto;
+  background: var(--pane);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
   flex: none;
 }
 .network-camera output {
@@ -200,6 +213,7 @@
   flex: 1.25;
 }
 .network-steps select {
+  border-radius: 9px;
   padding-inline: 5px;
   font-size: 13px;
 }
@@ -356,7 +370,7 @@
     width: 36px;
   }
 }
-@media (max-width: 740px) and (orientation: portrait), (max-width: 560px) {
+@media (max-width: 740px) and (orientation: portrait), (max-width: 510px) {
   .network-stage {
     flex-direction: column;
   }
@@ -374,6 +388,7 @@
   }
 }
 @media (max-width: 700px) {
+  .network-symbol,
   .network-status,
   .network-frames svg,
   .network-modes svg {

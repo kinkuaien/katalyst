@@ -5,10 +5,12 @@ import { load } from './storage'
 import '@xyflow/react/dist/base.css'
 import './palette.css'
 import './style.css'
+import './ui/shell.css'
 import './map/dedicated.css'
 import './map/print.css'
 import './map/network.css'
 import './map/reading.css'
+import './map/atlas.css'
 import './map/choices.css'
 
 const root = createRoot(document.getElementById('root')!)

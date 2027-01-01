@@ -4,6 +4,7 @@ import { pending, independentEnzymes } from '../domain/session'
 import { useState } from 'react'
 import { ArrowRight, ChevronRight, Filter, History, Play, RotateCcw } from 'lucide-react'
 import { useApp, modeName } from './context'
+import { Glyph } from './Common'
 import {
   dueEvents,
   reviewSession,
@@ -112,7 +113,10 @@ export function Review() {
             const mastered = independentEnzymes(m, p.id)
             return (
               <section key={p.id}>
-                <h2>{p.zh}</h2>
+                <h2>
+                  <Glyph id={p.id} />
+                  {p.zh}
+                </h2>
                 <div className="progress-bars">
                   {p.steps.map((t) => (
                     <i key={t.id} className={mastered.has(t.reaction + '.enzyme') ? 'done' : ''} />

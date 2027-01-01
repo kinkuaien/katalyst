@@ -98,7 +98,7 @@ try {
     await mode.selectOption('full')
   }
   assert.equal(await first.inputValue(), '第二步草稿')
-  if (['v0.12.0', 'v0.13.0', 'v0.14.0'].includes(version)) {
+  if (['v0.12.0', 'v0.13.0', 'v0.14.0', 'v0.15.0'].includes(version)) {
     await r.tap('.network-practice')
     const dialog = p.locator('.network-dialog')
     const answer = dialog.locator('.sugar-lab form input').first()

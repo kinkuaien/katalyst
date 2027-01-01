@@ -19,7 +19,10 @@
   min-height: 23px;
 }
 .reaction-meta > :first-child {
-  font-weight: 680;
+  padding: 2px 7px;
+  background: var(--tea);
+  border-radius: 6px;
+  font-weight: 690;
   color: var(--mint);
 }
 .route-info .reaction-details h3 {
@@ -33,11 +36,15 @@
   text-align: center;
   font-size: 16px;
   line-height: 1.42;
-  background: var(--wash);
-  border-radius: 12px;
+  background: var(--reaction-pair);
+  border-radius: 14px;
 }
 .reaction-direction {
   display: flex;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--pane);
   align-items: center;
   color: var(--mint);
 }
@@ -309,7 +316,65 @@
   .map-pool:not(.empty):enabled:hover .pool-name strong {
     text-decoration-color: var(--mint);
   }
-  .atlas .layer-bar button:enabled:hover:before {
-    border-color: var(--stroke);
+}
+
+/* Browser and detailed views use the same inspector affordance. */
+.network-rail[hidden],
+.dedicated-map .route-info[hidden] {
+  display: none;
+}
+.map-head-end .details-toggle,
+.network-frames .details-toggle {
+  min-height: 38px;
+  padding: 0;
+  border-radius: 9px;
+  width: 38px;
+  flex: none;
+  color: var(--muted);
+}
+.details-toggle[aria-expanded='false'] {
+  color: var(--mint);
+  background-color: var(--tea);
+}
+.details-toggle .side-icon {
+  display: block;
+}
+.details-toggle .bottom-icon {
+  display: none;
+}
+@media (max-width: 740px) and (orientation: portrait), (max-width: 510px) {
+  .network-frames .details-toggle .side-icon {
+    display: none;
+  }
+  .network-frames .details-toggle .bottom-icon {
+    display: block;
+  }
+}
+@media (max-width: 800px) and (orientation: portrait) {
+  .map-head-end .details-toggle .side-icon {
+    display: none;
+  }
+  .map-head-end .details-toggle .bottom-icon {
+    display: block;
+  }
+}
+@media (max-width: 650px) {
+  .map-head-end .details-toggle,
+  .network-frames .details-toggle {
+    min-height: 34px;
+    width: 36px;
+  }
+}
+@media (max-width: 395px) {
+  .network-frames:has(.details-toggle) button:not(.details-toggle) svg {
+    display: none;
+  }
+  .map-head-end {
+    gap: 0;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .map-head-end .details-toggle {
+    min-height: 30px;
   }
 }
