@@ -4,20 +4,20 @@
 
 katalyst 用一张可缩放的代谢关系总图连接 55 条通路、669 个学习步骤。点一条反应线就能高亮整条通路。放大后沿箭头读反应，再遮住中间物、酶或辅因子，把带中文名和缩写的卡片拖回原位。浏览、练习、考试和复习均可离线使用。
 
-## 下载 katalyst v0.16.0
+## 下载 katalyst v0.16.1
 
 | 平台或内容 | 下载 | 使用方法 |
 | --- | --- | --- |
-| Android 9 及以上 | [已签名 APK](https://github.com/kinkuaien/katalyst/releases/download/v0.16.0/katalyst.v0.16.0.apk) | 通用包，直接安装 |
-| iPhone 和 iPad | [未签名 IPA](https://github.com/kinkuaien/katalyst/releases/download/v0.16.0/katalyst.v0.16.0.ipa) | iOS 或 iPadOS 16 及以上，arm64，签名后安装 |
-| iPad 的 Swift Playground | [SwiftPM 项目](https://github.com/kinkuaien/katalyst/releases/download/v0.16.0/katalyst.v0.16.0.swiftpm.zip) | 解压，用 Swift Playground 打开 |
-| 电脑离线学习 | [单文件 HTML](https://github.com/kinkuaien/katalyst/releases/download/v0.16.0/katalyst.v0.16.0.html) | 下载后用浏览器打开 |
-| 阅读与打印 | [总图 SVG](https://github.com/kinkuaien/katalyst/releases/download/v0.16.0/katalyst.v0.16.0.svg) · [全部 56 张图](https://github.com/kinkuaien/katalyst/releases/download/v0.16.0/katalyst.v0.16.0.maps.zip) | 图谱包包含总图和 55 张详图 |
-| 完整发行包 | [完整 ZIP](https://github.com/kinkuaien/katalyst/releases/download/v0.16.0/katalyst.v0.16.0.zip) · [校验值](https://github.com/kinkuaien/katalyst/releases/download/v0.16.0/SHA256SUMS) | 含离线网页、安装包、图谱、源码和局域网启动器 |
+| Android 9 及以上 | [已签名 APK](https://github.com/kinkuaien/katalyst/releases/download/v0.16.1/katalyst.v0.16.1.apk) | 通用包，直接安装 |
+| iPhone 和 iPad | [未签名 IPA](https://github.com/kinkuaien/katalyst/releases/download/v0.16.1/katalyst.v0.16.1.ipa) | iOS 或 iPadOS 16 及以上，arm64，签名后安装 |
+| iPad 的 Swift Playground | [SwiftPM 项目](https://github.com/kinkuaien/katalyst/releases/download/v0.16.1/katalyst.v0.16.1.swiftpm.zip) | 解压，用 Swift Playground 打开 |
+| 电脑离线学习 | [单文件 HTML](https://github.com/kinkuaien/katalyst/releases/download/v0.16.1/katalyst.v0.16.1.html) | 下载后用浏览器打开 |
+| 阅读与打印 | [总图 SVG](https://github.com/kinkuaien/katalyst/releases/download/v0.16.1/katalyst.v0.16.1.svg) · [全部 56 张图](https://github.com/kinkuaien/katalyst/releases/download/v0.16.1/katalyst.v0.16.1.maps.zip) | 图谱包包含总图和 55 张详图 |
+| 完整发行包 | [完整 ZIP](https://github.com/kinkuaien/katalyst/releases/download/v0.16.1/katalyst.v0.16.1.zip) · [校验值](https://github.com/kinkuaien/katalyst/releases/download/v0.16.1/SHA256SUMS) | 含离线网页、安装包、图谱、源码和局域网启动器 |
 
 打开即见糖酵解十步图，默认选中第 3 步 PFK-1。左侧「代谢通路」列出全部 55 条路线。点「全程地图」查看 19 个反应如何衔接。
 
-![新版糖酵解主图与反应详情](docs/验收/katalyst%20v0.16.0/主图/katalyst%20v0.16.0.png)
+![新版糖酵解主图与反应详情](docs/验收/katalyst%20v0.16.1/主图/katalyst%20v0.16.1.png)
 
 ## 专注读图与配色
 
@@ -30,7 +30,7 @@ katalyst 用一张可缩放的代谢关系总图连接 55 条通路、669 个学
 
 | 日间 · 糖酵解第 3 步 | 夜间 · 同一反应 |
 | --- | --- |
-| ![浅青底的糖酵解详图](docs/验收/katalyst%20v0.16.0/日间/katalyst%20v0.16.0.png) | ![深蓝灰底的糖酵解详图](docs/验收/katalyst%20v0.16.0/夜间/katalyst%20v0.16.0.png) |
+| ![浅青底的糖酵解详图](docs/验收/katalyst%20v0.16.1/日间/katalyst%20v0.16.1.png) | ![深蓝灰底的糖酵解详图](docs/验收/katalyst%20v0.16.1/夜间/katalyst%20v0.16.1.png) |
 
 ## 代谢通路
 
@@ -58,6 +58,7 @@ katalyst 用一张可缩放的代谢关系总图连接 55 条通路、669 个学
 - 拖动空白处平移，双指或滚轮缩放。用「查看全图」辨认分支与环路，再点「定位当前步骤」返回细节。长路线可用底部的分段菜单跳转。图比视野大时，缩略图中的方框标出当前视野，亮点标出当前反应。点按缩略图可选附近的步骤。
 - 选择「完整重建」，保留底物和反应位置，待答内容在原位遮挡。轮到闭环步骤时，循环起点也可以填入产物。点编号、产物空位或使用下拉菜单跳题，填写后核对，答对的字段会在图上显现。当前步骤依赖尚未填出的产物时，题面只提示来源步骤。切回通路后可继续原草稿。
 - 「拖选」默认开启。平板和电脑在右侧选卡，手机竖屏在图下方选卡。卡片按「酶」「物质」「变化」分类，列出本通路的中文名和已有缩写。可翻页，也可用中文、缩写或别名搜索。没有缩写的条目按原名显示。
+- 手机竖屏下点放大镜，直接在分类栏搜索当前类别。点「收起搜索」返回分类。卡片按答题区可用高度分页，旋转设备时会跟到已点选的卡片。遇到较长的题干、答案或反馈，可在答题区上下滚动，地图位置不动。
 - 例如在糖酵解第 1 步，把「己糖激酶 · HK」和 ATP 变化拖到 01 编号旁，把「6-磷酸葡萄糖 · G6P」拖进下方问号框。也可先点卡片再点空位，或直接放入答题栏。放错可撤回或替换。选好方向和次数后点「核对答案」，最后点选收支数量。
 - 分支反应可先填任意一边。放进图中时会核对每个产物的位置，手填或放入合并的产物栏时顺序不限。一个空位需要同一物质多份时，重复放入同一张卡片，空位会显示已放数量。共用空位优先对应当前步骤。跨步放置会保留前一步的草稿。点「手填」可接着输入。两种方式共用答案，切换不会提前判分。
 - 在遮挡方式菜单中选「局部缺口」练习当前附近三步，或选「只遮酶或过程」「只遮产物」练习单项。少于三步的路线提供完整重建和单项练习。单项和局部草稿与全程分开保存。单项答对不会推迟整步复习，答错会列入复习队列。
@@ -154,15 +155,15 @@ katalyst 用一张可缩放的代谢关系总图连接 55 条通路、669 个学
 
 ## 手机和平板安装
 
-- Android 9 及以上可安装已签名的 [katalyst v0.16.0.apk](https://github.com/kinkuaien/katalyst/releases/download/v0.16.0/katalyst.v0.16.0.apk)。建议先更新 Android System WebView。应用未申请联网权限。
-- iPhone 和 iPad 共用 [katalyst v0.16.0.ipa](https://github.com/kinkuaien/katalyst/releases/download/v0.16.0/katalyst.v0.16.0.ipa)，需 iOS 或 iPadOS 16 及以上。此包未签名，须用适用于设备的证书和描述文件签名后安装。
+- Android 9 及以上可安装已签名的 [katalyst v0.16.1.apk](https://github.com/kinkuaien/katalyst/releases/download/v0.16.1/katalyst.v0.16.1.apk)。建议先更新 Android System WebView。应用未申请联网权限。
+- iPhone 和 iPad 共用 [katalyst v0.16.1.ipa](https://github.com/kinkuaien/katalyst/releases/download/v0.16.1/katalyst.v0.16.1.ipa)，需 iOS 或 iPadOS 16 及以上。此包未签名，须用适用于设备的证书和描述文件签名后安装。
 - 安装后可直接从桌面打开，三段练习均可离线使用。各端进度独立。在设置中确认「已保存」后，点「导出记录」，把 JSON 传到新设备，点「恢复备份」并核对预览。恢复会覆盖目标设备进度，先备份已有记录。
 
 ## 其他使用方式
 
 [打开公网版](https://katalyst-3ff.pages.dev/)。用 Safari 添加到主屏幕，从图标联网打开一次，确认显示「可离线启动」。从局域网版迁移请先导出备份。
 
-1. **离线练习**　把 [katalyst v0.16.0.swiftpm.zip](https://github.com/kinkuaien/katalyst/releases/download/v0.16.0/katalyst.v0.16.0.swiftpm.zip) 传到 iPad，在「文件」中轻点解压，用 Apple 的 Swift Playground 打开里面的 `.swiftpm`，点运行。横屏使用，先确认设置中写着本机离线可用。应用和知识库均在包内。每次从同一份项目进入，可保留本机进度。可参考 [Apple 的运行说明](https://support.apple.com/guide/playgrounds-ipad/itc650868b1f/ipados)。
+1. **离线练习**　把 [katalyst v0.16.1.swiftpm.zip](https://github.com/kinkuaien/katalyst/releases/download/v0.16.1/katalyst.v0.16.1.swiftpm.zip) 传到 iPad，在「文件」中轻点解压，用 Apple 的 Swift Playground 打开里面的 `.swiftpm`，点运行。横屏使用，先确认设置中写着本机离线可用。应用和知识库均在包内。每次从同一份项目进入，可保留本机进度。可参考 [Apple 的运行说明](https://support.apple.com/guide/playgrounds-ipad/itc650868b1f/ipados)。
 2. **局域网试用**　在 Mac 双击版本目录中的 `.command`，保持终端打开。在同一可信网络上，用 iPad 扫描终端二维码，或在 Safari 打开显示的网址，点「设置 → 下载 iPad 离线包」或访问路径 `/ipad` 可下载离线包。需要 Mac 安装 Node.js 22.18 以上版本。用 Control + C 停止服务。该服务只读取应用文件和离线包，不提供学习记录、源码或目录浏览。普通 HTTP 地址需要 Mac 在线才能重新打开。
 3. **主屏幕网页**　将 `web` 内全部文件放到自己管理的 HTTPS 静态站点，在 Safari 打开后添加到主屏幕。用新图标联网启动一次，等待设置中显示「可离线启动」。未显示前不要依赖离线冷启动。
 4. **Mac 单文件**　直接用浏览器打开同名 HTML。浏览器的站点或文件存储规则可能不同。文件位置、新版本、设备或入口改变前，先从设置导出记录。

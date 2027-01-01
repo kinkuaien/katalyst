@@ -47,7 +47,8 @@ type RackProps = Pick<
 >
 export function ChoiceRack({ board: b }: { board: RackProps }) {
   const [filter, query] = useState('')
-  const [page, move] = useState(0)
+  // Keep a card index so rotations can change the page size without losing our place.
+  const [anchor, move] = useState(0)
   const [searching, search] = useState(false)
   const drag = useRef<Drag | null>(null)
   const skip = useRef(false)
@@ -63,10 +64,23 @@ export function ChoiceRack({ board: b }: { board: RackProps }) {
   useLayoutEffect(() => {
     const node = grid.current
     const rail = node?.closest('.route-info,.inspector-body')
-    if (!node || !rail) return
+    const rack = node?.parentElement
+    if (!node || !rail || !rack) return
     const fit = () => {
-      const columns = getComputedStyle(node).gridTemplateColumns.split(' ').length
-      const rows = rail.clientHeight < 224 ? 1 : rail.clientHeight < 300 ? 2 : 3
+      const style = getComputedStyle(node)
+      const columns = style.gridTemplateColumns.split(' ').length
+      let rows = rail.clientHeight < 224 ? 1 : rail.clientHeight < 300 ? 2 : 3
+      const submit = node.closest('.sugar-lab')?.querySelector('form > .primary')
+      if (submit && getComputedStyle(rack).display === 'grid') {
+        // Subtract the surrounding controls, not the current number of results.
+        // Filtering and scrolling must not change how many cards make a page.
+        const end = rail.getBoundingClientRect().top + rail.clientHeight - rail.scrollTop
+        const room = end - submit.getBoundingClientRect().bottom + node.getBoundingClientRect().height
+        // Allow two lines plus an abbreviation and a small bottom inset.
+        const gap = parseFloat(style.rowGap) || 0
+        const row = 54
+        rows = Math.max(1, Math.floor((room - 6 + gap) / (row + gap)))
+      }
       resize(Math.min(6, Math.max(2, columns * rows)))
     }
     fit()
@@ -75,7 +89,7 @@ export function ChoiceRack({ board: b }: { board: RackProps }) {
     return () => observer.disconnect()
   }, [])
   const pages = Math.max(1, Math.ceil(pieces.length / limit))
-  const at = Math.min(page, pages - 1)
+  const at = Math.min(Math.floor(anchor / limit), pages - 1)
   const status = b.selected
     ? '已选 ' + (b.selected.short || b.selected.name) + '，点空位放入'
     : b.armed
@@ -209,8 +223,8 @@ export function ChoiceRack({ board: b }: { board: RackProps }) {
           ref={find}
           className="piece-search"
           name="card-filter"
-          aria-label="搜索卡片名称或缩写"
-          placeholder={'搜索' + names[field] + ' · 中文或缩写'}
+          aria-label={'搜索' + names[field] + '的名称或缩写'}
+          placeholder={brief[field] + ' · 名称或缩写'}
           onKeyDown={(e) => {
             // A search is never a request to check the answers.
             e.stopPropagation()
@@ -226,7 +240,7 @@ export function ChoiceRack({ board: b }: { board: RackProps }) {
         />
       )}
       <div className="piece-grid" ref={grid}>
-        {pieces.slice(at * limit, at * limit + limit).map((p) => (
+        {pieces.slice(at * limit, at * limit + limit).map((p, index) => (
           <button
             key={p.field + p.value}
             type="button"
@@ -244,6 +258,7 @@ export function ChoiceRack({ board: b }: { board: RackProps }) {
                 skip.current = false
                 return
               }
+              move(at * limit + index)
               b.pick(p)
             }}
           >
@@ -261,7 +276,7 @@ export function ChoiceRack({ board: b }: { board: RackProps }) {
         )}
       </div>
       <div className="piece-nav">
-        <button type="button" aria-label="上一页卡片" disabled={!at} onClick={() => move(at - 1)}>
+        <button type="button" aria-label="上一页卡片" disabled={!at} onClick={() => move((at - 1) * limit)}>
           <ChevronLeft size={16} />
         </button>
         <span>
@@ -271,7 +286,7 @@ export function ChoiceRack({ board: b }: { board: RackProps }) {
           type="button"
           aria-label="下一页卡片"
           disabled={at + 1 >= pages}
-          onClick={() => move(at + 1)}
+          onClick={() => move((at + 1) * limit)}
         >
           <ChevronRight size={16} />
         </button>

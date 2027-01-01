@@ -456,6 +456,19 @@
     max-width: 40%;
   }
 }
+@media (max-width: 510px) and (orientation: portrait) and (max-height: 700px) {
+  .study:has(.dedicated-map) .study-tools button {
+    min-height: 42px;
+    gap: 2px;
+  }
+  .dedicated-map .route-heading {
+    padding-block: 0;
+  }
+  .dedicated-map :is(.route-heading, .route-controls, .route-foot) :is(button, select) {
+    min-height: 36px;
+    height: 36px;
+  }
+}
 @media (max-height: 550px) and (orientation: landscape) {
   .dedicated-map .route-explore {
     flex-direction: row;

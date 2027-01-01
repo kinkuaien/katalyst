@@ -426,10 +426,14 @@
     grid-row: 1;
     grid-column: 1;
     align-self: center;
-    margin: 0 0 4px;
+    margin: 0;
     line-height: 1.3;
   }
+  .route-info .sugar-lab[data-drag] progress {
+    margin: 0 0 3px;
+  }
   .sugar-lab[data-drag] .answer-head {
+    margin-bottom: 0;
     grid-column: 2;
     grid-row: 1;
   }
@@ -445,6 +449,34 @@
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 4px;
     margin: 2px 0 3px;
+  }
+  .route-info .piece-rack {
+    margin: 0 0 2px;
+  }
+  .route-info .piece-grid .piece {
+    padding-block: 3px;
+  }
+  .route-info .piece-grid .piece small {
+    line-height: 1.18;
+  }
+  /* On compact maps search takes the category row. Keep the close
+     button and paging visible without pushing the answers down. */
+  @container cards (min-width: 232px) {
+    .route-info .piece-tabs:has([aria-expanded='true']) {
+      justify-content: flex-end;
+    }
+    .route-info .piece-tabs:has([aria-expanded='true']) button[aria-pressed] {
+      display: none;
+    }
+    .route-info .piece-rack .piece-search {
+      grid-row: 1;
+      grid-column: 1;
+      width: calc(100% - 36px);
+      min-height: 34px;
+      height: 34px;
+      margin: 0;
+      z-index: 1;
+    }
   }
   .piece-tabs {
     grid-column: 1;
@@ -524,7 +556,14 @@
 @media (max-width: 740px) and (orientation: portrait), (max-width: 510px) {
   /* Switching between reading and answering must not move the reaction. */
   .network-stage .network-rail {
-    flex-basis: clamp(40%, 45%, 370px);
+    flex-basis: clamp(min(258px, 70%), 48%, 370px);
+  }
+  .network-rail .network-steps {
+    padding-block: 3px;
+  }
+  .network-rail .network-steps :is(.icon, select) {
+    height: 34px;
+    min-height: 34px;
   }
   .network-stage[data-mode='practice'] .network-info.route-info {
     padding-top: 6px;
@@ -532,7 +571,7 @@
 }
 @media (max-width: 800px) and (orientation: portrait) {
   .dedicated-map .route-info {
-    flex-basis: clamp(38%, 42%, 300px);
+    flex-basis: clamp(min(218px, 64%), 44%, 300px);
   }
 }
 @media (max-height: 550px) and (orientation: landscape) {
