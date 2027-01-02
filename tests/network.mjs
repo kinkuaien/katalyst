@@ -242,8 +242,12 @@ async function network(engine) {
       await selectRoute('尿素循环')
       await p.locator('.map-outlet').first().waitFor()
       const follow = async (name) => {
-        const outlet = p.locator('.route-drawing .map-outlet').filter({ hasText: name })
+        // A near-edge caption may wrap between the molecule and “循环”.
+        // Its full title and accessible name must still identify the route.
+        const outlet = p.locator('.route-drawing .map-outlet[title^="' + name + ' · 第 "]')
         const title = await outlet.getAttribute('title')
+        assert.ok((await outlet.getAttribute('aria-label')).startsWith(name + ' · '))
+        assert.equal((await outlet.textContent()).replace(/\s+/g, ''), name + '↗')
         const i = Number(title.match(/第 (\d+) 步/)[1]) - 1
         await outlet.focus()
         await p.keyboard.press('Enter')

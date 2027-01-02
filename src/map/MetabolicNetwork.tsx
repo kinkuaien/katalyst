@@ -1,3 +1,4 @@
+import { sourceLabel } from '../data/lessons'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ReactFlow, ReactFlowProvider, ViewportPortal } from '@xyflow/react'
 import {
@@ -25,7 +26,9 @@ import { MapFullscreen } from './MapFullscreen'
 import { DetailsToggle } from './MapFocus'
 import { ReactionDetails } from './ReactionDetails'
 import { NetworkSurface, NetworkLocator, ZoomLevel } from './NetworkSurface'
-import { masks } from './RouteDrawing'
+import { CarbonBalance, masks } from './RouteDrawing'
+import { PentoseReturn, rearrangement } from './PentoseReturn'
+import { LessonSteps } from './FlowStops'
 import { PracticeMode, SugarLab } from './SugarLab'
 import { useNetworkCamera, type Frame } from './useNetworkCamera'
 
@@ -341,7 +344,7 @@ export function MetabolicNetwork() {
                     key={key}
                     embedded
                     name={key}
-                    pages={route.pages}
+                    pages={sourceLabel(route.name)}
                     sugar={sugar}
                     mode="practice"
                     mapPractice={{ round, kind, origin, inputs, jump, setKind, board }}
@@ -351,10 +354,15 @@ export function MetabolicNetwork() {
                 ) : (
                   <>
                     <ReactionDetails step={step} index={current} />
+                    {map.traceCarbon && <CarbonBalance step={step} />}
+                    {route.name === rearrangement && <PentoseReturn />}
                     <Junctions routeKey={key} ids={[...step.outputs, ...step.inputs]} follow={open} />
                     <details>
                       <summary>读图提示与通路总收支</summary>
                       <p>{map.story}</p>
+                      <p>{sourceLabel(route.name)}</p>
+                      <p>{route.reading.takeaway}</p>
+                      <LessonSteps map={map} current={current} go={jump} />
                       <p>{sugar.net}</p>
                     </details>
                   </>

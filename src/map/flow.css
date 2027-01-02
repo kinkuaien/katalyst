@@ -1,0 +1,402 @@
+/* Molecule outlines always end at their real connection ports. Keep the
+   question footprint fixed even when a second line or a carbon cue disappears. */
+.route-drawing button.map-pool:not(.empty) {
+  background: var(--raised);
+  border-radius: 11px;
+  padding: 2px 5px;
+  gap: 6px;
+}
+.route-drawing .map-pool.highlight:not(.empty) .pool-name::before {
+  content: none;
+}
+.route-drawing .map-pool[data-position='start']:not(.empty),
+.route-drawing .map-pool[data-position='anchor']:not(.empty) {
+  background: var(--honey);
+  box-shadow: inset 0 0 0 1.4px color-mix(in srgb, var(--amber) 35%, transparent);
+}
+.route-drawing .map-pool[data-position='end']:not(.empty) {
+  background: var(--ice);
+  box-shadow: inset 0 0 0 1.4px color-mix(in srgb, var(--blue) 33%, transparent);
+}
+.route-drawing button.map-pool.highlight:not(.empty) {
+  background: var(--wash);
+  box-shadow: inset 0 0 0 2.25px var(--accent);
+}
+.route-drawing button.map-pool.destination.highlight:not(.empty) {
+  background: var(--tea);
+}
+.route-drawing .pool-name {
+  gap: 2px;
+  line-height: 1.12;
+}
+.route-drawing .pool-name > span {
+  font: 560 14px/1.1 var(--font);
+  color: var(--muted);
+}
+.route-drawing .pool-name strong {
+  font-weight: 680;
+  max-width: 100%;
+}
+.route-drawing .map-pool:not(.empty):enabled:hover {
+  box-shadow: inset 0 0 0 2px var(--mint);
+}
+.route-drawing button.map-repeat {
+  border-radius: 50%;
+  font: 16px var(--mono);
+  color: var(--print-ink);
+}
+.route-drawing .map-repeat[data-repeat-active] .gate-number {
+  background: var(--accent);
+  color: var(--on-mint);
+  border-color: var(--accent);
+}
+.route-drawing .gate-caption {
+  line-height: 1.15;
+}
+.route-drawing .gate-caption strong {
+  font-weight: 620;
+}
+.route-drawing.small-scale .gate-number {
+  font-weight: 650;
+  font-size: 19px;
+}
+.route-drawing.small-scale .route-wire {
+  stroke-width: 2.4;
+}
+.route-drawing.small-scale .route-wire.lit {
+  stroke-width: 3.6;
+}
+@media (max-width: 800px) and (orientation: portrait) and (min-height: 736px) {
+  /* A pair exercise needs a two-line enzyme card plus both fields and
+     Submit. Use the same bounds when reading to keep every blank still. */
+  .dedicated-map[data-trace] .route-info {
+    flex-basis: clamp(min(240px, 64%), 30%, 260px);
+  }
+}
+
+.lesson-summary {
+  color: var(--muted);
+  line-height: 1.65;
+  margin: 18px 0 10px;
+  font-size: 14px;
+}
+.lesson-summary h4 {
+  font-size: 13px;
+  color: var(--mint);
+  margin: 0 0 5px;
+  line-height: 1.58;
+}
+.route-info .lesson-summary p {
+  margin: 0;
+}
+.lesson-steps {
+  display: grid;
+}
+.lesson-steps button {
+  min-height: 39px;
+  border-radius: 7px;
+  background: transparent;
+  justify-content: start;
+  color: var(--muted);
+  padding: 6px;
+  font-size: 14px;
+  text-align: left;
+  white-space: normal;
+}
+.lesson-steps button:hover,
+.lesson-steps button[aria-current] {
+  background: var(--wash);
+  color: var(--mint);
+}
+.lesson-steps button span {
+  font: 13px var(--mono);
+  min-width: 54px;
+}
+.dedicated-map[data-overview]
+  .route-drawing
+  :is(.pool-name, .gate-caption, .map-zone span, .carbon, .pool-carbon) {
+  visibility: hidden;
+}
+.dedicated-map[data-overview] .route-drawing .route-wire {
+  stroke-width: var(--overview-line);
+  opacity: 0.68;
+}
+.dedicated-map[data-overview] .route-drawing button.map-pool {
+  box-shadow: none;
+  background-color: color-mix(in srgb, currentColor 28%, var(--paper));
+  border-radius: 16px;
+}
+.dedicated-map[data-overview] .route-drawing .gate-number {
+  font-size: 0;
+  background: currentColor;
+}
+.dedicated-map[data-overview] .route-drawing .active-step .gate-number {
+  background: var(--accent);
+}
+.flow-stops {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+.flow-stops svg {
+  overflow: visible;
+  display: block;
+  max-width: none;
+}
+:is(.atlas-model, .fixed-map) .flow-stops button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 1px;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--stroke);
+  border-radius: 9px;
+  background: var(--pane);
+  color: var(--ink);
+  line-height: 1.15;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  white-space: nowrap;
+}
+.flow-stops button small {
+  margin: 0;
+  font: 11px/1.15 var(--mono);
+  color: var(--mint);
+}
+.flow-stops button strong {
+  font-size: 13px;
+}
+:is(.atlas-model, .fixed-map) .flow-stops button:is([aria-current], :hover, :focus-visible) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-mint);
+}
+.flow-stops button:is([aria-current], :hover, :focus-visible) small {
+  color: inherit;
+}
+
+.route-drawing .map-zone[data-tone] {
+  z-index: -1;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--tint) 41%, transparent);
+}
+.map-zone[data-tone='jade'] {
+  --tint: var(--tea);
+  --shade: var(--mint);
+}
+.map-zone[data-tone='blue'] {
+  --tint: var(--ice);
+  --shade: var(--blue);
+}
+.map-zone[data-tone='amber'] {
+  --tint: var(--honey);
+  --shade: var(--amber);
+}
+.map-zone[data-tone='violet'] {
+  --tint: var(--lilac);
+  --shade: var(--violet);
+}
+.map-zone[data-tone='rose'] {
+  --tint: var(--blush);
+  --shade: var(--rose);
+}
+.route-drawing .map-zone[data-tone] > span {
+  background: var(--tint);
+  color: var(--shade);
+  border-radius: 7px;
+  font-weight: 710;
+}
+.route-drawing .map-zone.matrix-label > span {
+  color: var(--print-key);
+  background: var(--blush);
+}
+
+.map-endnote {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  font-size: 17px;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--print-blue);
+  background: var(--paper);
+  border: 1.5px dashed var(--print-blue);
+  border-radius: 11px;
+}
+.map-endnote > span {
+  font-size: 14px;
+}
+.dedicated-map[data-overview] .extension,
+.dedicated-map[data-overview] .map-endnote,
+.atlas-ground[data-focus] .atlas-place:not([data-current]) :is(.map-endnote, .extension),
+.atlas-place:is([data-labels='pools'], [data-labels='enzymes']) :is(.map-endnote, .extension) {
+  visibility: hidden;
+}
+.small-scale .map-endnote strong {
+  font-size: 21px;
+}
+.small-scale .map-endnote > span {
+  font-size: 17px;
+}
+.route-drawing[data-carbon-trace] .map-pool[data-position='end']:not(.highlight) {
+  background: color-mix(in srgb, var(--blue) 15%, var(--paper));
+  box-shadow: inset 0 0 0 1.7px color-mix(in srgb, var(--blue) 45%, var(--paper));
+}
+.route-drawing .map-summary {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 520;
+  line-height: 1.15;
+  color: var(--muted);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.map-summary strong {
+  font-size: 1.2em;
+  color: var(--mint);
+  letter-spacing: 0.01em;
+}
+.small-scale .map-summary {
+  font-size: 20px;
+}
+.dedicated-map[data-overview] .map-summary,
+.atlas-ground[data-focus] .atlas-place:not([data-current]) .map-summary,
+.atlas-place:is([data-labels='pools'], [data-labels='enzymes']) .map-summary {
+  visibility: hidden;
+}
+
+.lesson-fields {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.lesson-fields :is(rect, circle) {
+  opacity: 0.5;
+}
+.diagram [data-position] .mol-text {
+  position: relative;
+  isolation: isolate;
+}
+.diagram .metabolite[data-position]:not(.reaction-in, .reaction-out, .focus) .mol-text::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -5px -8px;
+  border-radius: 8px;
+  background: var(--field, var(--raised));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--edge, var(--stroke)) 40%, transparent);
+}
+.diagram [data-position='start'],
+.diagram [data-position='anchor'] {
+  --field: var(--honey);
+  --edge: var(--amber);
+}
+.diagram [data-position='end'] {
+  --field: var(--ice);
+  --edge: var(--blue);
+}
+.diagram.compact .metabolite[data-position] .mol-text::before {
+  inset: -4px -7px;
+}
+.diagram .mol-text small {
+  color: var(--muted);
+}
+
+.route-info .balance-reading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 8px 0 6px;
+  margin: 0 0 8px;
+  border-block: 1px solid var(--stroke);
+  color: var(--muted);
+  font-size: 14px;
+}
+.balance-reading b {
+  font-family: var(--mono);
+  color: var(--mint);
+}
+.route-drawing[data-numbers] .pool-name {
+  align-items: center;
+}
+.route-drawing[data-numbers] .pool-name strong {
+  font: 700 27px/1.05 var(--mono);
+}
+.route-drawing[data-numbers] .pool-name > span {
+  font-size: 16px;
+}
+.route-drawing[data-numbers='compact'] .pool-name strong {
+  font-size: 34px;
+}
+.route-drawing[data-numbers='compact'] .pool-name > span {
+  display: none;
+}
+.route-drawing[data-numbers] button.map-pool:not(.empty) {
+  background: var(--atoms-bg, var(--raised));
+  color: var(--atoms-ink, var(--ink));
+}
+.route-drawing [data-atoms='5'] {
+  --atoms-bg: var(--honey);
+  --atoms-ink: var(--amber);
+}
+.route-drawing [data-atoms='3'],
+.route-drawing [data-atoms='6'] {
+  --atoms-bg: var(--ice);
+  --atoms-ink: var(--blue);
+}
+.route-drawing [data-atoms='4'],
+.route-drawing [data-atoms='7'] {
+  --atoms-bg: var(--lilac);
+  --atoms-ink: var(--violet);
+}
+.route-drawing .map-repeat[data-mark='wrong'] .gate-number {
+  color: var(--rose);
+  background: var(--blush);
+  border-color: currentColor;
+}
+
+.flow-stops[data-dense] button strong {
+  font-size: 12px;
+}
+.flow-stops[data-dense] button small {
+  font-size: 10px;
+}
+
+.route-info .pentose-return {
+  margin: 6px 0 10px;
+}
+.pentose-return summary {
+  cursor: pointer;
+  color: var(--mint);
+  font-size: 14px;
+  font-weight: 620;
+  padding: 10px 0;
+}
+.pentose-return svg {
+  width: 100%;
+  height: auto;
+  max-width: 360px;
+  display: block;
+  margin: 0 auto;
+  font-family: var(--font);
+}
+.route-info .pentose-return p {
+  margin: 3px 0 11px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}

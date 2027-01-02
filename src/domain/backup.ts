@@ -1,10 +1,10 @@
 import { drillKey, drillOrder } from './rebuild'
 import { routes } from '../data/routes'
-import { sugars, totals } from '../data/sugars'
+import { molecule, sugars, totals } from '../data/sugars'
 import { z } from 'zod'
 import { data, paths, steps, prompts, program } from './catalog'
 import { defaults } from './session'
-import { fields, verify } from './grading'
+import { clean, fields, verify } from './grading'
 import { minimumCanvasZoom, type Memory, type Session } from './types'
 
 // Use the same validator even when a WebView or the offline server forbids
@@ -127,7 +127,7 @@ const record = z.object({
   format: z.literal(1),
   sugarRounds: z.record(name, reconstruction).optional(),
   mapDrills: z.record(name, reconstruction).optional(),
-  mapViews: z.record(routeName, view.extend({ step: pos.optional() })).optional(),
+  mapViews: z.record(routeName, view.extend({ step: pos.optional(), drawing: pos.optional() })).optional(),
   knowledge: name,
   version: name,
   tab: z.enum(['atlas', 'review']),
@@ -272,6 +272,44 @@ function checkSession(s: Session) {
       err,
     )
 }
+// Only translate known old answers to the corresponding response for the
+// lecture route. Do not teach the grader that the two mechanisms are synonyms.
+// Preserve unanswered fields, wrong attempts and unrelated exam questions.
+function upgradeLectureAnswer(version: string, name: string, index: number, answers: string[]) {
+  const prior = /^katalyst v0\.(\d+)\./.exec(version)
+  if (!prior || +prior[1] >= 18 || !sugars[name].steps[index]) return
+  const step = sugars[name].steps[index]
+  const amp = name === '嘌呤分解 · AMP'
+  if (amp || name === '嘌呤分解 · GMP') {
+    if (index === (amp ? 2 : 1)) {
+      if (['pnp', '嘌呤核苷磷酸化酶'].includes(clean(answers[0]))) answers[0] = step.cat[0]
+      const base = molecule(step.outputs[0])
+      if ([base.zh, base.short, ...base.aliases].some((s) => clean(s) === clean(answers[1])))
+        answers[1] = base.short + ' + ' + molecule(step.outputs[1]).short
+      if (answers[2] === '⇌') answers[2] = '→'
+      if (answers[4] === '磷酸解，生成核糖-1-磷酸') answers[4] = step.flow
+    } else if (index === (amp ? 1 : 2)) {
+      if (answers[4] === '水解脱氨') answers[4] = step.flow
+    } else if (index >= 3) {
+      if (['黄嘌呤氧化还原酶', 'xdh'].includes(clean(answers[0]))) answers[0] = step.cat[0]
+      if (answers[4] === (amp && index === 3 ? '第一次氧化' : '第二个氧化位点')) answers[4] = step.flow
+    }
+    return
+  }
+  // Until v0.17 the last thymine step used CO₂. Other pathways still produce CO₂.
+  if (index !== 2 || name !== '嘧啶分解 · 胸腺嘧啶') return
+  const products = answers[1]
+    .split(/([+＋、;])/)
+    .map((part) =>
+      ['co2', '二氧化碳', 'carbondioxide'].includes(clean(part))
+        ? part.replace(/\S.*\S|\S/u, 'HCO₃⁻')
+        : part,
+    )
+    .join('')
+  if (products.length <= 150) answers[1] = products
+  if (answers[4] === '水解并释放氨与 CO₂') answers[4] = sugars[name].steps[index].flow
+}
+
 export function migrate(raw: unknown): Memory {
   const parsed = schema.safeParse(raw)
   assert(parsed.success, '记录格式不完整，数据没有替换。')
@@ -296,6 +334,7 @@ export function migrate(raw: unknown): Memory {
         ),
       '课件答卷无效。',
     )
+    p.order.forEach((step, j) => upgradeLectureAnswer(m.version, p.name, step, p.answers[j]))
   }
   for (const [key, c] of Object.entries(m.recall ?? {}))
     assert(key === c.name + '#' + c.step && c.step <= sugars[c.name].steps.length, '课件复习记录无效。')
@@ -312,6 +351,9 @@ export function migrate(raw: unknown): Memory {
         r.missed.every((i) => r.order.includes(i)),
       '通路重建记录无效。',
     )
+    upgradeLectureAnswer(m.version, key, r.order[r.index], r.answers)
+    for (const [i, draft] of Object.entries(r.drafts ?? {}))
+      upgradeLectureAnswer(m.version, key, +i, draft.answers)
   }
   for (const [key, r] of Object.entries(m.sugarRounds ?? {})) checkRound(key, r)
   const dedicated = (key: string) => routes.some((r) => r.key === key)

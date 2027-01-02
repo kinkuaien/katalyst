@@ -184,7 +184,7 @@ export type Memory = {
   results?: { name: string; score: number; total: number; at: number; exam: boolean }[]
   coursePositions?: Record<string, { x: number; y: number }[]>
   courseViews?: Record<string, { x: number; y: number; zoom: number }>
-  mapViews?: Record<string, View & { step?: number }>
+  mapViews?: Record<string, View & { step?: number; drawing?: number }>
   mapDrills?: Record<string, SugarRound>
   sugarRounds?: Record<string, SugarRound>
   format: 1

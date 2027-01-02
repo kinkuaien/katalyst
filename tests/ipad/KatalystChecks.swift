@@ -119,6 +119,66 @@ final class KatalystChecks: XCTestCase {
         XCTAssertEqual(focus.frame.midY, before, accuracy: 2)
     }
 
+    /// Use a fresh installation so the course opens on the default map.
+    @MainActor
+    func testPentoseFlow() {
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait
+        let app = XCUIApplication(bundleIdentifier: "app.katalyst.biology")
+        app.launch()
+        defer { app.terminate() }
+
+        func item(_ label: String) -> XCUIElement {
+            app.descendants(matching: .any)
+                .matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
+        }
+        func tap(_ label: String) {
+            let node = item(label)
+            XCTAssertTrue(node.waitForExistence(timeout: 15), label)
+            node.tap()
+        }
+        func capture(_ label: String) {
+            let photo = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            photo.name = label
+            photo.lifetime = .keepAlways
+            add(photo)
+        }
+        XCTAssertTrue(item("开始重建").waitForExistence(timeout: 40))
+        let field = item("搜索通路")
+        if !field.exists { tap("通路导航") }
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("11:55")
+        tap("磷酸戊糖途径 · 非氧化阶段")
+        func verifyStep(_ index: Int) {
+            // WKWebView exposes the inspector's number in separate text runs.
+            // The selector carries the complete number and the substrate.
+            let expected = NSPredicate(format: "value BEGINSWITH %@", "\(index) / 5")
+            let match = XCTNSPredicateExpectation(predicate: expected, object: item("选择步骤"))
+            XCTAssertEqual(XCTWaiter.wait(for: [match], timeout: 10), .completed)
+        }
+        let second = item("第 2 步的另一份")
+        XCTAssertTrue(second.waitForExistence(timeout: 15))
+        let available = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hittable == true"), object: second)
+        XCTAssertEqual(XCTWaiter.wait(for: [available], timeout: 10), .completed)
+        capture("三份五碳糖")
+        second.tap()
+        verifyStep(2)
+        tap("下一步")
+        verifyStep(3)
+        capture("两份木酮糖")
+        tap("地图图层")
+        tap("碳数图")
+        XCTAssertTrue(item("5C × 3").waitForExistence(timeout: 10))
+        tap("全屏看图")
+        XCTAssertTrue(item("退出全屏").waitForExistence(timeout: 10))
+        XCTAssertTrue(second.isHittable)
+        capture("碳数图")
+        tap("退出全屏")
+        verifyStep(3)
+        XCTAssertTrue(item("5C × 3").exists)
+    }
+
     /// Run on a fresh iPhone simulator. A correct accessibility label can still
     /// leave the previous text painted outside the small numbered button.
     @MainActor

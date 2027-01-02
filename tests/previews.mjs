@@ -58,6 +58,46 @@ try {
       await r.tap('.route-entry[data-core="glycolysis"]')
       await page.locator('.diagram').waitFor()
     }
+    const study = async (name, query = name) => {
+      if (!(await page.getByRole('searchbox').isVisible())) await r.click('通路导航')
+      await page.getByRole('searchbox').fill(query)
+      await page.locator('.route-entry').filter({ hasText: name }).first().tap()
+      await page.locator('.fixed-map .map-gate.active-step').waitFor()
+      await r.settle()
+    }
+    const nonOx = '磷酸戊糖途径 · 非氧化阶段'
+    if (width >= 600) {
+      await study('磷酸戊糖途径 · 氧化阶段', '11:54')
+      await save('磷酸戊糖氧化')
+    }
+    await study(nonOx, '11:55')
+    await page.getByLabel('选择步骤', { exact: true }).selectOption('2')
+    if (width >= 600) await save('磷酸戊糖重排')
+    await page.getByLabel('地图图层').selectOption('碳数图')
+    await save(width < 600 ? '手机碳数图' : '碳数图')
+    if (width >= 600) {
+      await page.locator('.pentose-return summary').tap()
+      await page.locator('[data-pentose-return]').first().waitFor()
+      await save('五碳糖再生')
+    }
+    await page.getByLabel('地图图层').selectOption('全部')
+    if (width >= 600) {
+      await study('尿素循环')
+      await r.click('查看全图')
+      await r.click('全屏看图')
+      await page.locator('[data-full-map] .leave-full-map').waitFor()
+      await save('尿素循环')
+      await r.click('退出全屏')
+    } else {
+      await study('进食后的储能')
+      await r.click('查看全图')
+      await page.locator('.flow-stops button').last().waitFor()
+      await save('手机阶段导航')
+    }
+    if (!(await page.getByRole('searchbox').isVisible())) await r.click('通路导航')
+    await page.getByRole('searchbox').fill('糖酵解')
+    await r.tap('.route-entry[data-core="glycolysis"]')
+    await page.locator('.diagram').waitFor()
     await r.tap('.map-tools button[title="代谢关系总图"]')
     await page.locator('.network-sheet').waitFor()
     if (width >= 600) await save('关系总图')

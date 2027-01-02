@@ -12,6 +12,8 @@ import {
   LocateFixed,
   Atom,
 } from 'lucide-react'
+import { PentoseReturn, rearrangement } from './PentoseReturn'
+import { sourceLabel } from '../data/lessons'
 import type { routes } from '../data/routes'
 import { sugars, molecule } from '../data/sugars'
 import { chooseQuestion, mapRound, recordRound } from '../domain/rebuild'
@@ -27,21 +29,23 @@ import { useChoiceBoard } from './useChoiceBoard'
 import { PracticeMode, SugarLab } from './SugarLab'
 import { planFor } from './plans'
 import { arrange } from './plans/geometry'
+import { carbonScale, FlowStops, LessonSteps, readingScale } from './FlowStops'
 import { RouteLocator } from './RouteLocator'
-import { RouteDrawing, layerOptions, masks } from './RouteDrawing'
+import { CarbonBalance, RouteDrawing, layerOptions, masks } from './RouteDrawing'
 import { useRouteCamera, minZoom, maxZoom } from './useRouteCamera'
 
 type Route = (typeof routes)[number]
 export function DedicatedMap({ route, practice }: { route: Route; practice: boolean }) {
   const { m, study, revise, modal, active, go, show } = useApp()
-  const { key, name, pages } = route
+  const { key, name } = route
   const draft = route.full && pending(m, route.full)
   const sugar = sugars[key],
     steps = sugar.steps
   const map = useMemo(() => arrange(planFor(route)), [route])
   const [playing, play] = useState(false)
   const [hidden, hide] = useState(false)
-  const [layer, choose] = useState<string>(layerOptions[0])
+  const [chosen, choose] = useState<string>(layerOptions[0])
+  const layer = chosen === '碳数图' && !map.traceCarbon ? '全部' : chosen
   const origin = m.study?.step ?? 0
   const kind = practice ? m.study?.drill : undefined
   const round = mapRound(m, key, steps.length, origin, kind)
@@ -68,8 +72,14 @@ export function DedicatedMap({ route, practice }: { route: Route; practice: bool
       d.study = { key, mode: 'practice', step, ...(target ? { drill: target } : {}) }
     })
   }
+  const overview = !practice && zoom < (layer === '碳数图' ? carbonScale : readingScale)
+  function changeLayer(next: string) {
+    choose(next)
+    if (next === '碳数图' && zoom < carbonScale) frame(current)
+  }
   function inPlace(i: number) {
     play(false)
+    if (overview) return jump(i)
     if (i === current) return
     hold(i)
     jump(i)
@@ -132,13 +142,20 @@ export function DedicatedMap({ route, practice }: { route: Route; practice: bool
     <main
       className="route-body course dedicated-map"
       data-chosen={board.selected?.field}
+      data-trace={map.traceCarbon || undefined}
+      data-overview={overview || undefined}
       data-mode={practice ? 'practice' : 'explore'}
     >
       <div className="route-heading">
         <h2>{name}</h2>
         <div className="map-head-end">
           <small>
-            {steps.length} 步 · 课件 {pages} 页
+            {steps.length} 步 ·{' '}
+            {route.reading.scope === '主线'
+              ? route.chapter
+              : route.reading.scope === '相关'
+                ? '含补充机制'
+                : '补充学习'}
           </small>
           {route.full && !practice && (
             <button className="return-main" onClick={() => go(route.full!)}>
@@ -214,14 +231,16 @@ export function DedicatedMap({ route, practice }: { route: Route; practice: bool
                 >
                   {playing ? <Pause size={16} /> : <Play size={16} />}
                 </Icon>
-                <select aria-label="地图图层" value={layer} onChange={(e) => choose(e.target.value)}>
+                <select aria-label="地图图层" value={layer} onChange={(e) => changeLayer(e.target.value)}>
                   {layerOptions.map((x) => (
                     <option key={x}>{x}</option>
                   ))}
+                  {map.traceCarbon && <option>碳数图</option>}
                 </select>
                 <Icon
                   label="碳骨架"
-                  aria-pressed={carbon}
+                  disabled={layer === '碳数图'}
+                  aria-pressed={carbon || layer === '碳数图'}
                   className="carbon-switch"
                   onClick={() =>
                     revise((d) => {
@@ -277,15 +296,22 @@ export function DedicatedMap({ route, practice }: { route: Route; practice: bool
                   zoom={zoom}
                   carbon={carbon}
                 />
+                {overview && (
+                  <div style={{ position: 'absolute', left: map.x1, top: map.y1 }}>
+                    <FlowStops map={map} current={current} go={jump} zoom={zoom} {...size} />
+                  </div>
+                )}
               </ViewportPortal>
-              <RouteLocator
-                mistakes={practice ? mask.mistakes : undefined}
-                map={map}
-                current={current}
-                choices={choices}
-                {...size}
-                locate={jump}
-              />
+              {!overview && (
+                <RouteLocator
+                  mistakes={practice ? mask.mistakes : undefined}
+                  map={map}
+                  current={current}
+                  choices={choices}
+                  {...size}
+                  locate={jump}
+                />
+              )}
             </ReactFlow>
           </div>
           <div className="route-foot">
@@ -359,7 +385,7 @@ export function DedicatedMap({ route, practice }: { route: Route; practice: bool
             <SugarLab
               embedded
               name={key}
-              pages={pages}
+              pages={sourceLabel(name)}
               sugar={sugar}
               mode="practice"
               mapPractice={{ round, kind, origin, inputs, jump, setKind, board }}
@@ -369,10 +395,17 @@ export function DedicatedMap({ route, practice }: { route: Route; practice: bool
           ) : (
             <>
               <ReactionDetails step={step} index={current} />
+              {map.traceCarbon && <CarbonBalance step={step} />}
+              {name === rearrangement && <PentoseReturn />}
               <button className="primary" onClick={() => study(key, 'tour', current)}>
                 <Orbit size={17} />
                 观看这一步
               </button>
+              <section className="lesson-summary">
+                <h4>{sourceLabel(name)}</h4>
+                <p>{route.reading.takeaway}</p>
+              </section>
+              <LessonSteps map={map} current={current} go={jump} />
               <Junctions routeKey={key} ids={[...step.outputs, ...step.inputs]} />
               <div className="map-guide">
                 <h4>读图提示</h4>

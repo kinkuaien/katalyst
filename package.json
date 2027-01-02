@@ -1,6 +1,6 @@
 {
   "name": "katalyst",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -29,8 +29,8 @@
     "format": "prettier --write src tests scripts index.html",
     "test:pair": "node --import tsx tests/mapPractice.mjs --pair && node --import tsx tests/mapPractice.mjs --pair --network --choices",
     "test:choices": "node --import tsx tests/mapPractice.mjs --network --choices",
-    "test:ui": "node --import tsx tests/readingUI.mjs && node tests/compactChoices.mjs && node tests/fullscreen.mjs && node --import tsx tests/corrections.mjs",
-    "test:maps": "npm run test:ui && node --import tsx tests/network.mjs && node --import tsx tests/networkFlow.mjs && node --import tsx tests/mapUpgrade.mjs && node --import tsx tests/mapUpgrade.mjs v0.11.0 && node --import tsx tests/mapUpgrade.mjs v0.12.0 && node --import tsx tests/mapUpgrade.mjs v0.13.0 && node --import tsx tests/mapUpgrade.mjs v0.14.0 && node --import tsx tests/mapUpgrade.mjs v0.15.0 && node --import tsx tests/mapUpgrade.mjs v0.16.0 && node --import tsx tests/mapUpgrade.mjs v0.16.1 && node --import tsx tests/networkFocus.mjs && node --import tsx tests/choiceDrag.mjs && node --import tsx tests/appearance.mjs && node --import tsx tests/mapPractice.mjs && node --import tsx tests/mapPractice.mjs --network && node --import tsx tests/mapTouch.mjs"
+    "test:ui": "node --import tsx tests/lectureSheets.mjs && node --import tsx tests/lectureMaps.mjs && node --import tsx tests/readingUI.mjs && node tests/compactChoices.mjs && node tests/fullscreen.mjs && node --import tsx tests/corrections.mjs",
+    "test:maps": "npm run test:ui && node --import tsx tests/network.mjs && node --import tsx tests/networkFlow.mjs && node --import tsx tests/mapUpgrade.mjs && node --import tsx tests/mapUpgrade.mjs v0.11.0 && node --import tsx tests/mapUpgrade.mjs v0.12.0 && node --import tsx tests/mapUpgrade.mjs v0.13.0 && node --import tsx tests/mapUpgrade.mjs v0.14.0 && node --import tsx tests/mapUpgrade.mjs v0.15.0 && node --import tsx tests/mapUpgrade.mjs v0.16.0 && node --import tsx tests/mapUpgrade.mjs v0.16.1 && node --import tsx tests/mapUpgrade.mjs v0.17.0 && node --import tsx tests/networkFocus.mjs && node --import tsx tests/choiceDrag.mjs && node --import tsx tests/appearance.mjs && node --import tsx tests/mapPractice.mjs && node --import tsx tests/mapPractice.mjs --network && node --import tsx tests/mapTouch.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "6.0.0",

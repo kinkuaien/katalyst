@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ArrowLeft, ArrowDown } from 'lucide-react'
+import { sourceLabel } from '../data/lessons'
 import type { routes } from '../data/routes'
 type Route = (typeof routes)[number]
 export function Outline({ route, back }: { route: Route; back: () => void }) {
@@ -31,8 +32,9 @@ export function Outline({ route, back }: { route: Route; back: () => void }) {
       </div>
       <h3>{route.name}</h3>
       <small>
-        {route.location} · 课件第 {route.pages} 页 · {route.steps.length} 步（含补充机制）
+        {route.location} · {sourceLabel(route.name)} · {route.steps.length} 步（含补充机制）
       </small>
+      {!quiz && <p className="lesson-summary">{route.reading.takeaway}</p>}
       {quiz && !done ? (
         <div className="course-card" aria-live="polite">
           <small>
@@ -102,7 +104,6 @@ export function Outline({ route, back }: { route: Route; back: () => void }) {
               </div>
             ))}
           </div>
-          <p>{route.note}</p>
         </>
       )}
     </>

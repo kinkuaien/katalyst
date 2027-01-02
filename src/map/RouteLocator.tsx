@@ -48,6 +48,9 @@ export function RouteLocator({ map, width, height, current, choices, locate, off
     ...map.gates.map((g) => g.box),
     ...map.pools.map((p) => p.box),
     ...map.labels,
+    ...map.continuations.map((c) => c.box),
+    ...map.summaries.map((c) => c.box),
+    ...map.repeats.map((c) => c.box),
     ...map.zones.map((z) => z.tag),
     ...map.notes.map((n) => n?.box),
     ...map.outlets.map((o) => o.box),
@@ -99,9 +102,11 @@ export function RouteLocator({ map, width, height, current, choices, locate, off
     >
       <svg width={tw} height={th} aria-hidden="true">
         <g transform={'translate(' + X(0) + ' ' + Y(0) + ') scale(' + scale + ')'}>
-          {map.lines.map((wire, i) => (
-            <path key={i} d={wire.path} stroke="var(--print-meta)" strokeWidth={1 / scale} fill="none" />
-          ))}
+          {map.lines
+            .filter((l) => !l.reading)
+            .map((wire, i) => (
+              <path key={i} d={wire.path} stroke="var(--print-meta)" strokeWidth={1 / scale} fill="none" />
+            ))}
           {map.pools.map(({ box: b }, i) => (
             <rect
               key={i}

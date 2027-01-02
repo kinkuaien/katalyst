@@ -58,14 +58,14 @@ const controls = new Map<string, string>([
   ['糖原磷酸化酶', ''],
   ['糖原合酶', ''],
   ['磷酸烯醇式丙酮酸羧激酶', ''],
-  ['果糖-1,6-二磷酸酶', '⊣ AMP、F2,6BP'],
+  ['果糖-1,6-二磷酸酶-1', '⊣ AMP、F2,6BP'],
   ['葡萄糖-6-磷酸酶', ''],
   ['肉碱脂酰转移酶I', '⊣ 丙二酰CoA'],
-  ['HMG-CoA合酶', ''],
-  ['氨基甲酰磷酸合成酶I', ''],
-  ['氨基甲酰磷酸合成酶II', ''],
+  ['羟甲基戊二酰辅酶A合酶', ''],
+  ['氨甲酰磷酸合成酶I', '↑ N-乙酰谷氨酸'],
+  ['氨甲酰磷酸合成酶II', ''],
   ['谷氨酰胺磷酸核糖焦磷酸酰胺转移酶', '⊣ 终产物'],
-  ['核糖核苷酸还原酶', '⊣ dATP'],
+  ['核糖核苷酸还原酶', '↑ ATP　⊣ dATP'],
 ])
 export const controlPoint = (s: SugarStep) => controls.get(s.cat[0])
 export const changeType = (flow: string) =>

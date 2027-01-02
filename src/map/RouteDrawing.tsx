@@ -1,3 +1,4 @@
+import { readingScale } from './FlowStops'
 import type { ChoiceBoard } from './useChoiceBoard'
 import type { CSSProperties } from 'react'
 import { useViewportStore } from '@xyflow/react'
@@ -8,9 +9,21 @@ import { pad, useApp } from '../ui/context'
 import { screenPens, controlPoint, changeType, poolMark } from './marks'
 import { Carbon } from './Diagram'
 import { compactOutlet } from './plans/outlets'
-import { printExtent, inkPath, outletPath, type Box, type RouteLayout } from './plans/geometry'
+import { inkPath, outletPath, type Box, type RouteLayout } from './plans/geometry'
 
 export const layerOptions = ['全部', '酶与过程', '辅因子', '只看底物'] as const
+export function CarbonBalance({ step }: { step: SugarStep }) {
+  const atoms = (ids: string[]) => ids.map((id) => molecule(id).carbon + 'C').join(' + ')
+  return (
+    <p className="balance-reading" aria-label="碳数核对">
+      <span>{step.runs > 1 ? '每次' : '碳数'}</span>
+      <b>
+        {atoms(step.inputs)} {step.rev ? '⇌' : '→'} {atoms(step.outputs)}
+      </b>
+      {step.runs > 1 && <span>× {step.runs}</span>}
+    </p>
+  )
+}
 export function term(id: string, lang: Language) {
   const mol = molecule(id)
   return lang === 'en'
@@ -38,7 +51,9 @@ export function masks(map: RouteLayout, name: string, round?: SugarRound, kind?:
     if (step === undefined) return
     const review = feedback[step]?.products
     if (!review) return
-    const parts = review.slots.filter((_, j) => map.gates[step].outputs[j] === pool)
+    const parts = review.slots.filter(
+      (_, j) => map.gates[step].outputs[j] === (map.pools[pool].copyOf ?? pool),
+    )
     const wrong = parts.some((part) => !part.correct)
     return { mark: wrong ? 'wrong' : 'right', text: parts.map((part) => part.value || '未填').join(' + ') }
   })
@@ -46,6 +61,17 @@ export function masks(map: RouteLayout, name: string, round?: SugarRound, kind?:
   return { pending, fields, slots, feedback, products, mistakes }
 }
 const at = (box: Box): CSSProperties => ({ left: box.x, top: box.y, width: box.w, height: box.h })
+
+// Allow for variable-width Latin labels and a second line when the box is
+// narrow. The dimensions of a port never depend on the visibility of a cue.
+const letters = (s: string) =>
+  Array.from(s).reduce((n, c) => n + (/[-. ·,]/.test(c) ? 0.42 : /[ -~]/.test(c) ? 0.72 : 1.02), 0)
+function poolType(s: string, width: number, zoom: number, sub: boolean): CSSProperties {
+  const preferred = Math.min(zoom < 0.44 && !sub ? 30 : 25, Math.max(18.5, 14.5 / zoom))
+  const line = width / letters(s)
+  if (line >= (sub ? 13 : 18) || s.length <= 8) return { fontSize: Math.min(preferred, line) }
+  return { fontSize: Math.max(10.5, Math.min(sub ? 14 : 20, line * 1.72)), textWrap: 'balance' }
+}
 
 // The dedicated drawing uses React Flow coordinates directly. Only the
 // captions at the viewport edge need to update during a pan, never the map.
@@ -118,9 +144,10 @@ export function RouteDrawing({
   const { study } = useApp()
   const palette = highlight ? { ...screenPens, base: 'var(--mint)' } : screenPens
   const compact = zoom < 0.72
+  const numbers = map.traceCarbon && !practice && layer === '碳数图'
+  const extensions = !practice && !numbers && layer !== '只看底物'
   const outlets = practice || compact || layer !== '全部' ? [] : map.outlets
   const { pending, fields, slots, feedback, products } = mask
-  const extents = new Map<Box, ReturnType<typeof printExtent>>()
   const names = map.pools.map((p, i) => {
     const masked = slots[i] !== undefined
     // Masked positions contain no molecule name, tooltip or carbon glyph.
@@ -129,28 +156,35 @@ export function RouteDrawing({
     const short =
       mol &&
       label &&
-      ((!!follow && compact && mol.short.length < label.length) ||
-        (zoom < 0.47 && lang !== 'zh') ||
+      (((!!follow || letters(label) > 10) &&
+        compact &&
+        lang !== 'zh' &&
+        letters(mol.short) < letters(label)) ||
+        (zoom < 0.44 && lang !== 'zh' && mol.short.length < label.length) ||
         label.length > 18 ||
         (lang === 'en' && label.length > 14))
         ? mol.short
         : label
-    const skeleton = mol && carbon && !compact && mol.carbon > 0 && short && short.length < 10
+    const skeleton =
+      mol && carbon && !map.traceCarbon && !compact && mol.carbon > 0 && short && short.length < 9
     const sub =
       mol &&
       lang === 'bi' &&
       mol.short !== short &&
       short &&
-      short.length < 10 &&
+      short.length < 11 &&
       mol.short.length < 20 &&
-      !compact
-
-    if (mol && short)
-      extents.set(
-        p.box,
-        printExtent((p.count > 1 ? p.count + ' × ' : '') + short, sub ? mol.short : '', !!skeleton),
-      )
-    return { mol, label, short, skeleton, sub }
+      (!compact || map.traceCarbon || zoom >= 0.58)
+    const counted = map.traceCarbon && carbon && !practice && p.count > 1
+    const count = !counted && p.count > 1 ? p.count + ' × ' : ''
+    const extra = !practice && carbon && map.traceCarbon && mol?.carbon ? mol.carbon + 'C' : ''
+    const info = [sub && mol?.short, counted ? extra + ' × ' + p.count : extra, !practice && p.hint]
+      .filter(Boolean)
+      .join(' · ')
+    const width = p.box.w - (skeleton ? 53 : 14)
+    const size = short ? poolType(count + short, width, zoom, !!info) : {}
+    const subSize = info ? Math.min(zoom >= 0.83 ? 14.5 : 19, width / letters(info)) : undefined
+    return { mol, label, short, skeleton, info, size, subSize, count }
   })
   const selected = map.gates[active]
   const input = selected?.inputs ?? [],
@@ -165,10 +199,14 @@ export function RouteDrawing({
   return (
     <div
       className={'route-drawing' + (compact ? ' small-scale' : '')}
+      data-carbon-trace={(map.traceCarbon && !practice) || undefined}
+      data-numbers={numbers ? (zoom < readingScale ? 'compact' : 'full') : undefined}
+      data-level={zoom < 0.44 ? 'overview' : compact ? 'compact' : 'full'}
       style={
         {
           width: map.width,
           height: map.height,
+          '--overview-line': Math.max(2.4, 1.35 / zoom) + 'px',
           '--step-hit': Math.max(5, Math.min(16, 22 / zoom - 20)) + 'px',
         } as CSSProperties
       }
@@ -192,6 +230,7 @@ export function RouteDrawing({
           key={i}
           className={'map-zone' + (!practice && /线粒体|基质|内膜/.test(z.title) ? ' matrix-label' : '')}
           style={at(z.box)}
+          data-tone={practice ? undefined : z.tone}
           aria-hidden="true"
         >
           {z.tag && (
@@ -228,7 +267,7 @@ export function RouteDrawing({
         {outlets.map((o) => (
           <path
             key={o.key}
-            d={outletPath(o, extents)}
+            d={outletPath(o)}
             stroke="var(--print-meta)"
             strokeWidth={1.5}
             strokeDasharray="4 4"
@@ -240,7 +279,7 @@ export function RouteDrawing({
             (highlight || line.step === active) && line.kind === 'material' ? (
               <path
                 key={'wash-' + i}
-                d={inkPath(line, extents)}
+                d={inkPath(line)}
                 fill="none"
                 stroke={regulated(line.step) ? palette.key : 'var(--mint)'}
                 strokeWidth={line.step === active ? 12 : 8}
@@ -250,6 +289,7 @@ export function RouteDrawing({
             ) : null,
           )}
         {map.lines.map((line, i) => {
+          if (line.reading && !extensions) return null
           const { step, port, kind } = line
           const selected = step === active
           const concealed = step >= 0 && fields[step][2]
@@ -260,14 +300,20 @@ export function RouteDrawing({
             <path
               key={i}
               className={
-                'route-wire ' + kind + (selected ? ' lit' : '') + (concealed ? ' hidden-direction' : '')
+                'route-wire ' +
+                kind +
+                (line.reading ? ' extension' : '') +
+                (selected ? ' lit' : '') +
+                (concealed ? ' hidden-direction' : '')
               }
               data-mark={wrongDirection ? 'wrong' : undefined}
-              d={inkPath(line, extents)}
+              d={inkPath(line)}
               fill="none"
               stroke={wrongDirection ? 'var(--rose)' : palette[paint]}
               markerEnd={port >= 0 && !concealed ? marker : undefined}
-              markerStart={port < 0 && !concealed && steps[step].rev ? marker : undefined}
+              markerStart={
+                line.reading === 'both' || (port < 0 && !concealed && steps[step].rev) ? marker : undefined
+              }
             />
           )
         })}
@@ -306,6 +352,7 @@ export function RouteDrawing({
       ))}
       {!practice &&
         !compact &&
+        !numbers &&
         map.notes.map(
           (note, i) =>
             note &&
@@ -319,24 +366,38 @@ export function RouteDrawing({
       {map.pools.map((p, i) => {
         const slot = slots[i],
           masked = slot !== undefined
+        const answer = p.copyOf ?? i
         const target = slot ?? next([...p.usedBy, ...p.madeBy])
-        const selected = input.includes(i) || output.includes(i)
+        const selected = input.includes(i) || output.includes(answer)
         const product = products[i]
-        const picked = product?.text || (masked ? board?.preview(slot, 'product', i) : '')
+        const picked = product?.text || (masked ? board?.preview(slot, 'product', answer) : '')
         const title = masked
           ? '第 ' + (slot + 1) + ' 步产物空位'
           : (p.count > 1 ? p.count + ' × ' : '') + term(p.id, lang)
-        const { mol, label, short, skeleton, sub } = names[i]
+        const { mol, label, short, skeleton, info, size, subSize, count } = names[i]
         return (
           <button
             type="button"
             key={i}
             data-pool={i}
+            data-copy={p.copyOf}
+            data-atoms={numbers ? mol?.carbon : undefined}
+            data-position={
+              practice
+                ? undefined
+                : p.anchor
+                  ? 'anchor'
+                  : !p.madeBy.length
+                    ? 'start'
+                    : !p.usedBy.length
+                      ? 'end'
+                      : undefined
+            }
             data-mark={product?.mark}
             data-rack-slot={board && masked ? 'product' : undefined}
             data-rack-step={board ? slot : undefined}
-            data-rack-pool={board && masked ? i : undefined}
-            data-armed={board?.armed?.pool === i || undefined}
+            data-rack-pool={board && masked ? answer : undefined}
+            data-armed={board?.armed?.pool === answer || undefined}
             className={[
               'map-pool',
               !practice ? poolMark(p.id, p.usedBy.length > 1) : '',
@@ -344,7 +405,7 @@ export function RouteDrawing({
               'nodrag',
               masked ? 'empty' : !p.madeBy.length || !p.usedBy.length || p.anchor ? 'boundary' : '',
               selected ? 'highlight' : '',
-              output.includes(i) ? 'destination' : '',
+              output.includes(answer) ? 'destination' : '',
             ].join(' ')}
             aria-label={
               masked
@@ -354,7 +415,7 @@ export function RouteDrawing({
                   title
                 : undefined
             }
-            aria-description={!masked && short !== label ? title : undefined}
+            aria-description={!masked && (numbers || short !== label) ? title : undefined}
             title={title}
             disabled={target === undefined}
             tabIndex={-1}
@@ -378,6 +439,13 @@ export function RouteDrawing({
                   <span className="blank-sign">?</span>
                 )}
               </>
+            ) : numbers && mol ? (
+              <span className="pool-name">
+                <strong>
+                  {mol.carbon}C{p.count > 1 && ' × ' + p.count}
+                </strong>
+                <span>{letters(mol.short) > 9 && p.hint ? p.hint : mol.short}</span>
+              </span>
             ) : (
               mol &&
               short && (
@@ -389,11 +457,11 @@ export function RouteDrawing({
                       <span className="pool-carbon">C{mol.carbon}</span>
                     ))}
                   <span className={'pool-name' + (short.length > 8 ? ' longer' : '')}>
-                    <strong>
-                      {p.count > 1 ? p.count + ' × ' : ''}
+                    <strong style={size}>
+                      {count}
                       {short}
                     </strong>
-                    {sub && <span>{mol.short}</span>}
+                    {info && <span style={{ fontSize: subSize }}>{info}</span>}
                   </span>
                 </>
               )
@@ -401,6 +469,49 @@ export function RouteDrawing({
           </button>
         )
       })}
+      {extensions &&
+        map.continuations.map(({ box, title, via }) => (
+          <span className="map-endnote" key={title} style={at(box)}>
+            <strong>{title}</strong>
+            <span>{via}</span>
+          </span>
+        ))}
+      {!practice &&
+        layer === '全部' &&
+        map.summaries.map(({ box, heading, balance, result }) => (
+          <span className="map-summary" key={heading} style={at(box)}>
+            <span>{heading}</span>
+            <strong>{balance}</strong>
+            <span>{result}</span>
+          </span>
+        ))}
+      {map.repeats.map(({ box, step }) => (
+        <button
+          key={step}
+          type="button"
+          className="map-repeat nopan nodrag"
+          data-repeat-active={step === active || undefined}
+          data-mark={feedback[step]?.wrong[0] ? 'wrong' : undefined}
+          data-rack-step={board && pending.includes(step) ? step : undefined}
+          data-rack-slot={
+            board && pending.includes(step)
+              ? [fields[step][0] && 'enzyme', fields[step][4] && 'flow'].filter(Boolean).join(' ') ||
+                undefined
+              : undefined
+          }
+          aria-label={'第 ' + (step + 1) + ' 步的另一份'}
+          style={at(box)}
+          tabIndex={-1}
+          disabled={practice && !pending.includes(step)}
+          onClick={(e) => {
+            if (board?.tap(e.currentTarget, fields[step][0] && board.tab !== 'flow' ? 'enzyme' : 'flow'))
+              return
+            jump(step)
+          }}
+        >
+          <span className="gate-number">{pad(step + 1)}</span>
+        </button>
+      ))}
       {map.gates.map((gate, i) => {
         const s = steps[i],
           label = map.labels[i],
@@ -450,22 +561,37 @@ export function RouteDrawing({
           s.cat[1] &&
           !hidden[0] &&
           s.cat[1].length < enzyme.length &&
-          (!follow || zoom < 1.35) &&
-          (compact || enzyme.length * 14 > (label?.w ?? 172))
-        const oneLine = secondary && label && (label.h < 40 || compact)
+          (zoom < 1.35 || (!follow && letters(enzyme) * 11 > (label?.w ?? 172))) &&
+          ((compact && letters(enzyme) * 20 > (label?.w ?? 172)) ||
+            letters(enzyme) * 14 > (label?.w ?? 172))
+        // Keep feedback on direction/quantity separate from a corrected enzyme
+        // whenever there is room for both lines on a fitted drawing.
+        const oneLine = secondary && label && (label.h < 40 || zoom < 0.52)
+        const action = !practice && showCat && gate.action
+        const brief = !practice && showCat && !follow && (numbers || zoom < 1.15) && gate.brief
         const caption = oneLine
           ? [wrong[0] && '酶', secondary].filter(Boolean).join('·')
-          : concise
-            ? s.cat[1]
-            : visible
-        const second = oneLine
-          ? ''
-          : secondary ||
-            (showFlow &&
-              showCat &&
-              label &&
-              (follow || (label.h >= 42 && !compact)) &&
-              (chosenFlow || flow))
+          : numbers && gate.action
+            ? gate.action
+            : brief
+              ? brief
+              : concise
+                ? s.cat[1]
+                : visible
+        const second =
+          oneLine || numbers
+            ? ''
+            : secondary ||
+              (showFlow &&
+                showCat &&
+                label &&
+                (follow || (!compact && label.h >= 42) || (map.traceCarbon && label.h >= 40)) &&
+                (chosenFlow ||
+                  (action && !follow
+                    ? compact || flow === '不消耗 ATP'
+                      ? action
+                      : action + ' · ' + flow.replace('需 ', '')
+                    : flow)))
         const color = changeType(flow)
         const firstMark = !!(wrong[0] || oneLine)
         const primaryText = firstMark ? '× ' + caption : caption
@@ -484,10 +610,18 @@ export function RouteDrawing({
           label && v
             ? Math.max(
                 follow ? 5 : 11,
-                Math.min(em, follow && second ? (label.h - 1) / 2.2 : Infinity, (label.w - 2) / weight(v)),
+                Math.min(
+                  em,
+                  secondary && second
+                    ? (label.h - 2) / 2.4
+                    : follow && second
+                      ? (label.h - 1) / 2.2
+                      : Infinity,
+                  (label.w - 2) / weight(v),
+                ),
               )
             : undefined
-        const fontSize = size(primaryText, compact ? 16 : 14)
+        const fontSize = size(primaryText, compact ? 22 : 16.5)
         const style = label
           ? {
               ...at(label),
@@ -519,7 +653,7 @@ export function RouteDrawing({
             style={at(gate.box)}
             title={details}
             aria-label={practice ? accessible : undefined}
-            aria-description={concise ? s.cat[0] : undefined}
+            aria-description={concise || brief ? s.cat[0] : undefined}
             disabled={!open}
             onFocus={(e) => {
               if (current && e.target.matches(':focus-visible')) reveal(gate.box)
@@ -554,7 +688,7 @@ export function RouteDrawing({
                   <span
                     data-mark={secondary ? 'wrong' : undefined}
                     className={color}
-                    style={follow ? { fontSize: size(secondaryText || '', 13) } : undefined}
+                    style={{ fontSize: size(secondaryText || '', compact ? 18 : 14) }}
                   >
                     {secondaryText}
                   </span>

@@ -95,8 +95,8 @@ export function expand(
   const tca = [
     s('oaa accoa', '柠檬酰CoA', '柠檬酸合酶/CS', '形成碳碳键', '先缩合为六碳硫酯。', false, M),
     s('柠檬酰CoA', 'cit', '柠檬酸合酶/CS', '水解硫酯释放 CoA', '水解推动缩合反应。', false, M),
-    s('cit', 'acon', '乌头酸酶/ACO', '脱水', '形成顺式双键。', true, M),
-    s('acon', 'icit', '乌头酸酶/ACO', '重新加水', '羟基换位，形成可被氧化的仲醇。', true, M),
+    s('cit', 'acon', '顺乌头酸酶/ACO/乌头酸酶', '脱水', '形成顺式双键。', true, M),
+    s('acon', 'icit', '顺乌头酸酶/ACO/乌头酸酶', '重新加水', '羟基换位，形成可被氧化的仲醇。', true, M),
     s('icit', '草酰琥珀酸', '异柠檬酸脱氢酶/IDH3', 'NAD⁺ → NADH', '氧化先于脱羧。', false, M),
     s(
       '草酰琥珀酸',
@@ -297,17 +297,17 @@ export function expand(
   const shuttle = '甘油-3-磷酸穿梭'
   add(shuttle, [
     old(shuttle)[0],
-    e('glycerolP', 'dhap 结合型FADH₂', '线粒体甘油-3-磷酸脱氢酶/GPD2', 'FAD 接收电子', 'DHAP 返回胞质侧。'),
-    e('结合型FADH₂', 'qh2', '线粒体甘油-3-磷酸脱氢酶/GPD2', 'Q 得电子', '绕过复合体 I，从泛醌池接入。'),
+    e('glycerolP', 'dhap 结合型FADH₂', old(shuttle)[1].cat.join('/'), 'FAD 接收电子', 'DHAP 返回胞质侧。'),
+    e('结合型FADH₂', 'qh2', old(shuttle)[1].cat.join('/'), 'Q 得电子', '绕过复合体 I，从泛醌池接入。'),
   ])
   const gut = '小肠腔',
     enter = '小肠上皮',
     digest = old('脂质消化与吸收')
   add('脂质消化与吸收', [
     digest[0],
-    s('emul', 'dag 脂肪酸', '胰脂肪酶', '水解第一个外侧酯键', '先释放一份游离脂肪酸。', false, gut),
-    s('dag', 'mag 脂肪酸', '胰脂肪酶', '水解另一外侧酯键', '主要保留 2-单酰甘油。', false, gut),
-    s('mag 脂肪酸', '混合胶束', '胆汁酸盐', '增溶脂解产物', '胶束将脂质送到刷状缘。', false, gut),
+    s('emul', 'dag 脂肪酸', '胰脂肪酶/肠道脂肪酶', '水解第一个外侧酯键', '先释放一份游离脂肪酸。', false, gut),
+    s('dag', 'mag 脂肪酸', '胰脂肪酶/肠道脂肪酶', '水解另一外侧酯键', '主要保留 2-单酰甘油。', false, gut),
+    s('mag 脂肪酸', '混合胶束', '胆汁酸盐/胆盐', '增溶脂解产物', '胶束将脂质送到刷状缘。', false, gut),
     s('混合胶束', 'mag 脂肪酸', '刷状缘摄取', '脂质进入上皮细胞', '胆汁盐留在肠腔。', false, enter),
     s(
       '脂肪酸',
@@ -387,7 +387,7 @@ export function expand(
     s(
       '氨基酸',
       '亚氨基酸 还原型黄素',
-      '氨基酸氧化酶',
+      '氨基酸氧化酶/AAO/DAAO/D-氨基酸氧化酶',
       '黄素接受还原当量',
       '先生成亚氨基酸。',
       false,
@@ -396,7 +396,7 @@ export function expand(
     s(
       '还原型黄素',
       '过氧化氢',
-      '氨基酸氧化酶',
+      '氨基酸氧化酶/AAO/DAAO/D-氨基酸氧化酶',
       '氧接受电子',
       '再生氧化型黄素。',
       false,
@@ -482,7 +482,7 @@ export function expand(
     '转氨汇聚氮，氧化脱氨释放铵并再生 α-酮戊二酸。',
   )
   function cps(urea: boolean) {
-    const cat = urea ? '氨基甲酰磷酸合成酶I/CPS1' : '氨基甲酰磷酸合成酶II/CPS2',
+    const cat = urea ? '氨甲酰磷酸合成酶I/CPS1/CPSI/氨基甲酰磷酸合成酶I/氨甲酰磷酸合成酶Ⅰ' : '氨甲酰磷酸合成酶II/CPS2/CPSII/氨基甲酰磷酸合成酶II/氨甲酰磷酸合成酶Ⅱ',
       place = urea ? M : C
     return [
       s('bc', '羧基磷酸', cat, '第一份 ATP → ADP', '先活化碳酸氢根。', false, place),
@@ -507,7 +507,7 @@ export function expand(
     ]
   }
   const u = old('尿素循环'),
-    ass = '精氨酸代琥珀酸合成酶/ASS1'
+    ass = '精氨代琥珀酸合成酶/ASS1/ASS/精氨酸代琥珀酸合成酶/精氨琥珀酸合成酶'
   add(
     '尿素循环',
     [
@@ -562,7 +562,7 @@ export function expand(
   const amide = s(
     '谷氨酰胺',
     '谷氨酸 氨',
-    '谷氨酰胺酶结构域',
+    '谷氨酰胺酶结构域/谷氨酰胺酶域',
     '酰胺键水解',
     '氨在酶内传递，不必先释放到胞质。',
   )

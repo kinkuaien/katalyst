@@ -159,6 +159,17 @@ function Molecule({ n, compact }: { n: Position; compact: boolean }) {
   return (
     <button
       type="button"
+      data-position={
+        visible && !s
+          ? start
+            ? 'start'
+            : end
+              ? 'end'
+              : n.met === path.anchor
+                ? 'anchor'
+                : 'intermediate'
+          : undefined
+      }
       data-node={visible ? n.key : 'slot-' + n.from}
       data-mark={mark ? (mark.correct ? 'right' : 'wrong') : undefined}
       data-session-slot={answering ? role : undefined}
@@ -452,6 +463,35 @@ export function Diagram({ zoom }: { zoom: number }) {
         { width: layout.w, height: layout.h, '--hit': Math.max(54, 44 / zoom) + 'px' } as CSSProperties
       }
     >
+      {!s && (
+        <svg width={layout.w} height={layout.h} aria-hidden="true" className="lesson-fields">
+          {path.id === 'glycolysis' ? (
+            <>
+              <rect x={10} y={4} width={326} height={460} rx={26} fill="var(--honey)" />
+              <rect x={10} y={472} width={326} height={271} rx={26} fill="var(--ice)" />
+              <rect x={408} y={4} width={342} height={739} rx={26} fill="var(--tea)" />
+              <g textAnchor="middle" fontSize={zoom < 0.6 ? 22 : 17} fontWeight={650}>
+                <text x={48} y={51} fill="var(--amber)">
+                  投入
+                </text>
+                <text x={48} y={505} fill="var(--blue)">
+                  裂解
+                </text>
+                <text x={704} y={364} fill="var(--mint)">
+                  产能
+                </text>
+              </g>
+            </>
+          ) : path.id === 'bridge' ? (
+            <>
+              <rect x={21} y={10} width={758} height={131} rx={22} fill="var(--ice)" />
+              <rect x={27} y={164} width={746} height={534} rx={20} fill="var(--tea)" />
+            </>
+          ) : path.anchor ? (
+            <circle cx={421} cy={443} r={135} fill="var(--tea)" />
+          ) : null}
+        </svg>
+      )}
       {!s && zoom >= 0.6 && path.id === 'glycolysis' && <GlycolysisLinks />}
       {path.id === 'bridge' && <BridgeNotes />}
       {path.anchor && <RingCenter />}

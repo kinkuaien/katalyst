@@ -71,7 +71,7 @@ export function validateMaps(errors: string[]) {
         '画布位置重叠 ' + i,
       )
     }
-    const objects = [...g.pools, ...g.gates]
+    const objects = [...g.pools, ...g.gates, ...g.repeats, ...g.continuations]
     const boxes = objects.map((o) => o.box)
     const connected = new Set([boxes[0]])
     // Signal edges may connect two reaction gates. They never replace a
@@ -82,6 +82,19 @@ export function validateMaps(errors: string[]) {
         if (connected.has(from) || connected.has(to)) connected.add(from).add(to)
     }
     check(connected.size === boxes.length, '有未连接的支路')
+    boxes.push(...g.summaries.map((s) => s.box))
+    for (const pool of g.pools) {
+      if (pool.copyOf === undefined) continue
+      const original = g.pools[pool.copyOf]
+      const step = pool.madeBy[0]
+      check(
+        original.id === pool.id &&
+          original.madeBy.includes(step) &&
+          pool.usedBy.length &&
+          g.repeats.filter((r) => r.step === step).length + 1 === g.steps[step].runs,
+        '分份与计量不符 ' + pool.id,
+      )
+    }
     for (const pool of g.pools)
       if (pool.anchor) check(pool.usedBy.length && pool.madeBy.length, pool.id + ' 缺少再生反应')
     g.gates.forEach((gate, i) => {

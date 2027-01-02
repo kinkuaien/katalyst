@@ -21,8 +21,8 @@ export function canvasLayout(plan: Blueprint) {
     const { madeBy, usedBy } = pools.find(match)!
     return (source && madeBy.length) || !usedBy.length ? madeBy : usedBy
   }
-  for (const { points, kind } of lines) {
-    if (kind === 'material') continue
+  for (const { points, kind, reading } of lines) {
+    if (kind === 'material' || reading) continue
     for (const from of ends(points[0], true))
       for (const to of ends(points.at(-1)!, false)) connect(from, to, kind)
   }

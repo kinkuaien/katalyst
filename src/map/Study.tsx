@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { BookOpen, Map, Orbit, PencilLine, Network, Timer, History } from 'lucide-react'
+import { sourceLabel } from '../data/lessons'
 import { routes } from '../data/routes'
 import { DedicatedMap } from './DedicatedMap'
 import { sugars } from '../data/sugars'
@@ -86,7 +87,7 @@ function Assess({ route, exam }: { route: Route; exam: boolean }) {
           <summary>
             继续旧版重建 · {legacy.index} / {legacy.order.length} 步
           </summary>
-          <Legacy name={name} pages={route.pages} />
+          <Legacy name={name} pages={sourceLabel(route.name)} />
         </details>
       )}
       {results.map((r, i) => (
@@ -122,7 +123,8 @@ function Legacy({ name, pages }: { name: string; pages: string }) {
 export function Study({ children }: { children: ReactNode }) {
   const { m, study } = useApp()
   const route = routes.find((r) => (m.study ? r.key === m.study.key : r.full === m.path))!
-  const { key, pages } = route
+  const { key } = route
+  const pages = sourceLabel(route.name)
   const mode = m.study?.mode ?? 'explore'
   const { path, step } = useApp()
   const coreIndex = Math.max(0, path.steps.indexOf(step))
@@ -162,13 +164,13 @@ export function Study({ children }: { children: ReactNode }) {
           ))}
           <button
             className="references"
-            aria-label={pages + ' 页 · 逐步说明和遮挡自测'}
-            title={pages + ' 页 · 查看逐步说明和遮挡自测'}
+            aria-label={route.reading.short + ' · 逐步说明和遮挡自测'}
+            title={pages + ' · 查看逐步说明和遮挡自测'}
             aria-pressed={mode === 'outline'}
             onClick={() => study(key, 'outline')}
           >
             <BookOpen size={15} />
-            <span className="page-number">{pages} 页</span>
+            <span className="page-number">{route.reading.short}</span>
             <span className="page-label">说明</span>
           </button>
         </nav>
@@ -182,7 +184,7 @@ export function Study({ children }: { children: ReactNode }) {
           <div className="route-heading">
             <h2>{route.name}</h2>
             <small>
-              {route.steps.length} 步 · 课件 {pages} 页
+              {route.steps.length} 步 · {route.reading.short}
             </small>
           </div>
           <div className={'route-scroll ' + mode}>

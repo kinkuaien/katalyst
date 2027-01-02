@@ -1,5 +1,5 @@
 import { sugars } from '../../data/sugars'
-import { carbohydrate, glycolyticRail } from './carbohydrate'
+import { carbohydrate, glycolysisPair } from './carbohydrate'
 import { oxidation } from './oxidation'
 import { lipid, pdh, tca } from './lipid'
 import { nitrogen } from './nitrogen'
@@ -10,14 +10,12 @@ import { drawPlan, type Catalog } from './plan'
 
 export const designs: Catalog = {
   糖酵解(b) {
-    b.story('沿中轴从上向下读。六碳糖裂解后，左侧的磷酸二羟丙酮转成第二份 GAP，两份 GAP 共同进入产能段。')
+    b.story('从左列向下读，投入 2 ATP。底部分出的两种三碳糖汇合为两份 GAP，再沿右列向上读到两份丙酮酸。')
     b.chapter(1, '磷酸化与投入')
     b.chapter(4, '三碳分支与汇合')
     b.chapter(6, '氧化和底物水平磷酸化')
-    b.zone('胞质 · 投入 2 ATP', 'amber', [0, 0], [0, 3])
-    b.zone('三碳分支', 'blue', [-1, 4], [0, 4])
-    b.zone('产能段 · 运行两次', 'jade', [-0.7, 5], [0, 9])
-    glycolyticRail(b)
+    b.reframe()
+    glycolysisPair(b)
   },
   丙酮酸氧化(b) {
     b.story(

@@ -20,6 +20,13 @@ export function respiratory(b: Builder, entry: 'I' | 'II', synthesis = false) {
       [1, 0.5],
     )
   b.run(2, [1, 1], 'dd')
+  b.summary(
+    [-0.05, 1.24],
+    331,
+    '电子传递方向',
+    entry + ' → Q → III → Cyt c → IV',
+    entry === 'I' ? '每对电子转运 10 H⁺' : 'II 不泵质子 · 共转运 6 H⁺',
+  )
   b.zone('Q 循环 · 第一轮', 'violet', [-0.55, 4.46], [0.45, 6.5])
   b.zone('Q 循环 · 第二轮', 'jade', [1.55, 4.46], [2.55, 6.5])
   b.r(
@@ -31,6 +38,7 @@ export function respiratory(b: Builder, entry: 'I' | 'II', synthesis = false) {
     ],
     [-0.05, 3.68],
   )
+  b.caption(4, [-0.31, 3.33], 238)
   b.r(5, [-0.55, 4.46], [-0.55, 5.5])
   b.r(6, [-0.55, 5.5], [1, 7.85], [-0.55, 6.7])
   b.bend(6, 1, [-0.55, 7.85])
@@ -45,6 +53,7 @@ export function respiratory(b: Builder, entry: 'I' | 'II', synthesis = false) {
     ],
     [2.05, 3.68],
   )
+  b.caption(9, [2.31, 3.33], 238)
   b.r(10, [2.55, 4.46], [2.55, 5.5])
   b.r(11, [2.55, 5.5], [1, 7.85], [2.55, 6.7])
   b.bend(11, 1, [2.55, 7.85])
@@ -100,6 +109,8 @@ export const oxidation: Catalog = {
   氧化磷酸化(b) {
     b.story('左侧追踪电子，右侧自下而上读质子回流与 ATP 合成。虚线表示能量耦联，水不转化为 ATP。')
     respiratory(b, 'I', true)
+    b.continuation([3.62, 2.8], [3.62, 1.52], 'ATP 出 · ADP 入', '腺嘌呤核苷酸转位酶')
+    b.inlet([4.7, 4.35], [4.7, 5.8], 'Pi 与 H⁺ 同向入', '磷酸转位酶')
   },
   '甘油-3-磷酸穿梭'(b) {
     b.story('左侧是三碳载体的再生环，右侧把黄素收到的还原当量送入泛醌池。')
@@ -118,6 +129,7 @@ export const oxidation: Catalog = {
     b.bend(2, 1, [0.61, 0])
     b.r(3, [1.19, 1.5], [1.19, 2.65])
     b.anchor([0, 0])
+    b.hint([1.19, 2.65], '进入呼吸链')
   },
   '苹果酸-天冬氨酸穿梭'(b) {
     b.story('左列胞质，右列基质。上桥运入苹果酸，下桥运出天冬氨酸，胞质草酰乙酸在左侧再生。')
@@ -130,5 +142,7 @@ export const oxidation: Catalog = {
     b.r(5, [1.62, 2.6], [0, 2.6])
     b.r(6, [0, 2.6], [0, 1.3])
     b.anchor([0, 1.3])
+    b.hint([0, 0], '送入基质')
+    b.hint([1.62, 2.6], '送回胞质')
   },
 }

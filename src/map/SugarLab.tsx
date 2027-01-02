@@ -240,7 +240,7 @@ export function SugarLab({
                 返回概览
               </button>
               <small>
-                课件 {pages} 页 · 含补充说明 · {saving}
+                {pages} · 含补充说明 · {saving}
               </small>
             </div>
             <h3>{name}</h3>

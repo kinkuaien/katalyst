@@ -91,7 +91,7 @@ copy('README.md', 'README.md')
 copy('CHANGELOG.md', 'CHANGELOG.md')
 // Only the versioned illustrations referenced by the offline README.
 // Other simulator evidence and local study data stay out of the packages.
-const previews = ['主图', '日间', '夜间', '全屏看图', '图上改错']
+const previews = ['主图', '日间', '夜间', '全屏看图', '图上改错', '磷酸戊糖重排', '碳数图']
   .map((mode) => 'docs/验收/' + program + '/' + mode + '/' + program + '.png')
   .filter((file) => read('README.md').includes(file.replaceAll(' ', '%20')))
 for (const file of previews) copy(file, file)

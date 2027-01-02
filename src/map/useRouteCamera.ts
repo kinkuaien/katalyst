@@ -1,3 +1,4 @@
+import { readingScale } from './FlowStops'
 import { observeCanvas } from './observeCanvas'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactFlowInstance, Viewport } from '@xyflow/react'
@@ -13,6 +14,15 @@ export const maxZoom = 3
 function surroundings(map: RouteLayout, step: number) {
   const gate = map.gates[step]
   const boxes = [gate.box, ...[...gate.inputs, ...gate.outputs].map((i) => map.pools[i].box)]
+  // Both physical portions are the same question. A correction or direct
+  // step jump must leave both the original and its duplicate in reach.
+  for (const repeat of map.repeats) {
+    if (repeat.step !== step) continue
+    boxes.push(repeat.box)
+    for (const p of map.pools) {
+      if (p.copyOf !== undefined && gate.outputs.includes(p.copyOf)) boxes.push(p.box)
+    }
+  }
   const label = map.labels[step]
   if (label) boxes.push(label)
   const note = map.notes[step]
@@ -39,7 +49,7 @@ export function framing(map: RouteLayout, w: number, h: number, step?: number, s
   const boxes = surroundings(map, step),
     gate = map.gates[step].box
   let center = measure(boxes)
-  const floor = 0.54
+  const floor = map.repeats.some((r) => r.step === step) ? readingScale : 0.54
   let zoom = scale ?? Math.max(floor, Math.min(w < 440 ? 0.9 : 1, center.z))
   if (!scale) {
     for (let i = step + 1; i < Math.min(map.gates.length, step + 4); i++) {
@@ -69,23 +79,47 @@ export function framing(map: RouteLayout, w: number, h: number, step?: number, s
   }
 }
 
+function readingView(map: RouteLayout, w: number, h: number, index: number, fit: Viewport) {
+  if (fit.zoom >= (map.traceCarbon ? readingScale : 0.58)) return fit
+  // On a short screen show the shared starting pool and its parallel
+  // products together. Vertical space may run out before the next exchange.
+  const widthScale = w / (map.width - map.x1)
+  if (
+    widthScale >= readingScale &&
+    widthScale < 1 &&
+    map.repeats.some(({ step }) =>
+      map.gates[step].inputs.some((input) => map.gates[index].inputs.includes(input)),
+    )
+  )
+    return framing(map, w, h, index, widthScale)
+  return framing(map, w, h, index)
+}
+
 export function useRouteCamera(key: string, map: RouteLayout, index: number, practice: boolean) {
   const { m, revise } = useApp()
   const box = useRef<HTMLDivElement>(null)
   const [flow, setFlow] = useState<ReactFlowInstance>()
   const [zoom, setZoom] = useState(1)
   const [size, setSize] = useState({ width: 0, height: 0 })
-  const saved = m.mapViews?.[key]
+  // An old pixel offset on a redrawn route can point at empty space. Reopen
+  // at the same step once, then preserve subsequent pan/zoom exactly.
+  const stored = m.mapViews?.[key]
+  const drawing = map.drawing
+  const saved = stored?.drawing === drawing ? stored : undefined
   // An explicit jump from a different pathway may target a step far
   // outside the last view. Ordinary reopening still restores that view.
   const last = useRef<View | undefined>(
     !practice && saved?.step !== undefined && saved.step !== index ? undefined : saved,
   )
+  // A search keyboard can leave almost no space for the diagram at mount.
+  // Until the first gesture, compose again for the actual reading surface.
+  const automatic = useRef(!last.current || last.current.h < 140)
   const focus = useRef({ index, practice })
   const save = useCallback(
-    (v: Viewport) => {
+    (v: Viewport, manual = true) => {
       const el = box.current
       if (!el?.clientWidth || !el.clientHeight) return
+      if (manual) automatic.current = false
       const view = {
         x: v.x,
         y: v.y,
@@ -93,6 +127,7 @@ export function useRouteCamera(key: string, map: RouteLayout, index: number, pra
         w: el.clientWidth,
         h: el.clientHeight,
         step: focus.current.index,
+        ...(drawing ? { drawing } : {}),
       }
       last.current = view
       revise((d) => {
@@ -100,7 +135,7 @@ export function useRouteCamera(key: string, map: RouteLayout, index: number, pra
         views[key] = view
       })
     },
-    [key, revise],
+    [key, revise, drawing],
   )
 
   const apply = useCallback(
@@ -108,7 +143,7 @@ export function useRouteCamera(key: string, map: RouteLayout, index: number, pra
       if (!flow) return
       setZoom(v.zoom)
       void flow.setViewport(v)
-      if (persist) save(v)
+      if (persist) save(v, false)
     },
     [flow, save],
   )
@@ -122,14 +157,25 @@ export function useRouteCamera(key: string, map: RouteLayout, index: number, pra
       setSize({ width: w, height: h })
       const prev = last.current
       const fit = framing(map, w, h)
-      const view = prev
-        ? { x: prev.x + (w - prev.w) / 2, y: prev.y + (h - prev.h) / 2, zoom: prev.zoom }
-        : fit.zoom >= 0.74
+      const wasFit = prev && framing(map, prev.w, prev.h)
+      // A full drawing may grow with the reading surface. During a drill
+      // keep the correction and the active blank at the same scale instead.
+      const fitted =
+        !focus.current.practice &&
+        wasFit &&
+        prev &&
+        Math.abs(prev.zoom - wasFit.zoom) < 0.001 &&
+        Math.abs(prev.x - wasFit.x) < 1 &&
+        Math.abs(prev.y - wasFit.y) < 1
+      const initial = !prev || (automatic.current && !focus.current.practice)
+      const view = initial
+        ? readingView(map, w, h, focus.current.index, fit)
+        : fitted
           ? fit
-          : framing(map, w, h, focus.current.index)
+          : { x: prev.x + (w - prev.w) / 2, y: prev.y + (h - prev.h) / 2, zoom: prev.zoom }
       if (prev?.w !== w || prev?.h !== h || !prev) {
         last.current = { ...view, w, h }
-        apply(view, !prev)
+        apply(view, !prev || (initial && prev.h < 140 && h >= 140))
       } else apply(prev, false)
     }
     return observeCanvas(el, resize)
@@ -142,6 +188,7 @@ export function useRouteCamera(key: string, map: RouteLayout, index: number, pra
       const w = el.clientWidth,
         h = el.clientHeight
       if (!w || !h) return
+      if (force || focus.current.practice) automatic.current = false
       const v = flow.getViewport()
       if (i === undefined) {
         apply(framing(map, w, h), true)
@@ -154,8 +201,8 @@ export function useRouteCamera(key: string, map: RouteLayout, index: number, pra
           (b.y - b.h / 2) * v.zoom + v.y >= 4 &&
           (b.y + b.h / 2) * v.zoom + v.y <= h - 4,
       )
-      if (!force && v.zoom >= 0.54 && fits) {
-        save(v)
+      if (!force && v.zoom >= (map.traceCarbon ? readingScale : 0.54) && fits) {
+        save(v, false)
         return
       }
       apply(framing(map, w, h, i, !force && v.zoom > 1.2 ? v.zoom : undefined), true)
@@ -177,7 +224,7 @@ export function useRouteCamera(key: string, map: RouteLayout, index: number, pra
   function hold(i: number) {
     if (!flow) return
     focus.current = { index: i, practice }
-    save(flow.getViewport())
+    save(flow.getViewport(), practice)
   }
   function reveal(b: Box) {
     const area = box.current

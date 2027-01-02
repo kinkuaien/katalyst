@@ -1,7 +1,8 @@
 import { savedRound } from '../domain/rebuild'
 import { useState, useEffect, useRef } from 'react'
+import { matchesPage, sourceLabel } from '../data/lessons'
 import { routes } from '../data/routes'
-import { sugars } from '../data/sugars'
+import { molecule, sugars } from '../data/sugars'
 import { Search, ChevronDown, ListTree } from 'lucide-react'
 import { cardsFor } from '../domain/courseStudy'
 import {
@@ -133,7 +134,11 @@ export function Header() {
   )
 }
 const sections = [...new Set(routes.map((r) => r.chapter))]
-const searchText = routes.map((r) => JSON.stringify([r, sugars[r.key]]).toLowerCase())
+const searchText = routes.map((r) => {
+  const book = sugars[r.key]
+  const terms = [...new Set(book.steps.flatMap((s) => [...s.inputs, ...s.outputs]))].map(molecule)
+  return JSON.stringify([r, book, terms]).toLowerCase()
+})
 function PathList({ expanded }: { expanded: boolean }) {
   const { m, study, show } = useApp()
   const current = routes.find((r) => (m.study ? r.key === m.study.key : r.full === m.path))!
@@ -145,7 +150,14 @@ function PathList({ expanded }: { expanded: boolean }) {
     search('')
   }, [current])
   useEffect(() => {
-    if (query || !expanded) return
+    if (!expanded) return
+    if (query) {
+      // The last studied route can be far down the list. Keep the first
+      // match within reach even while the software keyboard is visible.
+      const pane = root.current?.closest('.nav-dialog .rail-scroll')
+      if (pane) pane.scrollTop = 0
+      return
+    }
     const frame = requestAnimationFrame(() =>
       root.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' }),
     )
@@ -165,10 +177,12 @@ function PathList({ expanded }: { expanded: boolean }) {
   const term = query.trim().toLowerCase()
   const list = routes.filter((r, i) => {
     const [a, b] = r.pages.split('–').map(Number)
-    return !term || searchText[i].includes(term) || (+term >= a && +term <= b)
+    if (!term) return true
+    if (matchesPage(r.name, term) || (+term >= a && +term <= b)) return true
+    return !/^\d+$/.test(term) && searchText[i].includes(term)
   })
   return (
-    <div className="path-tree" ref={root}>
+    <div className="path-tree" ref={root} data-searching={term ? true : undefined}>
       <label className="course-find">
         <Search size={16} />
         <input
@@ -190,7 +204,7 @@ function PathList({ expanded }: { expanded: boolean }) {
       {!list.length && (
         <div className="empty-search">
           <SearchX size={24} />
-          <p>试试通路名、缩写或课件页码</p>
+          <p>试试通路名、缩写，或用 11:55 查第 11 讲第 55 页。</p>
           <button
             onClick={() => {
               search('')
@@ -230,7 +244,7 @@ function PathList({ expanded }: { expanded: boolean }) {
                     className="route-entry path-link"
                     data-core={r.full}
                     key={r.key}
-                    title={r.name + ' · 课件 ' + r.pages + ' 页'}
+                    title={r.name + ' · ' + sourceLabel(r.name)}
                     aria-current={current === r ? 'page' : undefined}
                     onClick={() => {
                       search('')

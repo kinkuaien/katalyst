@@ -17,9 +17,16 @@ export type Pool = {
   madeBy: number[]
   usedBy: number[]
   anchor: boolean
+  // A second physical portion of the same answer. Never a new grading slot.
+  copyOf?: number
+  hint?: string
+  width?: number
 }
 export type Gate = {
   at: Point
+  caption?: { at: Point; width: number; height: number }
+  action?: string
+  brief?: string
   inputs: number[]
   outputs: number[]
 }
@@ -30,6 +37,8 @@ export type Line = {
   port: number
   kind: 'material' | 'carrier' | 'signal' | 'context'
   points: Point[]
+  exchange?: boolean
+  reading?: 'forward' | 'both'
 }
 export type Blueprint = {
   name: string
@@ -37,6 +46,11 @@ export type Blueprint = {
   story: string
   pools: Pool[]
   gates: Gate[]
+  repeats: { at: Point; step: number }[]
+  summaries: { at: Point; width: number; heading: string; balance: string; result: string }[]
+  drawing?: number
+  traceCarbon: boolean
+  continuations: { at: Point; title: string; via: string }[]
   lines: Line[]
   zones: Zone[]
   chapters: { start: number; title: string }[]
@@ -103,6 +117,102 @@ export class Builder {
     const links = source ? pool.usedBy : pool.madeBy
     if (!links.includes(step)) links.push(step)
     return i
+  }
+  // A short reading aid in an empty region. Reserve space before laying out enzyme labels.
+  summary(at: Point, width: number, heading: string, balance: string, result: string) {
+    this.map.summaries.push({ at: this.absolute(at), width, heading, balance, result })
+  }
+  reframe() {
+    this.map.drawing = 18
+  }
+  carbon() {
+    this.reframe()
+    this.map.traceCarbon = true
+  }
+  hint(point: Point, hint: string, count = 1, width?: number) {
+    const pool = this.map.pools[this.lookup(this.absolute(point))]
+    this.check(pool, '缺少标注物质 ' + point)
+    pool.hint = hint
+    if (width) pool.width = width
+    pool.count = Math.max(count, pool.count)
+  }
+  // Show where two equal portions go. The repeated wire and badge are drawn
+  // from the original substrate. The product resolves to the same answer.
+  repeat(n: number, at: Point, target: Point) {
+    const step = this.offset + n - 1
+    const gate = this.map.gates[step]
+    this.check(
+      gate && gate.inputs.length === 1 && gate.outputs.length === 1 && this.ctx.steps[step].runs > 1,
+      '不能拆分这一步 ' + n,
+    )
+    const pivot = this.absolute(at)
+    const end = this.absolute(target)
+    this.check(this.lookup(end) === -1, '重复标注位置已占用 ' + target)
+    const copyOf = gate.outputs[0]
+    const i = this.pool(end, this.map.pools[copyOf].id, step, false, 1)
+    this.map.pools[i].copyOf = copyOf
+    this.map.repeats.push({ at: pivot, step })
+    this.map.lines.push(
+      { step, port: -1, kind: 'material', points: [this.map.pools[gate.inputs[0]].at, pivot] },
+      { step, port: 1, kind: 'material', points: [pivot, end] },
+    )
+  }
+  // The two incoming and outgoing arms of a carbon exchange meet at one
+  // enzyme. Curve each arm to the middle of the corresponding molecule.
+  exchange(n: number) {
+    for (const line of this.map.lines) {
+      if (line.step === this.offset + n - 1) line.exchange = true
+    }
+  }
+  caption(
+    n: number,
+    at: Point,
+    width: number,
+    {
+      action,
+      brief,
+      height = 46,
+    }: {
+      action?: string
+      brief?: string
+      height?: number
+    } = {},
+  ) {
+    const gate = this.map.gates[this.offset + n - 1]
+    this.check(gate, '缺少待标注的反应 ' + n)
+    gate.caption = { at: this.absolute(at), width, height }
+    gate.action = action
+    gate.brief = brief
+  }
+  // Reading extensions can join a pool from another route or show a
+  // destination. They never enter the question order or the saved canvas.
+  private extension(
+    pool: Point,
+    extra: Point,
+    title: string,
+    via: string,
+    direction: 'in' | 'out' | 'both',
+    bends: Point[],
+  ) {
+    const source = this.absolute(pool)
+    const at = this.absolute(extra)
+    this.check(this.lookup(source) >= 0, '延伸支路没有接入物质 ' + pool)
+    this.check(this.lookup(at) < 0, '延伸支路占用题位 ' + extra)
+    this.map.continuations.push({ at, title, via })
+    const viaPoints = bends.map(this.absolute)
+    this.map.lines.push({
+      step: -1,
+      port: 0,
+      kind: 'context',
+      reading: direction === 'both' ? 'both' : 'forward',
+      points: direction === 'in' ? [at, ...viaPoints, source] : [source, ...viaPoints, at],
+    })
+  }
+  continuation(from: Point, to: Point, title: string, via: string, reversible = false, ...bend: Point[]) {
+    this.extension(from, to, title, via, reversible ? 'both' : 'out', bend)
+  }
+  inlet(from: Point, to: Point, title: string, via: string, ...bend: Point[]) {
+    this.extension(to, from, title, via, 'in', bend)
   }
   anchor(point: Point) {
     const pool = this.map.pools[this.lookup(this.absolute(point))]
@@ -180,6 +290,10 @@ export function drawPlan(name: string, steps: SugarStep[], design: Design) {
     story: '',
     pools: [],
     gates: [],
+    repeats: [],
+    summaries: [],
+    traceCarbon: false,
+    continuations: [],
     lines: [],
     zones: [],
     chapters: [],

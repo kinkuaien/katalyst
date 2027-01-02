@@ -6,10 +6,16 @@ import { clean, matchSlots } from '../domain/grading'
 const terms: Record<string, [string, string, number, ...string[]]> = {
   cytr: ['还原型细胞色素 c', 'Cyt c(red)', 0, '还原型细胞色素c', 'Cyt c'],
   gradient: ['质子电化学梯度', 'Δp', 0, '质子梯度', '质子动力势'],
+  // IDs are shared by saved rounds and the free canvas. Keep the former
+  // Chinese forms as valid answers and prefer the wording of lectures 14/16.
+  氨基甲酰天冬氨酸: ['氨甲酰天冬氨酸', 'CAsp', 5, '氨基甲酰天冬氨酸', 'N-氨甲酰天冬氨酸'],
+  氨基甲酰磷酸: ['氨甲酰磷酸', 'CP', 1, '氨基甲酰磷酸', 'Carbamoyl phosphate'],
+  瓜氨酸腺苷酸: ['瓜氨酰腺苷酸','Citrullyl-AMP',0,'瓜氨酸腺苷酸'],
+  精氨酸代琥珀酸: ['精氨代琥珀酸','ArgSuc',10,'精氨酸代琥珀酸','精氨琥珀酸','精氨酸琥珀酸','Argininosuccinate'],
   asp: ['天冬氨酸', 'Asp', 4, 'aspartate'],
-  tag: ['甘油三酯', 'TAG', 3, 'TG'],
+  tag: ['三酰甘油', 'TAG', 3, 'TG', '甘油三酯'],
   emul: ['乳化脂滴', '乳化脂滴', 3],
-  dag: ['甘油二酯', 'DAG', 3, '二酰甘油'],
+  dag: ['二酰甘油', 'DAG', 3, '甘油二酯'],
   mag: ['单酰甘油', 'MAG', 3, '甘油一酯', '2-单酰甘油'],
   cm: ['乳糜微粒', 'CM', 3],
   fa: ['棕榈酸', 'C16', 16],
@@ -22,20 +28,24 @@ const terms: Record<string, [string, string, number, ...string[]]> = {
   acet2: ['乙酰辅酶A', 'Acetyl-CoA', 2, 'AcCoA', '乙酰CoA'],
   aac: ['乙酰乙酰辅酶A', 'AcAc-CoA', 4, '乙酰乙酰CoA'],
   acac: ['乙酰乙酸', 'AcAc', 4],
-  hmg: ['羟甲基戊二酰辅酶A', 'HMG-CoA', 6],
-  bhb: ['β-羟丁酸', 'BHB', 4],
+  hmg: ['羟甲基戊二酰辅酶A', 'HMG-CoA', 6, 'β-羟基-β-甲基戊二酰辅酶A'],
+  bhb: ['D-β-羟丁酸', 'BHB', 4, 'β-羟丁酸', 'D-3-羟丁酸'],
   glycerol: ['甘油', 'Glycerol', 3],
-  glycerolP: ['甘油-3-磷酸', 'Gro3P', 3, '3-磷酸甘油', '甘油磷酸'],
+  glycerolP: ['3-磷酸甘油', 'Gro3P', 3, '甘油-3-磷酸', '甘油磷酸', 'L-3-磷酸甘油'],
   lac: ['乳酸', 'Lac', 3, 'lactate'],
-  bc: ['碳酸氢根', 'HCO₃⁻', 1],
+  bc: ['碳酸氢根', 'HCO₃⁻', 1, 'HCO3', '碳酸氢根离子','Bicarbonate'],
+  β氨基异丁酸: ['β-氨基异丁酸', 'BAIBA', 4, 'β氨基异丁酸'],
+  β丙氨酸: ['β-丙氨酸', 'β-Ala', 3, 'β丙氨酸'],
   pgl: ['6-磷酸葡萄糖酸内酯', '6PGL', 6],
   pg: ['6-磷酸葡萄糖酸', '6PG', 6],
-  ru: ['核酮糖-5-磷酸', 'Ru5P', 5, '5-磷酸核酮糖'],
-  rib: ['核糖-5-磷酸', 'R5P', 5, '5-磷酸核糖'],
-  xu: ['木酮糖-5-磷酸', 'Xu5P', 5, 'X5P', '5-磷酸木酮糖'],
-  sed: ['景天庚酮糖-7-磷酸', 'S7P', 7, '七碳糖磷酸'],
-  ery: ['赤藓糖-4-磷酸', 'E4P', 4],
-  g1: ['葡萄糖-1-磷酸', 'G1P', 6, '1-磷酸葡萄糖'],
+  '3-酮-6-磷酸葡萄糖酸': ['3-酮-6-磷酸葡萄糖酸', '3-酮-6-磷酸葡萄糖酸', 6],
+  ru: ['5-磷酸核酮糖', 'Ru5P', 5, '核酮糖-5-磷酸'],
+  核糖: ['核糖', 'Rib', 5, 'Ribose', 'D-核糖'],
+  rib: ['5-磷酸核糖', 'R5P', 5, '核糖-5-磷酸'],
+  xu: ['5-磷酸木酮糖', 'Xu5P', 5, 'X5P', '木酮糖-5-磷酸'],
+  sed: ['景天庚酮糖-7-磷酸', 'S7P', 7, '七碳糖磷酸', '7-磷酸景天庚酮糖'],
+  ery: ['4-磷酸赤藓糖', 'E4P', 4, '赤藓糖-4-磷酸'],
+  g1: ['1-磷酸葡萄糖', 'G1P', 6, '葡萄糖-1-磷酸'],
   udp: ['UDP-葡萄糖', 'UDPG', 6, 'UDPGlc'],
   primer: ['糖原引物', 'Primer', 6],
   chain: ['延长糖链', 'Chain', 6, '直链糖原'],
@@ -147,7 +157,7 @@ const neo = [
   step(
     'f16bp',
     'f6p',
-    '果糖-1,6-二磷酸酶/FBPase-1/FBP1/果糖二磷酸酶',
+    '果糖-1,6-二磷酸酶-1/FBPase-1/FBP1/果糖二磷酸酶/果糖-1,6-二磷酸酶',
     'H₂O → Pi',
     '水解 C1 磷酸基，绕过 PFK-1。AMP 和果糖-2,6-二磷酸抑制此酶。',
   ),
@@ -163,7 +173,7 @@ const neo = [
   ),
 ]
 const pgm = '磷酸葡萄糖变位酶/PGM/葡萄糖磷酸变位酶'
-const tkt = '转酮酶/TKT/转酮醇酶'
+const tkt = '转酮醇酶/TKT/转酮酶'
 const debranch = '脱支酶/AGL'
 const inMuscle = [...gly, ldh].map((s) => ({ ...s, place: '肌肉 · 胞质' }))
 const blood = (id: string, place: string) =>
@@ -363,7 +373,7 @@ export const sugars: Record<string, Sugar> = {
       step(
         'acyl',
         'enoyl',
-        '脂酰辅酶A脱氢酶/ACAD/脂酰CoA脱氢酶',
+        '脂酰辅酶A脱氢酶/ACAD/脂酰CoA脱氢酶/酰基辅酶A脱氢酶',
         'FAD 接收电子',
         '按棕榈酰辅酶 A 的第一轮追踪。α、β 碳间形成反式双键，电子经 ETF 进入泛醌池。',
         false,
@@ -381,7 +391,7 @@ export const sugars: Record<string, Sugar> = {
       step(
         'hydro',
         'keto',
-        'L-β-羟脂酰辅酶A脱氢酶/HADH/β-羟脂酰辅酶A脱氢酶',
+        'β-羟脂酰辅酶A脱氢酶/HADH/L-β-羟脂酰辅酶A脱氢酶',
         'NAD⁺ → NADH + H⁺',
         '氧化羟基得到 β 酮基。',
         true,
@@ -390,7 +400,7 @@ export const sugars: Record<string, Sugar> = {
       step(
         'keto',
         'accoa c14',
-        '硫解酶/β-酮硫解酶/ACAA2',
+        '硫解酶/β-酮硫解酶/ACAA2/酰基辅酶A乙酰基转移酶/脂酰辅酶A乙酰基转移酶',
         'CoA 参与硫解',
         '在 α、β 碳之间断裂。十四碳链继续下一轮，最后四碳裂成两份乙酰辅酶 A。',
         true,
@@ -413,7 +423,7 @@ export const sugars: Record<string, Sugar> = {
       step(
         'aac accoa',
         'hmg',
-        'HMG-CoA合酶/HMGCS2/HMG-CoA合成酶',
+        '羟甲基戊二酰辅酶A合酶/HMGCS2/HMG-CoA合酶/HMG-CoA合成酶',
         '消耗水，释放 CoA',
         '再接一份乙酰基，线粒体 HMG-CoA 合酶是关键酶。',
         false,
@@ -422,7 +432,7 @@ export const sugars: Record<string, Sugar> = {
       step(
         'hmg',
         'acac accoa',
-        'HMG-CoA裂解酶/HMGCL',
+        '羟甲基戊二酰辅酶A裂解酶/HMGCL/HMG-CoA裂解酶',
         '释放乙酰辅酶 A',
         '六碳裂成四碳和二碳。乙酰乙酸也可自发脱羧产生丙酮。',
         false,
@@ -431,7 +441,7 @@ export const sugars: Record<string, Sugar> = {
       step(
         'acac',
         'bhb',
-        'β-羟丁酸脱氢酶/BDH1',
+        'D-β-羟丁酸脱氢酶/BDH1/β-羟丁酸脱氢酶',
         'NADH + H⁺ → NAD⁺',
         'NADH 较高时有利于形成 β-羟丁酸。',
         true,
@@ -445,7 +455,7 @@ export const sugars: Record<string, Sugar> = {
       step(
         'bhb',
         'acac',
-        'β-羟丁酸脱氢酶/BDH1',
+        'D-β-羟丁酸脱氢酶/BDH1/β-羟丁酸脱氢酶',
         'NAD⁺ → NADH + H⁺',
         '在肝外组织将 β-羟丁酸氧化为乙酰乙酸。',
         true,
@@ -508,7 +518,7 @@ export const sugars: Record<string, Sugar> = {
       step(
         'dhap',
         'glycerolP',
-        '胞质甘油-3-磷酸脱氢酶/GPD1/甘油-3-磷酸脱氢酶',
+        '胞质3-磷酸甘油脱氢酶/GPD1/胞质的3-磷酸甘油脱氢酶/胞质甘油-3-磷酸脱氢酶/3-磷酸甘油脱氢酶/甘油-3-磷酸脱氢酶',
         'NADH → NAD⁺',
         '把胞质 NADH 的还原当量交给 DHAP。',
         true,
@@ -516,7 +526,7 @@ export const sugars: Record<string, Sugar> = {
       step(
         'glycerolP',
         'dhap',
-        '线粒体甘油-3-磷酸脱氢酶/GPD2/甘油-3-磷酸脱氢酶',
+        '线粒体3-磷酸甘油脱氢酶/GPD2/线粒体甘油-3-磷酸脱氢酶/3-磷酸甘油脱氢酶/甘油-3-磷酸脱氢酶',
         '经 FAD 将 Q 还原为 QH₂',
         '再生 DHAP，电子经泛醌进入复合体 III，绕过复合体 I。',
         false,
@@ -603,17 +613,17 @@ export const sugars: Record<string, Sugar> = {
       step(
         'ru',
         'rib',
-        '核糖-5-磷酸异构酶/RPI/RPIA/磷酸戊糖异构酶',
+        '5-磷酸核糖异构酶/RPI/RPIA/磷酸戊糖异构酶/核糖-5-磷酸异构酶',
         '不消耗 ATP',
-        '三份 Ru5P 中一份由酮糖变醛糖。',
+        '三份五碳糖中，一份变为 5-磷酸核糖。它也可以用于合成核苷酸。',
         true,
       ),
       step(
         'ru',
         'xu',
-        '核酮糖-5-磷酸差向异构酶/RPE/磷酸戊糖差向异构酶',
+        '5-磷酸核酮糖差向异构酶/RPE/磷酸戊糖差向异构酶/核酮糖-5-磷酸差向异构酶',
         '不消耗 ATP',
-        '另两份在 C3 差向异构化，第二份 Xu5P 留到最后。',
+        '另两份在 C3 发生差向异构化。右边一份参与第 3 步，左边一份留到第 5 步。',
         true,
         '胞质',
         2,
@@ -622,7 +632,7 @@ export const sugars: Record<string, Sugar> = {
       step(
         'sed gap',
         'f6p ery',
-        '转醛酶/TAL/TALDO1/转醛醇酶',
+        '转醛醇酶/TAL/TALDO1/转醛酶',
         '不消耗 ATP',
         '转移三碳，7 + 3 = 6 + 4。第一份 F6P 离开。',
         true,
@@ -704,14 +714,14 @@ export const sugars: Record<string, Sugar> = {
         'glycerolP',
         '甘油激酶/GK',
         'ATP → ADP',
-        '肝内甘油激酶把甘油活化为甘油-3-磷酸。',
+        '肝内甘油激酶把甘油转化为 3-磷酸甘油。',
         false,
         '肝 · 胞质',
       ),
       step(
         'glycerolP',
         'dhap',
-        '甘油-3-磷酸脱氢酶/GPD1/磷酸甘油脱氢酶',
+        '3-磷酸甘油脱氢酶/GPD1/甘油-3-磷酸脱氢酶/磷酸甘油脱氢酶',
         'NAD⁺ → NADH + H⁺',
         '胞质酶用 NAD⁺ 接收电子，所得 DHAP 可接入糖异生或糖酵解。',
         true,

@@ -148,16 +148,29 @@ async function checkOutlet(browser, width) {
   const caption = outlet.locator('.outlet-caption')
   assert.match(await outlet.getAttribute('aria-label'), /磷酸戊糖 · 氧化/)
   const map = await rect(page, '.fixed-map')
+  // The folded glycolysis drawing leaves room for two lines even at 320.
+  assert.match(await caption.innerText(), /磷酸戊糖\n氧化/)
+  if (width <= 360) {
+    const b = await caption.boundingBox()
+    const zoom = await caption.evaluate((el) => el.getBoundingClientRect().width / el.offsetWidth)
+    const x = map.x + 18,
+      y = map.y + 14
+    const end = map.x + map.width - (width === 320 ? -18 : 49) * zoom
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x + end - b.x, y, { steps: 9 })
+    await page.mouse.up()
+    await settleLayout(page)
+  }
   if (width === 320) {
     // Keyboard focus still brings a completely offscreen link into view.
+    assert.equal(await caption.isVisible(), false)
     await page.keyboard.press('Tab')
     await outlet.focus()
     await settleLayout(page)
     assert.match(await caption.innerText(), /磷酸戊糖 · 氧化/)
   } else if (width === 360) {
     assert.equal((await caption.innerText()).trim(), '↗')
-  } else {
-    assert.match(await caption.innerText(), /磷酸戊糖\n氧化/)
   }
   const b = await caption.boundingBox()
   assert.ok(b && b.x > map.x && b.x + b.width < map.x + map.width)

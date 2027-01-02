@@ -1,3 +1,4 @@
+import { lessons } from './lessons'
 import { lessonKey, molecule, sugars } from './sugars'
 const label = (ids: string[]) => ids.map((id) => molecule(id).zh).join(' + ')
 type Entry = [string, string, string, string, string, string?]
@@ -45,14 +46,14 @@ const chapters: Record<string, Entry[]> = {
       '磷酸戊糖途径 · 氧化阶段',
       '668–681',
       '胞质',
-      '葡萄糖-6-磷酸|葡萄糖-6-磷酸脱氢酶，产生 NADPH|6-磷酸葡萄糖酸内酯|内酯酶水解|6-磷酸葡萄糖酸|氧化脱羧，产生 NADPH 和 CO₂|核酮糖-5-磷酸',
+      '6-磷酸葡萄糖|葡萄糖-6-磷酸脱氢酶，产生 NADPH|6-磷酸葡萄糖酸内酯|内酯酶水解|6-磷酸葡萄糖酸|氧化脱羧，产生 NADPH 和 CO₂|5-磷酸核酮糖',
       '每份六碳糖产生两份 NADPH。注意是 NADPH，不是 NADH。',
     ],
     [
       '磷酸戊糖途径 · 非氧化阶段',
       '668–681',
       '胞质',
-      '三份核酮糖-5-磷酸|异构化和差向异构化|一份核糖-5-磷酸 + 两份木酮糖-5-磷酸|转酮酶转移两个碳，留一份木酮糖备用|七碳糖磷酸 + GAP|转醛酶转移三个碳|果糖-6-磷酸 + 赤藓糖-4-磷酸|后者与备用木酮糖磷酸经转酮酶反应|合计两份果糖-6-磷酸 + 一份 GAP',
+      '三份 5-磷酸核酮糖|异构化和差向异构化|一份 5-磷酸核糖 + 两份 5-磷酸木酮糖|转酮醇酶转移两个碳|景天庚酮糖-7-磷酸 + GAP|转醛醇酶转移三个碳|6-磷酸果糖 + 4-磷酸赤藓糖|后者与备用的 5-磷酸木酮糖经转酮醇酶反应|合计两份 6-磷酸果糖 + 一份 GAP',
       '转移顺序是二、三、二。总碳数为 15，可接回糖酵解。',
     ],
     [
@@ -290,15 +291,15 @@ const chapters: Record<string, Entry[]> = {
     [
       '嘌呤分解 · AMP',
       '1059–1066',
-      '人体',
-      'AMP|脱磷酸|腺苷|脱氨|肌苷|磷酸解|次黄嘌呤|黄嘌呤氧化还原酶|黄嘌呤|再次氧化|尿酸',
+      '核苷水解路线',
+      'AMP|脱磷酸|腺苷|脱氨|肌苷|核苷水解|次黄嘌呤 + 核糖|黄嘌呤氧化酶|黄嘌呤|再次氧化|尿酸',
       'AMP 也可先脱氨为 IMP，再生成肌苷。',
     ],
     [
       '嘌呤分解 · GMP',
       '1059–1066',
-      '人体',
-      'GMP|脱磷酸|鸟苷|磷酸解|鸟嘌呤|鸟嘌呤脱氨酶|黄嘌呤|氧化|尿酸',
+      '核苷水解路线',
+      'GMP|脱磷酸|鸟苷|核苷水解|鸟嘌呤 + 核糖|鸟嘌呤脱氨酶|黄嘌呤|氧化|尿酸',
       '两支在黄嘌呤处汇合。',
     ],
     [
@@ -333,7 +334,7 @@ const chapters: Record<string, Entry[]> = {
       '嘧啶分解 · 胸腺嘧啶',
       '1082–1085',
       '肝等组织',
-      '胸腺嘧啶|还原|二氢胸腺嘧啶|开环再水解|β-氨基异丁酸 + 氨 + CO₂',
+      '胸腺嘧啶|还原|二氢胸腺嘧啶|开环再水解|β-氨基异丁酸 + NH₄⁺ + HCO₃⁻',
       '与尿嘧啶相比多一个甲基，分解产物也多一个碳。',
     ],
   ],
@@ -417,6 +418,7 @@ export const routes = Object.entries(chapters).flatMap(([chapter, entries]) =>
       note: x.note,
       rev: x.rev,
     }))
-    return { chapter, name, key, pages, location, start: steps[0].from, steps, note, full, keywords: chain }
+    // Retain the former web-course page ranges as search aliases only.
+    return { chapter, name, key, pages, reading: lessons[name], location, start: steps[0].from, steps, note, full, keywords: chain }
   }),
 )

@@ -64,7 +64,7 @@ test('55 条通路的每个空位都能用本通路的卡片复原，包括环�
     })
     assert.deepEqual(blank.answers, ['', '', '', '', ''])
   }
-  assert.deepEqual([routes.length, steps, multi, repeated], [55, 669, 121, 8])
+  assert.deepEqual([routes.length, steps, multi, repeated], [55, 669, 123, 8])
 })
 
 test('缩写检索、带电荷物质、分支替换和跨步骤草稿保持独立', () => {

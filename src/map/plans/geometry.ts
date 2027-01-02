@@ -55,6 +55,28 @@ function rounded(points: Point[]) {
   }
   return path + 'L' + coord(points[points.length - 1])
 }
+// Sample the actual curve for collision checks as well as for the preview,
+// export and interactive drawing. An extended arm may start with a straight run.
+function exchange(points: Point[], input: boolean) {
+  const route = input ? points.slice().reverse() : points.slice()
+  const [x, y] = route[0],
+    [u, v] = route[1]
+  const sign = Math.sign(v - y)
+  // Leave the step along a fork, then turn toward the centre of the
+  // molecule. The last segment hits the long edge at a right angle.
+  const end = v - (route.length === 2 ? 35 * sign : 0)
+  const start = y + 16 * sign
+  const branch = x + 8 * Math.sign(u - x)
+  const curve = Array.from({ length: 17 }, (_, i): Point => {
+    const t = i / 16
+    const d = t * t * (3 - 2 * t)
+    const rise = t + 0.73 * t * (1 - t) * (1 - 2 * t)
+    return [branch + (u - branch) * d, start + (end - start) * rise]
+  })
+  curve.push([u, end + sign * 1.5])
+  curve.push(...route.slice(2))
+  return input ? curve.reverse() : curve
+}
 export function arrange(plan: Blueprint) {
   const all = [...plan.zones.flatMap((z) => [z.start, z.end]), ...plan.lines.flatMap((l) => l.points)]
   const left = Math.min(...all.map((p) => p[0])),
@@ -69,16 +91,27 @@ export function arrange(plan: Blueprint) {
     objects.set(pointKey(p), box)
     return box
   }
-  const pools = plan.pools.map((pool) => ({ ...pool, box: register(pool.at, poolWidth, poolHeight) }))
+  const pools = plan.pools.map((pool) => ({
+    ...pool,
+    box: register(pool.at, pool.width ?? poolWidth, poolHeight),
+  }))
   const gates = plan.gates.map((g) => ({ ...g, box: register(g.at, gateSize, gateSize) }))
+  const repeats = plan.repeats.map((g) => ({ ...g, box: register(g.at, gateSize, gateSize) }))
+  const continuations = plan.continuations.map((z) => ({ ...z, box: register(z.at, 202, 60) }))
   const lines = plan.lines.map((l) => {
     const raw = l.points.map(project)
     const from = objects.get(pointKey(l.points[0]))!,
       to = objects.get(pointKey(l.points.at(-1)!))!
-    const points = [cut(raw[0], raw[1], from), ...raw.slice(1, -1), cut(raw.at(-1)!, raw.at(-2)!, to)]
+    const cutLine = [cut(raw[0], raw[1], from), ...raw.slice(1, -1), cut(raw.at(-1)!, raw.at(-2)!, to)]
+    const points = l.exchange ? exchange(raw, l.port < 0) : cutLine
+    if (l.exchange && raw.length > 2) {
+      if (l.port < 0) points[0] = cutLine[0]
+      else points[points.length - 1] = cutLine.at(-1)!
+    }
     return { ...l, from, to, points, path: rounded(points) }
   })
-  const occupied = [...objects.values()]
+  const summaries = plan.summaries.map((z) => ({ ...z, box: rect(project(z.at), z.width, 119) }))
+  const occupied = [...objects.values(), ...summaries.map((s) => s.box)]
   function reserve(choices: Box[]) {
     const found = choices.find(
       (b) => !occupied.some((a) => overlap(a, b, 7)) && !lines.some((l) => crosses(l.points, b, 5)),
@@ -101,7 +134,8 @@ export function arrange(plan: Blueprint) {
     )
     return { ...z, box, tag }
   })
-  const labels = gates.map(({ box: { x, y } }) => {
+  const labels = gates.map(({ box: { x, y }, caption }) => {
+    if (caption) return reserve([rect(project(caption.at), caption.width, caption.height)])
     const choices: Box[] = []
     for (const w of [172, 136, 98, 74]) {
       const h = w >= 136 ? 44 : 35
@@ -344,6 +378,9 @@ export function arrange(plan: Blueprint) {
     ...plan,
     pools,
     gates,
+    repeats,
+    continuations,
+    summaries,
     lines,
     zones,
     labels,
@@ -358,24 +395,14 @@ export function arrange(plan: Blueprint) {
 }
 export type RouteLayout = ReturnType<typeof arrange>
 
-// The reserved area is also the touch target. Only extend ink inside that
-// area. A concealed label always uses the full, uniform blank instead.
-export function printExtent(full: string, sub: string, glyph = false) {
-  const span = (s: string, em: number) =>
-    Array.from(s).reduce((n, c) => n + (/[ -~]/.test(c) ? 0.7 : 1.025) * em, 0)
-  const width = Math.max(span(full, 19.5), span(sub, 15.5)) + (glyph ? 42 : 0)
-  return { w: Math.min(poolWidth, Math.max(38, width + 12)), h: sub || width > 162 ? 56 : glyph ? 42 : 34 }
+// The plate and the mask occupy the same area. A zoomed-out network
+// thumbnail can optionally shorten its ports to the miniature text.
+export function outletPath({ pool, side, end }: RouteLayout['outlets'][number]) {
+  return 'M' + (pool.x + side * (pool.w / 2 + 5)) + ' ' + pool.y + 'H' + end
 }
-export function outletPath(
-  { pool, side, end }: RouteLayout['outlets'][number],
-  extents: Map<Box, Pick<Box, 'w' | 'h'>>,
-) {
-  const w = extents.get(pool)?.w ?? pool.w
-  return 'M' + (pool.x + side * (w / 2 + 5)) + ' ' + pool.y + 'H' + end
-}
-export function inkPath(line: RouteLayout['lines'][number], extents: Map<Box, Pick<Box, 'w' | 'h'>>) {
+export function inkPath(line: RouteLayout['lines'][number], extents?: Map<Box, Pick<Box, 'w' | 'h'>>) {
   function end(b: Box, p: Point): Point {
-    const extent = extents.get(b)
+    const extent = extents?.get(b)
     const x = p[0] - b.x,
       y = p[1] - b.y
     if (b.w === gateSize) return [b.x + (16 * x) / Math.hypot(x, y), b.y + (16 * y) / Math.hypot(x, y)]

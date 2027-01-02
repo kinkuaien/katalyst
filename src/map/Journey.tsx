@@ -1,3 +1,4 @@
+import { sourceLabel } from '../data/lessons'
 import { Stage3D } from './Stage3D'
 import { CarbonScene } from './CarbonScene'
 import { SugarLab } from './SugarLab'
@@ -79,7 +80,7 @@ export function Journey() {
         <SugarLab
           name={extra}
           sugar={sugars[extra]}
-          pages={routes.find((r) => r.name === baseName(extra))!.pages}
+          pages={sourceLabel(baseName(extra))}
           mode={mode}
           switchMode={switchMode}
           back={() => open('')}

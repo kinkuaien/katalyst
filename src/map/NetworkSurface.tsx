@@ -14,6 +14,7 @@ import {
 import { NetworkPage } from './NetworkPage'
 import { paperScale } from './networkReading'
 import { masks, RouteDrawing } from './RouteDrawing'
+import { FlowStops } from './FlowStops'
 import { RouteLocator } from './RouteLocator'
 import { screenInk as ink, poolMark } from './marks'
 import { inkPath, type Box } from './plans/geometry'
@@ -48,6 +49,7 @@ const Sketch = memo(function Sketch({
   a,
   practice,
   density,
+  stops,
   highlight,
   english,
   mistakes,
@@ -57,6 +59,7 @@ const Sketch = memo(function Sketch({
   a: Site
   practice: boolean
   density: number
+  stops: number
   english: boolean
   mistakes?: boolean[]
   highlight: boolean
@@ -68,9 +71,12 @@ const Sketch = memo(function Sketch({
     height = map.height - map.y1
   const numbered = current >= 0 && density >= 0.29
   const arrow = highlight && !practice && density >= 0.29 ? 'atlas-tip-' + a.id : undefined
-  const pools = map.pools.map(({ id, box }) => {
+  const pools = map.pools.map(({ id, box, count }) => {
     const mol = density && !practice ? molecule(id) : undefined
-    const short = !mol ? '' : !english && mol.zh.length <= (density >= 0.29 ? 4 : 3) ? mol.zh : mol.short
+    const short = !mol
+      ? ''
+      : (count > 1 ? count + '×' : '') +
+        (!english && mol.zh.length <= (density >= 0.29 ? 4 : 3) ? mol.zh : mol.short)
     const mark = !practice ? poolMark(id) : ''
     const color = mark ? ink[mark] : highlight ? 'var(--mint)' : 'var(--print-ink)'
     const weight = Array.from(short).reduce((n, c) => n + (/[ -~]/.test(c) ? 0.7 : 1.03), 0)
@@ -147,30 +153,35 @@ const Sketch = memo(function Sketch({
                 />
               ) : null,
             )}
-          {map.lines.map((line, i) => (
-            <path
-              className={'sketch-wire ' + line.kind}
-              markerEnd={
-                arrow && line.kind === 'material' && line.port >= 0 ? 'url(#' + arrow + ')' : undefined
-              }
-              markerStart={
-                arrow && line.kind === 'material' && line.port < 0 && sugars[route.key].steps[line.step].rev
-                  ? 'url(#' + arrow + ')'
-                  : undefined
-              }
-              key={i}
-              d={inkPath(line, extent)}
-              stroke={
-                line.kind === 'material' || practice
-                  ? highlight
-                    ? 'var(--mint)'
-                    : 'var(--print-meta)'
-                  : 'var(--print-gold)'
-              }
-              strokeWidth={highlight ? (density ? 5.8 : 10) : 5}
-              strokeDasharray={line.kind === 'material' || practice ? undefined : '11 11'}
-            />
-          ))}
+          {map.lines
+            .filter((l) => !l.reading)
+            .map((line, i) => (
+              <path
+                className={'sketch-wire ' + line.kind}
+                markerEnd={
+                  arrow && line.kind === 'material' && line.port >= 0 ? 'url(#' + arrow + ')' : undefined
+                }
+                markerStart={
+                  arrow &&
+                  line.kind === 'material' &&
+                  line.port < 0 &&
+                  sugars[route.key].steps[line.step].rev
+                    ? 'url(#' + arrow + ')'
+                    : undefined
+                }
+                key={i}
+                d={inkPath(line, extent)}
+                stroke={
+                  line.kind === 'material' || practice
+                    ? highlight
+                      ? 'var(--mint)'
+                      : 'var(--print-meta)'
+                    : 'var(--print-gold)'
+                }
+                strokeWidth={highlight ? (density ? 5.8 : 10) : 5}
+                strokeDasharray={line.kind === 'material' || practice ? undefined : '11 11'}
+              />
+            ))}
         </g>
         {pools.map(({ label, color, box: b, size }, i) =>
           label ? (
@@ -192,32 +203,39 @@ const Sketch = memo(function Sketch({
             <rect key={i} x={b.x - 42} y={b.y - 11} width="84" height="22" rx="7" fill={color} />
           ),
         )}
-        {map.gates.map(({ box: b }, i) => (
-          <g key={i}>
-            <circle
-              cx={b.x}
-              cy={b.y}
-              r={numbered ? 23 : current === i ? 21 : 14}
-              data-mark={mistakes?.[i] ? 'wrong' : undefined}
-              fill={mistakes?.[i] ? 'var(--rose)' : current === i ? 'var(--mint)' : 'var(--paper)'}
-              stroke={mistakes?.[i] ? 'var(--rose)' : 'var(--mint)'}
-              strokeWidth={numbered ? 3.5 : highlight ? 7 : 5}
-            />
-            {numbered && (
-              <text
-                x={b.x}
-                y={b.y + 9}
-                textAnchor="middle"
-                fontSize={27}
-                fontWeight={700}
-                fill={mistakes?.[i] ? 'var(--blush)' : i === current ? 'var(--on-mint)' : 'var(--mint)'}
-              >
-                {mistakes?.[i] ? '×' : i + 1}
-              </text>
-            )}
-          </g>
-        ))}
+        {[...map.gates, ...map.repeats].map((gate, j) => {
+          const b = gate.box,
+            i = 'step' in gate ? gate.step : j
+          return (
+            <g key={j}>
+              <circle
+                cx={b.x}
+                cy={b.y}
+                r={numbered ? 23 : current === i ? 21 : 14}
+                data-mark={mistakes?.[i] ? 'wrong' : undefined}
+                fill={mistakes?.[i] ? 'var(--rose)' : current === i ? 'var(--mint)' : 'var(--paper)'}
+                stroke={mistakes?.[i] ? 'var(--rose)' : 'var(--mint)'}
+                strokeWidth={numbered ? 3.5 : highlight ? 7 : 5}
+              />
+              {numbered && (
+                <text
+                  x={b.x}
+                  y={b.y + 9}
+                  textAnchor="middle"
+                  fontSize={27}
+                  fontWeight={700}
+                  fill={mistakes?.[i] ? 'var(--blush)' : i === current ? 'var(--on-mint)' : 'var(--mint)'}
+                >
+                  {mistakes?.[i] ? '×' : i + 1}
+                </text>
+              )}
+            </g>
+          )
+        })}
       </svg>
+      {stops > 0 && (
+        <FlowStops map={map} current={current} go={(i) => open(route.key, i)} zoom={stops} scale={scale} />
+      )}
     </div>
   )
 })
@@ -380,6 +398,7 @@ export function NetworkSurface(props: Props) {
                 practice={practice}
                 english={m.lang === 'en'}
                 density={!selected && props.highlight ? 0 : density}
+                stops={selected && !practice && z >= 0.12 && z < 0.32 ? z : 0}
                 highlight={selected && props.highlight}
                 mistakes={practice && selected ? props.mask.mistakes : undefined}
                 current={selected ? current : -1}
