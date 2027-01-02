@@ -414,33 +414,35 @@
   border-color: var(--rose);
 }
 @media (max-width: 800px) and (orientation: portrait), (max-width: 560px), (max-height: 550px) {
-  .route-info .sugar-lab[data-drag] {
+  .route-info .sugar-lab:is([data-drag], [data-pair]) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: 5px;
   }
-  .route-info .sugar-lab[data-drag] > :is(progress, .piece-rack, form, .ghost, p:not(progress + p)) {
+  .route-info
+    .sugar-lab:is([data-drag], [data-pair])
+    > :is(progress, .piece-rack, form, .ghost, .question-help, p:not(progress + p)) {
     grid-column: 1/-1;
   }
-  .route-info .sugar-lab[data-drag] progress + p {
+  .route-info .sugar-lab:is([data-drag], [data-pair]) progress + p {
     grid-row: 1;
     grid-column: 1;
     align-self: center;
     margin: 0;
     line-height: 1.3;
   }
-  .route-info .sugar-lab[data-drag] progress {
+  .route-info .sugar-lab:is([data-drag], [data-pair]) progress {
     margin: 0 0 3px;
   }
-  .sugar-lab[data-drag] .answer-head {
+  .sugar-lab:is([data-drag], [data-pair]) .answer-head {
     margin-bottom: 0;
     grid-column: 2;
     grid-row: 1;
   }
-  .sugar-lab[data-drag] .answer-head small {
+  .sugar-lab:is([data-drag], [data-pair]) .answer-head small {
     display: none;
   }
-  .sugar-lab[data-drag] .answer-method button {
+  .sugar-lab:is([data-drag], [data-pair]) .answer-method button {
     padding: 0 7px;
     min-height: 29px;
   }
@@ -542,6 +544,19 @@
     height: 1px;
     clip-path: inset(50%);
     overflow: hidden;
+  }
+  .sugar-lab[data-drag][data-pair] form {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) 80px;
+    align-items: end;
+  }
+  .sugar-lab[data-drag][data-pair] form :is(label, .primary) {
+    grid-column: auto;
+  }
+  .sugar-lab[data-drag][data-pair] form .primary {
+    min-height: 39px;
+    margin: 0;
+    padding-inline: 3px;
+    font-size: 14px;
   }
   .sugar-lab[data-drag] form label:only-of-type {
     grid-column: 1/6;
@@ -759,5 +774,49 @@
   }
   .piece-grid .piece svg {
     display: none;
+  }
+}
+
+/* A short bottom sheet has room for one row of pieces and the two slots.
+   Keep the field names accessible when the map already labels the slots. */
+@media (max-height: 735px) and (orientation: portrait), (max-height: 370px) {
+  .sugar-lab[data-pair][data-drag] form label > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (max-height: 370px) and (orientation: landscape) {
+  .sugar-lab[data-pair] .question-help {
+    display: none;
+  }
+  .route-info .sugar-lab[data-pair] progress {
+    height: 2px;
+    margin-bottom: 1px;
+  }
+  .sugar-lab[data-pair][data-drag] form {
+    border: 0;
+    gap: 4px;
+    padding-top: 0;
+  }
+  /* Only two categories are needed, so paging can stay beside them. */
+  @container cards (min-width: 195px) and (max-width: 231px) {
+    .sugar-lab[data-pair] .piece-tabs {
+      grid-column: 1;
+    }
+    .sugar-lab[data-pair] .piece-nav {
+      grid-row: 1;
+      grid-column: 2;
+      gap: 1px;
+    }
+    .sugar-lab[data-pair] .piece-nav button {
+      min-width: 25px;
+    }
+    .sugar-lab[data-pair] .piece-nav span {
+      min-width: 24px;
+      font-size: 9px;
+    }
   }
 }

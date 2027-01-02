@@ -1,0 +1,139 @@
+.sugar-lab .check-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* Checks stay inside the original hit boxes. Red alone also means a
+   regulatory step in reading mode, so every correction carries a symbol. */
+.route-drawing .map-pool.empty[data-mark='wrong'],
+.diagram .metabolite.masked[data-mark='wrong'] {
+  background: var(--blush);
+  color: var(--rose);
+  border: 2px solid currentColor;
+  box-shadow: 0 0 0 3px var(--halo-key);
+}
+.route-drawing .map-pool.empty[data-mark='right'] {
+  background: var(--wash);
+  color: var(--mint);
+  border: 2px solid currentColor;
+}
+.map-pool[data-mark] .draft-piece {
+  color: inherit;
+  max-width: calc(100% - 74px);
+  max-height: 2.4em;
+  overflow: hidden;
+}
+.slot-verdict {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-content: center;
+  width: 23px;
+  height: 23px;
+  font: 700 18px/1 var(--font);
+  color: var(--blush);
+  background: var(--rose);
+  border-radius: 50%;
+  pointer-events: none;
+}
+[data-mark='right'] .slot-verdict {
+  background: var(--mint);
+  color: var(--wash);
+  font-size: 15px;
+}
+.route-drawing .map-gate[data-mark='wrong'] .gate-number {
+  color: var(--rose);
+  background: var(--blush);
+  border: 2px solid currentColor;
+  box-shadow: 0 0 0 3px var(--halo-key);
+}
+.route-drawing .map-gate.active-step[data-mark='wrong'] .gate-number {
+  color: var(--blush);
+  background: var(--rose);
+  border-color: var(--rose);
+}
+.route-drawing .map-gate[data-mark='wrong'] .gate-caption {
+  background: var(--paper);
+  border: 1px solid var(--rose);
+  border-radius: 7px;
+  overflow: hidden;
+  gap: 0;
+}
+.route-drawing .map-gate[data-mark='wrong'] .gate-caption [data-mark='wrong'],
+.diagram .edge-hit .enz > span[data-mark='wrong'] {
+  color: var(--rose);
+  background: var(--blush);
+  font-weight: 720;
+}
+.route-drawing .map-gate[data-mark='wrong'] .gate-caption > * {
+  flex: 1 1 auto;
+  line-height: 1.2;
+  align-content: center;
+}
+.route-drawing .route-wire.material[data-mark='wrong'] {
+  stroke-width: 3;
+}
+
+/* The classic diagrams keep separate step cards and an optional word bank. */
+.diagram .metabolite.masked[data-mark='right'] {
+  color: var(--mint);
+  border: 2px solid currentColor;
+  background: var(--wash);
+}
+.diagram .metabolite.masked[data-mark] .blank-mol {
+  display: block;
+  min-width: 0;
+  padding-right: 24px;
+}
+.diagram .metabolite.masked[data-mark] .placed-term {
+  vertical-align: middle;
+  color: inherit;
+  max-width: 100%;
+}
+.diagram .edge-hit[data-mark='wrong'].selected .number {
+  background: var(--rose);
+  color: var(--blush);
+  border-color: var(--rose);
+  box-shadow: 0 0 0 4px var(--halo-key);
+}
+.diagram .edge-hit .enz > span[data-mark='wrong'] {
+  display: block;
+  padding: 4px 5px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px currentColor;
+  line-height: 1.2;
+  max-width: 104px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.diagram .edge-hit .enz:has(.count-errors) {
+  flex-direction: column;
+  gap: 3px;
+  justify-content: center;
+  font-size: 13px;
+}
+@media (max-width: 800px) and (orientation: portrait), (max-width: 560px), (max-height: 550px) {
+  .sugar-lab[data-pair]:not([data-drag]) form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .sugar-lab[data-pair]:not([data-drag]) form label {
+    min-width: 0;
+    gap: 3px;
+    margin: 0;
+    font-size: 12px;
+  }
+  .sugar-lab[data-pair]:not([data-drag]) form .primary {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  .sugar-lab[data-pair] .question-help {
+    font-size: 12px;
+    margin: 5px 0;
+  }
+}

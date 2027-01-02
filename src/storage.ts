@@ -4,13 +4,14 @@ import { backup, migrate } from './domain/backup'
 import { program } from './domain/catalog'
 import type { Memory } from './domain/types'
 
-type Task = 'load' | 'save' | 'export' | 'appearance'
+type Task = 'load' | 'save' | 'export' | 'appearance' | 'mapFullscreen'
 declare global {
   interface Window {
     KatalystAndroid?: {
       exportJSON(raw: string): void
       nightMode?(): boolean
       setNightMode?(night: boolean): void
+      setMapFullscreen?(full: boolean): void
     }
     webkit?: {
       messageHandlers?: {

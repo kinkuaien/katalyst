@@ -20,10 +20,11 @@ import { useApp, pad } from '../ui/context'
 import { Icon } from '../ui/Common'
 import { pending } from '../domain/session'
 import { MapTools, Junctions } from './MapKey'
+import { MapFullscreen } from './MapFullscreen'
 import { MapFocus, DetailsToggle } from './MapFocus'
 import { ReactionDetails } from './ReactionDetails'
 import { useChoiceBoard } from './useChoiceBoard'
-import { SugarLab } from './SugarLab'
+import { PracticeMode, SugarLab } from './SugarLab'
 import { planFor } from './plans'
 import { arrange } from './plans/geometry'
 import { RouteLocator } from './RouteLocator'
@@ -62,7 +63,8 @@ export function DedicatedMap({ route, practice }: { route: Route; practice: bool
   const at = choices.indexOf(current)
   function setKind(target?: MapDrill, i = current) {
     revise((d) => {
-      const step = target ? i : (d.sugarRounds?.[key]?.order[d.sugarRounds[key].index] ?? i)
+      const r = mapRound(d, key, steps.length, i, target)
+      const step = target && target !== 'pair' ? i : (r.order[r.index] ?? r.order.at(-1)!)
       d.study = { key, mode: 'practice', step, ...(target ? { drill: target } : {}) }
     })
   }
@@ -151,6 +153,7 @@ export function DedicatedMap({ route, practice }: { route: Route; practice: bool
             <MapTools />
           )}
           <MapFocus />
+          <MapFullscreen target={box} />
           {!practice && <DetailsToggle id="route-inspector" hidden={hidden} toggle={() => hide(!hidden)} />}
         </div>
       </div>
@@ -177,7 +180,13 @@ export function DedicatedMap({ route, practice }: { route: Route; practice: bool
                       ? '第 ' +
                         (i + 1) +
                         ' 步' +
-                        (i === current ? ' · 当前' : round.drafts?.[i] ? ' · 已存草稿' : '')
+                        (mask.mistakes[i]
+                          ? ' · × 待改'
+                          : i === current
+                            ? ' · 当前'
+                            : round.drafts?.[i]
+                              ? ' · 已存草稿'
+                              : '')
                       : i + 1 + ' / ' + steps.length + '　' + route.steps[i].from}
                   </option>
                 ))
@@ -193,19 +202,7 @@ export function DedicatedMap({ route, practice }: { route: Route; practice: bool
               <ChevronRight size={18} />
             </Icon>
             {practice ? (
-              <select
-                className="map-mode"
-                aria-label="遮挡方式"
-                value={kind ?? 'full'}
-                onChange={(e) =>
-                  setKind(e.target.value === 'full' ? undefined : (e.target.value as MapDrill))
-                }
-              >
-                <option value="full">完整重建</option>
-                {steps.length >= 3 && <option value="gap">局部缺口 · 三步</option>}
-                <option value="enzyme">只遮酶或过程</option>
-                <option value="products">只遮产物</option>
-              </select>
+              <PracticeMode kind={kind} length={steps.length} setKind={setKind} />
             ) : (
               <>
                 <Icon
@@ -281,7 +278,14 @@ export function DedicatedMap({ route, practice }: { route: Route; practice: bool
                   carbon={carbon}
                 />
               </ViewportPortal>
-              <RouteLocator map={map} current={current} choices={choices} {...size} locate={jump} />
+              <RouteLocator
+                mistakes={practice ? mask.mistakes : undefined}
+                map={map}
+                current={current}
+                choices={choices}
+                {...size}
+                locate={jump}
+              />
             </ReactFlow>
           </div>
           <div className="route-foot">

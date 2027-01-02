@@ -5,8 +5,19 @@ import { poolMark, regulation } from './marks'
 import { routes } from '../data/routes'
 import { layouts } from './layout'
 import type { Position, Link, Place } from './layout'
-import { steps, enzyme, mets, paths, balance, reaction, termName, stepFor, signed } from '../domain/catalog'
-import { fields } from '../domain/grading'
+import {
+  steps,
+  enzyme,
+  mets,
+  paths,
+  balance,
+  reaction,
+  termName,
+  stepFor,
+  signed,
+  label,
+} from '../domain/catalog'
+import { fields, pendingErrors, sessionProducts } from '../domain/grading'
 import { productParts } from '../data/sugars'
 import { canReveal, examActive } from '../domain/session'
 import { useApp } from '../ui/context'
@@ -91,8 +102,23 @@ function Molecule({ n, compact }: { n: Position; compact: boolean }) {
     !s.cards[s.current].success &&
     fields(s, s.current).includes(role)
   const index = role === 'products' && answering ? stepFor(s.current).outputs.indexOf(n.met) : undefined
-  const chosen = answering ? productParts(s.cards[s.current].draft[role])[index ?? 0] : ''
+  const producer =
+    s && !examActive(s) && n.from
+      ? s.keys.find((k) => stepFor(k)?.code === n.from && pendingErrors(s.cards[k]).includes(role))
+      : undefined
+  const mark =
+    s && producer
+      ? sessionProducts(s, producer, role).slots[
+          role === 'entry' ? 0 : stepFor(producer).outputs.indexOf(n.met)
+        ]
+      : undefined
+  const chosen = mark
+    ? mark.value || '未填'
+    : answering
+      ? productParts(s.cards[s.current].draft[role])[index ?? 0]
+      : ''
   const visible =
+    !mark &&
     !answering &&
     !isReviewTarget &&
     (!s ||
@@ -128,12 +154,13 @@ function Molecule({ n, compact }: { n: Position; compact: boolean }) {
     revise((d) => {
       d.focus = focus ? undefined : n.met
     })
-    setPanel(true)
+    if (!document.querySelector('[data-full-map]')) setPanel(true)
   }
   return (
     <button
       type="button"
       data-node={visible ? n.key : 'slot-' + n.from}
+      data-mark={mark ? (mark.correct ? 'right' : 'wrong') : undefined}
       data-session-slot={answering ? role : undefined}
       data-product-index={index}
       data-rack-slot={answering ? 'product' : undefined}
@@ -150,7 +177,9 @@ function Molecule({ n, compact }: { n: Position; compact: boolean }) {
         !visible ? 'masked' : '',
       ].join(' ')}
       style={at(n)}
-      aria-label={visible ? undefined : '? · ' + title}
+      aria-label={
+        visible ? undefined : (mark ? chosen + (mark.correct ? ' 正确' : ' 有误') : '?') + ' · ' + title
+      }
       aria-description={
         visible ? title + (active('carbon') ? '，' + molecule.carbon + ' 碳骨架' : '') : undefined
       }
@@ -184,7 +213,14 @@ function Molecule({ n, compact }: { n: Position; compact: boolean }) {
           </span>
         </>
       ) : (
-        <span className="blank-mol">{chosen ? <span className="placed-term">{chosen}</span> : '?'}</span>
+        <span className="blank-mol">
+          {chosen ? <span className="placed-term">{chosen}</span> : '?'}
+          {mark && (
+            <span aria-hidden="true" className="slot-verdict">
+              {mark.correct ? '✓' : '×'}
+            </span>
+          )}
+        </span>
       )}
     </button>
   )
@@ -201,7 +237,8 @@ function useEdge(code: string) {
     (s ? stepFor(s.current)?.code === code : step.code === code)
   const visible = canReveal(s, code) || (s?.mode === 'single' && s.singleTarget === 'products')
   const onlyName = !!s && s.mode === 'single' && key
-  const status = c?.success ? 'solved' : c?.wrong.length ? 'mistake' : c?.spent ? 'filled' : ''
+  const errors = s && !examActive(s) ? pendingErrors(c) : []
+  const status = c?.success ? 'solved' : errors.length ? 'mistake' : c?.spent ? 'filled' : ''
   const relation = focus
     ? steps[code].inputs.includes(m.focus!)
       ? 'uses'
@@ -209,10 +246,11 @@ function useEdge(code: string) {
         ? 'makes'
         : 'muted'
     : ''
-  return { s, key, selected, visible, status, relation, onlyName }
+  return { s, key, selected, visible, status, relation, onlyName, errors }
 }
 function Arrows({ code, link }: EdgeProps) {
-  const { selected, relation, visible, onlyName, s } = useEdge(code)
+  const { selected, relation, visible, onlyName, s, errors } = useEdge(code)
+  const wrongDirection = errors.includes('direction')
   const { active } = useApp()
   const shown = visible || onlyName
   const color = !shown ? 'quiet' : !s && active('regulation') && regulation(code) ? 'key' : 'base'
@@ -220,7 +258,8 @@ function Arrows({ code, link }: EdgeProps) {
   return (
     <g
       className={'wires ' + relation + ' ' + (selected ? 'lit' : '')}
-      stroke={'var(--wire-' + color + ')'}
+      data-mark={wrongDirection ? 'wrong' : undefined}
+      stroke={wrongDirection ? 'var(--rose)' : 'var(--wire-' + color + ')'}
       fill="none"
       strokeWidth={selected ? 2.9 : 1.9}
     >
@@ -241,7 +280,7 @@ function Arrows({ code, link }: EdgeProps) {
 }
 function Badge({ code, link, compact, expanded }: EdgeProps) {
   const { m, select, active, path } = useApp()
-  const { s, key, selected, visible, status, relation, onlyName } = useEdge(code)
+  const { s, key, selected, visible, status, relation, onlyName, errors } = useEdge(code)
   const r = reaction(code),
     e = enzyme(code)
   const shown = visible || onlyName
@@ -254,7 +293,15 @@ function Badge({ code, link, compact, expanded }: EdgeProps) {
     s.cards[key].usedBank &&
     !s.cards[key].success &&
     fields(s, key).includes('enzyme')
-  const chosen = answering ? s.cards[key].draft.enzyme : ''
+  const enzymeError = errors.includes('enzyme')
+  const amounts = path.counts.filter((k) => errors.includes(k))
+  const issues = [
+    errors.includes('direction') && '方向',
+    amounts.length > 1 ? '收支' : amounts.length ? (mets[amounts[0]]?.short ?? label(amounts[0])) : '',
+  ]
+    .filter(Boolean)
+    .join('·')
+  const chosen = s && key && (answering || enzymeError) ? s.cards[key].draft.enzyme : ''
   const values = balance([steps[code]], s?.scope ?? m.scope)
   const energy = path.counts.filter(
     (k) =>
@@ -273,7 +320,7 @@ function Badge({ code, link, compact, expanded }: EdgeProps) {
     (status === 'solved'
       ? ' 已完成'
       : status === 'mistake'
-        ? ' 待纠正'
+        ? ' 请检查' + errors.map(label).join('、')
         : status === 'filled'
           ? ' 已填'
           : '')
@@ -290,6 +337,7 @@ function Badge({ code, link, compact, expanded }: EdgeProps) {
     <button
       type="button"
       data-step={code}
+      data-mark={status === 'mistake' ? 'wrong' : undefined}
       data-rack-slot={answering ? 'enzyme' : undefined}
       data-session-slot={answering ? 'enzyme' : undefined}
       aria-description={title}
@@ -320,7 +368,18 @@ function Badge({ code, link, compact, expanded }: EdgeProps) {
       </span>
       {(!compact || !s) && (
         <span className={'enz ' + (!visible ? 'obscure' : '')}>
-          <span className={chosen ? 'placed-term' : undefined}>{chosen || body}</span>
+          <span
+            data-mark={enzymeError ? 'wrong' : undefined}
+            className={chosen ? 'placed-term' : undefined}
+          >
+            {enzymeError && '× '}
+            {chosen || (enzymeError ? '酶未填' : body)}
+          </span>
+          {issues && (
+            <span className="count-errors" data-mark="wrong">
+              × {issues}
+            </span>
+          )}
           {isKey && <LockKeyhole size={13} strokeWidth={2.2} aria-label="基本不可逆" />}
           {visible && !compact && (expanded || !s) && !link.tight && <small>{termName(e, m.lang)}</small>}
           {isKey && !compact && <em className="regulation">{regulation(code)}</em>}

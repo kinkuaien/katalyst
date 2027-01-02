@@ -100,6 +100,20 @@ final class KatalystChecks: XCTestCase {
         shot.lifetime = .keepAlways
         shot.name = "专注读图"
         add(shot)
+        let expand = button("全屏看图")
+        XCTAssertTrue(expand.waitForExistence(timeout: 10))
+        expand.tap()
+        let leave = button("退出全屏")
+        XCTAssertTrue(leave.waitForExistence(timeout: 10))
+        XCTAssertFalse(exit.exists)
+        XCTAssertFalse(start.exists)
+        XCTAssertLessThan(leave.frame.midY, 130)
+        let full = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        full.name = "全屏看图"
+        full.lifetime = .keepAlways
+        add(full)
+        leave.tap()
+        XCTAssertTrue(exit.waitForExistence(timeout: 10))
         exit.tap()
         XCTAssertTrue(start.waitForExistence(timeout: 10), "恢复开始重建")
         XCTAssertEqual(focus.frame.midY, before, accuracy: 2)
@@ -155,6 +169,10 @@ final class KatalystChecks: XCTestCase {
         _ = item("已放入第 1 步")
         let answer = try enzymeImage(filled, "点选后")
         XCTAssertNotEqual(answer, blank, "酶框仍停在待填状态")
+        item("全屏看图").tap()
+        _ = item("01 HK")
+        item("退出全屏").tap()
+        _ = item("01 HK")
         app.terminate()
         app.launch()
         let resumed = try enzymeImage(item("01 HK"), "冷启动后")

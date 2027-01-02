@@ -17,6 +17,7 @@ import java.nio.charset.StandardCharsets;
 public final class MainActivity extends Activity {
     private static final String HOME = "https://appassets.androidplatform.net/index.html";
     private WebView web;
+    private boolean mapFullscreen;
     private ValueCallback<Uri[]> picker;
     private String pending;
 
@@ -35,8 +36,9 @@ public final class MainActivity extends Activity {
         frame.addView(web, new android.widget.FrameLayout.LayoutParams(-1, -1));
         if (Build.VERSION.SDK_INT >= 35) {
             frame.setOnApplyWindowInsetsListener((v, insets) -> {
-                android.graphics.Insets p = insets.getInsets(WindowInsets.Type.systemBars()
-                    | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                int types = mapFullscreen ? WindowInsets.Type.ime() : WindowInsets.Type.systemBars()
+                    | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime();
+                android.graphics.Insets p = insets.getInsets(types);
                 v.setPadding(p.left,p.top,p.right,p.bottom);
                 return WindowInsets.CONSUMED;
             });
@@ -106,7 +108,38 @@ public final class MainActivity extends Activity {
         }
     }
 
+    // Transient UI state only. Swiping from an edge still reveals system controls.
+    @SuppressWarnings("deprecation")
+    private void showMapFullscreen(boolean full) {
+        if (isFinishing() || isDestroyed() || mapFullscreen == full) return;
+        mapFullscreen = full;
+        if (Build.VERSION.SDK_INT >= 30) {
+            // The hidden status bar can still reserve the height of the cutout.
+            if (Build.VERSION.SDK_INT >= 35) web.getRootView().requestApplyInsets();
+            else getWindow().setDecorFitsSystemWindows(!full);
+            WindowInsetsController controller = getWindow().getInsetsController();
+            if (controller == null) return;
+            if (full) {
+                controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                controller.hide(WindowInsets.Type.systemBars());
+            } else {
+                controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_DEFAULT);
+                controller.show(WindowInsets.Type.systemBars());
+            }
+        } else {
+            View decor = getWindow().getDecorView();
+            int mask = View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                    | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
+            int flags = decor.getSystemUiVisibility();
+            decor.setSystemUiVisibility(full ? flags | mask : flags & ~mask);
+        }
+    }
+
     public final class Exporter {
+        @JavascriptInterface public void setMapFullscreen(boolean full) {
+            runOnUiThread(() -> showMapFullscreen(full));
+        }
         @JavascriptInterface public boolean nightMode() {
             return getPreferences(MODE_PRIVATE).getBoolean("night", false);
         }

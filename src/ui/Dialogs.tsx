@@ -1,3 +1,5 @@
+import { routes } from '../data/routes'
+import { savedRound } from '../domain/rebuild'
 import { MetabolicNetwork } from '../map/MetabolicNetwork'
 import { MapKey } from '../map/MapKey'
 import { Overview } from '../map/Overview'
@@ -24,24 +26,32 @@ import { origin, exportBackup } from '../storage'
 import { readBackup } from '../domain/backup'
 
 function Start() {
-  const { m, path, step, launch } = useApp()
-  const [stage, choose] = useState<Stage>('full')
+  const { m, path, step, launch, study } = useApp()
+  const [stage, choose] = useState<Stage | 'pair'>('full')
+  const route = routes.find((r) => r.full === path.id)!
+  const pair = savedRound(m, route.key, 'pair')
   const [target, setTarget] = useState<'enzyme' | 'products'>('enzyme')
   const [timed, time] = useState(false)
   const [scope, change] = useState<Scope>(m.scope)
   const loop = !!path.anchor
-  const next = start(m.path, stage, step.code, scope, timed)
+  const next = start(m.path, stage === 'pair' ? 'full' : stage, step.code, scope, timed)
   if (stage === 'single') next.singleTarget = target
   const keyCount = next.keys.length - 1
   const minutes = Math.round(((next.endAt ?? 0) - next.started) / 60000)
   return (
     <ModalBox title={'重建' + path.zh} extra="start-dialog">
       <p className="muted">
-        {path.steps.length > 1 ? '点箭头编号可跳步。' : '单独核对连接反应。'}
-        首次全部答对，且没看提示、词库或原图，才计入独立重建。
+        {stage === 'pair' ? (
+          '分步详图只核对酶和产物。进度单独保存，原来的重建草稿会保留。'
+        ) : (
+          <>
+            {path.steps.length > 1 ? '点箭头编号可跳步。' : '单独核对连接反应。'}
+            首次全部答对，且没看提示、词库或原图，才计入独立重建。
+          </>
+        )}
       </p>
       <div className="mode-list">
-        {(['full', 'gap', 'single'] as const)
+        {(['full', 'pair', 'gap', 'single'] as const)
           .filter((x) => x !== 'gap' || path.steps.length >= 3)
           .map((x) => {
             const name =
@@ -51,9 +61,11 @@ function Start() {
                   : loop
                     ? '从锚点闭环'
                     : '只留起终点'
-                : x === 'gap'
-                  ? '局部缺口'
-                  : '单项遮挡'
+                : x === 'pair'
+                  ? '酶和产物'
+                  : x === 'gap'
+                    ? '局部缺口'
+                    : '单项遮挡'
             return (
               <button key={x} aria-pressed={stage === x} onClick={() => choose(x)} data-mode={x}>
                 <span className={'glyph-mode ' + x}>
@@ -68,9 +80,14 @@ function Start() {
                       ? loop
                         ? '草酰乙酸出发，补回八步和总账。'
                         : '补全主产物、酶、方向和收支，核对总账。'
-                      : x === 'gap'
-                        ? '从当前附近选连续三步。'
-                        : '只遮住当前反应的酶名或主产物。'}
+                      : x === 'pair'
+                        ? '分步详图 ' +
+                          (pair ? pair.index + ' / ' : '') +
+                          route.steps.length +
+                          ' 步，只填两项。'
+                        : x === 'gap'
+                          ? '从当前附近选连续三步。'
+                          : '只遮住当前反应的酶名或主产物。'}
                   </small>
                 </span>
                 {stage === x ? <Check size={18} /> : <ChevronRight size={16} />}
@@ -97,23 +114,28 @@ function Start() {
           ))}
         </div>
       )}
-      <label className="switch-line">
-        <Clock size={18} />
-        <span>
-          限时交卷
-          <small>{timed ? minutes + ' 分钟，交卷后才显示反馈' : '默认逐步反馈，可随时请求提示'}</small>
-        </span>
-        <input type="checkbox" checked={timed} onChange={(e) => time(e.target.checked)} />
-      </label>
+      {stage !== 'pair' && (
+        <label className="switch-line">
+          <Clock size={18} />
+          <span>
+            限时交卷
+            <small>{timed ? minutes + ' 分钟，交卷后才显示反馈' : '默认逐步反馈，可随时请求提示'}</small>
+          </span>
+          <input type="checkbox" checked={timed} onChange={(e) => time(e.target.checked)} />
+        </label>
+      )}
       {stage === 'full' && (
         <p className="fine">
           {keyCount} 步 + 总账 · {scopeTitle(path, next.scope)} · 保留当前视口
         </p>
       )}
-      {m.parked[path.id] && (
+      {stage !== 'pair' && m.parked[path.id] && (
         <p className="warn">开始新一轮会替换该通路尚未完成的草稿。已提交的作答历史仍保留。</p>
       )}
-      <button className="primary wide" onClick={() => launch(next)}>
+      <button
+        className="primary wide"
+        onClick={() => (stage === 'pair' ? study(route.key, 'practice', 0, 'pair') : launch(next))}
+      >
         进入重建 <ArrowRight size={17} />
       </button>
     </ModalBox>

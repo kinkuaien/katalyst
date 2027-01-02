@@ -22,6 +22,7 @@ const mode = z.enum(['single', 'gap', 'full', 'drill', 'review'])
 const draft = z.record(name, z.string().max(500))
 const routeName = name.refine((n) => Object.hasOwn(sugars, n))
 const pos = z.number().int().nonnegative().max(100)
+const checkedFields = z.array(z.number().int().min(0).max(4)).max(5).optional()
 const reconstruction = z.object({
   drafts: z
     .record(
@@ -29,6 +30,7 @@ const reconstruction = z.object({
       z.object({
         answers: z.array(z.string().max(150)).length(5),
         checked: z.boolean(),
+        checkedFields,
         hint: z.number().int().min(0).max(2),
         assisted: z.boolean(),
         placedProducts: z.boolean().optional(),
@@ -42,6 +44,7 @@ const reconstruction = z.object({
   answers: z.array(z.string().max(150)).max(6),
   missed: z.array(z.number().int().nonnegative()).max(100),
   checked: z.boolean(),
+  checkedFields,
   hint: z.number().int().min(0).max(2),
   assisted: z.boolean(),
   placedProducts: z.boolean().optional(),
@@ -53,7 +56,7 @@ const view = z.object({
   w: z.number().positive(),
   h: z.number().positive(),
 })
-const drill = z.enum(['gap', 'enzyme', 'products'])
+const drill = z.enum(['gap', 'enzyme', 'products', 'pair'])
 const record = z.object({
   network: z
     .object({

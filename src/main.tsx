@@ -12,6 +12,8 @@ import './map/network.css'
 import './map/reading.css'
 import './map/atlas.css'
 import './map/choices.css'
+import './map/feedback.css'
+import './map/fullscreen.css'
 
 const root = createRoot(document.getElementById('root')!)
 Promise.all([load(), loadTheme()])

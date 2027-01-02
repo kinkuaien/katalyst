@@ -21,11 +21,12 @@ import { useApp, pad } from '../ui/context'
 import { Icon, ModalBox, ThemeKey } from '../ui/Common'
 import { atlasMax, atlasMin, detailScale, siteFor } from './networkLayout'
 import { Junctions } from './MapKey'
+import { MapFullscreen } from './MapFullscreen'
 import { DetailsToggle } from './MapFocus'
 import { ReactionDetails } from './ReactionDetails'
 import { NetworkSurface, NetworkLocator, ZoomLevel } from './NetworkSurface'
 import { masks } from './RouteDrawing'
-import { SugarLab } from './SugarLab'
+import { PracticeMode, SugarLab } from './SugarLab'
 import { useNetworkCamera, type Frame } from './useNetworkCamera'
 
 import { useChoiceBoard } from './useChoiceBoard'
@@ -93,7 +94,7 @@ export function MetabolicNetwork() {
     const next = r.order[r.index] ?? r.order.at(-1)!
     camera.intent.current = next === current ? 'hold' : 'step'
     revise((d) => {
-      d.network!.step = i
+      d.network!.step = drill && drill !== 'pair' ? i : next
       if (drill) d.network!.drill = drill
       else {
         delete d.network!.drill
@@ -162,6 +163,7 @@ export function MetabolicNetwork() {
         {saving}
       </span>
       <ThemeKey />
+      <MapFullscreen target={camera.box} />
       <div className="network-modes" role="group" aria-label="总图学习方式">
         <button aria-pressed={!practice} onClick={() => changeMode(false)}>
           <ScanEye size={16} />
@@ -230,7 +232,13 @@ export function MetabolicNetwork() {
           <span className="network-hint">
             {practice
               ? board.enabled
-                ? '酶和辅因子拖到编号旁，产物拖入问号框'
+                ? kind === 'pair'
+                  ? '把酶拖到编号旁，产物拖进问号框'
+                  : kind === 'enzyme'
+                    ? '把酶拖到编号旁'
+                    : kind === 'products'
+                      ? '把产物拖进问号框'
+                      : '酶和辅因子拖到编号旁，产物拖入问号框'
                 : '点空位作答，缩小后仍保留遮挡'
               : detail
                 ? v && v.zoom * site.scale < detailScale
@@ -302,9 +310,11 @@ export function MetabolicNetwork() {
                           ' / ' +
                           pad(steps.length) +
                           (practice
-                            ? round.drafts?.[i]
-                              ? ' · 已存草稿'
-                              : ''
+                            ? mask.mistakes[i]
+                              ? ' · × 待改'
+                              : round.drafts?.[i]
+                                ? ' · 已存草稿'
+                                : ''
                             : '　' + route.steps[i].from)}
                       </option>
                     ))
@@ -319,21 +329,7 @@ export function MetabolicNetwork() {
                 >
                   <ChevronRight size={18} />
                 </Icon>
-                {practice && (
-                  <select
-                    className="map-mode"
-                    aria-label="遮挡方式"
-                    value={kind ?? 'full'}
-                    onChange={(e) =>
-                      setKind(e.target.value === 'full' ? undefined : (e.target.value as MapDrill))
-                    }
-                  >
-                    <option value="full">完整重建</option>
-                    {steps.length >= 3 && <option value="gap">局部缺口 · 三步</option>}
-                    <option value="enzyme">只遮酶或过程</option>
-                    <option value="products">只遮产物</option>
-                  </select>
-                )}
+                {practice && <PracticeMode kind={kind} length={steps.length} setKind={setKind} />}
               </div>
               <aside
                 className="route-info network-info"

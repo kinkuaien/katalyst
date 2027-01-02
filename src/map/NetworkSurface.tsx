@@ -50,6 +50,7 @@ const Sketch = memo(function Sketch({
   density,
   highlight,
   english,
+  mistakes,
   current,
   open,
 }: {
@@ -57,6 +58,7 @@ const Sketch = memo(function Sketch({
   practice: boolean
   density: number
   english: boolean
+  mistakes?: boolean[]
   highlight: boolean
   current: number
   open: Props['open']
@@ -196,8 +198,9 @@ const Sketch = memo(function Sketch({
               cx={b.x}
               cy={b.y}
               r={numbered ? 23 : current === i ? 21 : 14}
-              fill={current === i ? 'var(--mint)' : 'var(--paper)'}
-              stroke="var(--mint)"
+              data-mark={mistakes?.[i] ? 'wrong' : undefined}
+              fill={mistakes?.[i] ? 'var(--rose)' : current === i ? 'var(--mint)' : 'var(--paper)'}
+              stroke={mistakes?.[i] ? 'var(--rose)' : 'var(--mint)'}
               strokeWidth={numbered ? 3.5 : highlight ? 7 : 5}
             />
             {numbered && (
@@ -207,9 +210,9 @@ const Sketch = memo(function Sketch({
                 textAnchor="middle"
                 fontSize={27}
                 fontWeight={700}
-                fill={i === current ? 'var(--on-mint)' : 'var(--mint)'}
+                fill={mistakes?.[i] ? 'var(--blush)' : i === current ? 'var(--on-mint)' : 'var(--mint)'}
               >
-                {i + 1}
+                {mistakes?.[i] ? '×' : i + 1}
               </text>
             )}
           </g>
@@ -378,6 +381,7 @@ export function NetworkSurface(props: Props) {
                 english={m.lang === 'en'}
                 density={!selected && props.highlight ? 0 : density}
                 highlight={selected && props.highlight}
+                mistakes={practice && selected ? props.mask.mistakes : undefined}
                 current={selected ? current : -1}
                 open={open}
               />
@@ -388,10 +392,10 @@ export function NetworkSurface(props: Props) {
     </div>
   )
 }
-export function NetworkLocator({ site, current, choices, w, h, open, board }: Props) {
+export function NetworkLocator({ site, current, choices, w, h, open, board, mask }: Props) {
   const { zoom } = useViewport()
   if (zoom * site.scale < detailScale)
-    return board ? (
+    return board || mask.mistakes[current] ? (
       <button
         type="button"
         className="return-to-slots nopan nodrag"
@@ -403,6 +407,7 @@ export function NetworkLocator({ site, current, choices, w, h, open, board }: Pr
   return (
     <RouteLocator
       map={site.map}
+      mistakes={mask.pending.length ? mask.mistakes : undefined}
       width={w}
       height={h}
       current={current}

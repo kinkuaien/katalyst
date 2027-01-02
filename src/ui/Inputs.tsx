@@ -13,7 +13,7 @@ import {
 import { useApp } from './context'
 import { Icon } from './Common'
 import { mets, label, signed, stepFor, prompts } from '../domain/catalog'
-import { fields, grade } from '../domain/grading'
+import { pendingErrors, fields, grade } from '../domain/grading'
 import { updateDraft } from '../domain/session'
 import type { Draft } from '../domain/types'
 
@@ -43,7 +43,8 @@ export function Inputs({ focusError, clearError }: { focusError: string; clearEr
     })
   }
   const names = ['enzyme', 'entry', 'products'].filter((k) => list.includes(k))
-  const wrong = (f: string) => c.wrong.includes(f) && c.tried?.[f] === c.draft[f]
+  const errors = pendingErrors(c)
+  const wrong = (f: string) => errors.includes(f)
   const right = (f: string) => c.attempts > 0 && !c.wrong.includes(f) && c.draft[f] === c.tried?.[f]
   const state = (f: string) => (wrong(f) || focusError === f ? 'wrong' : right(f) ? 'right' : '')
   const numbers = list.filter((f) => !['enzyme', 'entry', 'products', 'direction', 'choice'].includes(f))

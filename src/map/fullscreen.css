@@ -1,0 +1,143 @@
+/* Keep the same Flow instance and use the same layout for browser fullscreen,
+   installed copies and readers that only expose the window viewport. */
+button.map-fullscreen {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 5px;
+  padding: 0 10px;
+  min-height: 38px;
+  min-width: 40px;
+  color: var(--mint);
+  background: var(--wash);
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+button.map-fullscreen:hover {
+  background: var(--tea);
+}
+@container map (max-width: 850px) {
+  .atlas-title button.map-fullscreen svg {
+    display: none;
+  }
+  .atlas-title button.map-fullscreen {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 900px), (max-height: 540px) {
+  :is(.map-head-end, .modal-head, .free-tools) .map-fullscreen svg {
+    display: none;
+  }
+  button.map-fullscreen {
+    padding-inline: 6px;
+    min-height: 36px;
+  }
+}
+[data-map-frame] {
+  /* A container query or transformed ancestor would otherwise clip the
+     fallback to a panel on mobile WebViews. */
+  container-type: normal !important;
+  contain: none !important;
+  transform: none !important;
+  filter: none !important;
+}
+[data-map-frame] > :not([data-map-frame], [data-full-map]),
+[data-full-map]
+  :is(
+    .route-locator,
+    .map-return,
+    .return-to-slots,
+    .react-flow__minimap,
+    .react-flow__controls,
+    .react-flow__attribution
+  ) {
+  display: none !important;
+}
+div[data-full-map] {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  z-index: 200;
+  background-color: var(--paper);
+  overflow: hidden;
+  isolation: isolate;
+  overscroll-behavior: none;
+}
+[data-full-map]::backdrop {
+  background: var(--paper);
+}
+[data-full-map] button.leave-full-map {
+  position: absolute;
+  top: calc(10px + env(safe-area-inset-top, 0px));
+  right: calc(10px + var(--safe-r));
+  z-index: 20;
+  display: grid;
+  place-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--stroke);
+  background: var(--pane);
+  color: var(--mint);
+  box-shadow: 0 2px 8px var(--float);
+  touch-action: manipulation;
+}
+[data-full-map] button.leave-full-map:hover {
+  background: var(--tea);
+}
+
+@media (max-width: 420px) {
+  .network-dialog .modal-head {
+    padding-inline: 6px;
+    gap: 4px;
+  }
+  .network-dialog .modal-head h2 {
+    font-size: 14px;
+    line-height: 1.2;
+    white-space: normal;
+    text-wrap: balance;
+  }
+  .network-dialog .network-modes {
+    flex-shrink: 0;
+  }
+  .network-dialog .network-modes button {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 420px) {
+  .dedicated-map .route-heading h2 {
+    font-size: 14px;
+    line-height: 1.3;
+  }
+  .dedicated-map .map-head-end .map-tools button {
+    min-width: 36px;
+  }
+}
+@container map (max-width: 348px) {
+  .atlas-title .row .map-tools {
+    margin-left: 0;
+    padding-left: 0;
+  }
+  .atlas-title .map-tools::before {
+    display: none;
+  }
+  .atlas-title .row button:not(.icon) {
+    min-width: 34px;
+    padding-inline: 3px;
+  }
+  .atlas-title .row button.map-focus {
+    min-width: 32px;
+  }
+}

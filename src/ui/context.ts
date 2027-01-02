@@ -22,7 +22,7 @@ export type Modal =
 export type Revise = (fn: (draft: Memory) => void) => void
 export interface Context {
   m: Memory
-  study: (key: string, mode?: import('../domain/types').StudyMode, step?: number) => void
+  study: (key: string, mode?: import('../domain/types').StudyMode, step?: number, drill?: 'pair') => void
   path: Pathway
   step: Step
   session?: Session

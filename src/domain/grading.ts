@@ -11,7 +11,7 @@ import {
   balance,
   amount,
 } from './catalog'
-import type { Category, Draft, Field, Session, Term } from './types'
+import type { CardState, Category, Draft, Field, Session, Term } from './types'
 
 const aliases = (terms: Term[]) =>
   new Map(terms.flatMap((t) => [t.zh, t.en, t.short, ...t.aliases].map((x) => [clean(x), t.id] as const)))
@@ -93,6 +93,56 @@ export function solution(s: Session, key: string, field: Field) {
   if (field === 'direction') return reaction(step).reversible ? '⇌' : '→'
   return String(balance([step], s.scope)[field] ?? 0)
 }
+export function pendingErrors(card?: CardState) {
+  return card?.wrong.filter((field) => card.tried?.[field] === card.draft[field]) ?? []
+}
+
+// Plain text accepts any permutation. A branch drop can require a fixed
+// position. Reserve all the matches first so a typo never paints a correct
+// sibling red or consumes the second copy of a repeated product.
+export function matchSlots(
+  expected: string[],
+  parts: string[],
+  matches: (id: string, index: number) => boolean,
+  placed = false,
+) {
+  const unused = new Set(parts.keys())
+  const slots = expected.map((id, at) => {
+    const i = parts.findIndex((_, j) => unused.has(j) && (!placed || j === at) && matches(id, j))
+    if (i >= 0) unused.delete(i)
+    return { correct: i >= 0, value: parts[i] ?? '' }
+  })
+  const rest = [...unused]
+  for (const slot of slots) if (!slot.correct) slot.value = parts[rest.shift() ?? -1] ?? ''
+  return { slots, extra: rest.length, correct: !rest.length && slots.every((v) => v.correct) }
+}
+function parseProducts(value: string, s: Session, key: string) {
+  const step = stepFor(key)
+  const items = value.split(/[+&、;；/和与]/u)
+  return items.map((item) => {
+    let badCount = false
+    let id = metaboliteIndex.get(clean(item))
+    if (!id) {
+      const match = item.trim().match(/^(\d+)\s*(?:[x×*]|份|分子|个)?\s*(.+)$/i)
+      if (match) {
+        id = metaboliteIndex.get(clean(match[2]))
+        if (id && Number(match[1]) !== amount(step, s.scope)) badCount = true
+      }
+    }
+    return { id: id ?? clean(item), value: item.trim(), badCount }
+  })
+}
+export function sessionProducts(s: Session, key: string, field: 'products' | 'entry') {
+  const draft = s.cards[key].draft[field] ?? ''
+  const items = parseProducts(draft.normalize('NFKC').trim(), s, key)
+  const ids = field === 'entry' ? [paths[s.path].start] : stepFor(key).outputs
+  return matchSlots(
+    ids,
+    items.map((x) => x.value),
+    (id, i) => items[i].id === id && !items[i].badCount,
+  )
+}
+
 type Mark = {
   correct: boolean
   normalized: string
@@ -115,21 +165,12 @@ export function grade(s: Session, key: string, field: Field, input: string): Mar
       const normalized = enzymeIndex.get(raw) ?? raw
       return { ...result, correct: normalized === reaction(step).enzyme, normalized }
     }
-    const items = value.split(/[+&、;；/和与]/u)
-    const ids: string[] = []
-    let badCount = false
-    for (const item of items) {
-      let id = metaboliteIndex.get(clean(item))
-      if (!id) {
-        const match = item.trim().match(/^(\d+)\s*(?:[x×*]|份|分子|个)?\s*(.+)$/i)
-        if (match) {
-          id = metaboliteIndex.get(clean(match[2]))
-          if (id && Number(match[1]) !== amount(step, s.scope)) badCount = true
-        }
-      }
-      ids.push(id ?? clean(item))
-    }
-    const normalized = ids.sort().join('+')
+    const products = parseProducts(value, s, key)
+    const badCount = products.some((x) => x.badCount)
+    const normalized = products
+      .map((p) => p.id)
+      .sort()
+      .join('+')
     const names =
       normalized === (field === 'entry' ? paths[s.path].start : step.outputs.slice().sort().join('+'))
     return {

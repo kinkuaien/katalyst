@@ -4,38 +4,47 @@ import UIKit
 
 @main
 struct KatalystApp: App {
+    var body: some Scene {
+        WindowGroup { StudyWindow() }
+    }
+}
+
+private struct StudyWindow: View {
     @AppStorage("nightMode") private var night = false
     @State private var opening = true
+    @State private var fullMap = false
 
-    var body: some Scene {
-        WindowGroup {
-            StudyView(onDocumentReady: { opening = false })
-                .background {
-                    // A transparent WKWebView can take time to start on a cold device.
-                    // Keep this behind the page so it can never cover a ready map.
-                    if opening {
-                        VStack(spacing: 8) {
-                            Text("katalyst")
-                                .font(.title.bold())
-                                .foregroundStyle(night ? Color(red: 0.47, green: 0.88, blue: 0.78)
-                                                       : Color(red: 0, green: 0.42, blue: 0.38))
-                            Text("正在打开代谢地图…").font(.subheadline).foregroundStyle(.secondary)
-                        }
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(night ? Color(red: 0.055, green: 0.106, blue: 0.145)
-                                          : Color(red: 0.961, green: 0.98, blue: 0.976))
-                        .accessibilityHidden(true)
+    var body: some View {
+        StudyView(onDocumentReady: { opening = false }, onMapFullscreen: { fullMap = $0 })
+            .ignoresSafeArea(.container, edges: fullMap ? .all : [])
+            .statusBarHidden(fullMap)
+            .persistentSystemOverlays(fullMap ? .hidden : .automatic)
+            .background {
+                // A transparent WKWebView can take time to start on a cold device.
+                // Keep this behind the page so it can never cover a ready map.
+                if opening {
+                    VStack(spacing: 8) {
+                        Text("katalyst")
+                            .font(.title.bold())
+                            .foregroundStyle(night ? Color(red: 0.47, green: 0.88, blue: 0.78)
+                                                   : Color(red: 0, green: 0.42, blue: 0.38))
+                        Text("正在打开代谢地图…").font(.subheadline).foregroundStyle(.secondary)
                     }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(night ? Color(red: 0.055, green: 0.106, blue: 0.145)
+                                      : Color(red: 0.961, green: 0.98, blue: 0.976))
+                    .accessibilityHidden(true)
                 }
-                .background((night ? Color(red: 0.078, green: 0.145, blue: 0.188) : .white).ignoresSafeArea())
-                .preferredColorScheme(night ? .dark : .light)
-        }
+            }
+            .background((night ? Color(red: 0.078, green: 0.145, blue: 0.188) : .white).ignoresSafeArea())
+            .preferredColorScheme(night ? .dark : .light)
     }
 }
 
 /// Only the bundled document can reach this view's message handler.
 struct StudyView: UIViewRepresentable {
     let onDocumentReady: () -> Void
+    let onMapFullscreen: (Bool) -> Void
     func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeUIView(context: Context) -> WKWebView {
@@ -52,6 +61,7 @@ struct StudyView: UIViewRepresentable {
         let file = Bundle.module.url(forResource: "index", withExtension: "html")!
         context.coordinator.document = file.standardizedFileURL
         context.coordinator.onDocumentReady = onDocumentReady
+        context.coordinator.onMapFullscreen = onMapFullscreen
         view.loadFileURL(file, allowingReadAccessTo: file)
         return view
     }
@@ -66,6 +76,7 @@ struct StudyView: UIViewRepresentable {
     final class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandlerWithReply {
         var document: URL?
         var onDocumentReady: (() -> Void)?
+        var onMapFullscreen: ((Bool) -> Void)?
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             onDocumentReady?()
@@ -91,6 +102,7 @@ struct StudyView: UIViewRepresentable {
         }
 
         func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+            onMapFullscreen?(false)
             if let document { webView.loadFileURL(document, allowingReadAccessTo: document) }
         }
 
@@ -106,6 +118,9 @@ struct StudyView: UIViewRepresentable {
             do {
                 let fm = FileManager.default
                 switch task {
+                case "mapFullscreen":
+                    onMapFullscreen?(payload == "on")
+                    reply("", nil)
                 case "appearance":
                     let prefs = UserDefaults.standard
                     if payload == "night" || payload == "day" {

@@ -136,6 +136,7 @@ export function useNetworkCamera(pos: NetworkPosition, site: Site, current: numb
       )?.route.key
     pivot.current = { x, y, link }
   }
+  const full = useRef(false)
   function save(v: Viewport, w: number, h: number) {
     const view = { ...v, w, h }
     prior.current = { cursor, view }
@@ -150,6 +151,9 @@ export function useNetworkCamera(pos: NetworkPosition, site: Site, current: numb
       h = el.clientHeight
     if (!w || !h) return
     const prev = prior.current
+    const filling = el.hasAttribute('data-full-map')
+    const keepScale = filling || full.current
+    full.current = filling
     const target = intent.current ?? (prev && cursor !== prev.cursor ? 'step' : undefined)
     intent.current = undefined
     const saved = prev?.view ?? pos.view
@@ -167,7 +171,7 @@ export function useNetworkCamera(pos: NetworkPosition, site: Site, current: numb
     )
       next = paperView(w, h)
     else next = { zoom: saved.zoom, x: saved.x + (w - saved.w) / 2, y: saved.y + (h - saved.h) / 2 }
-    if (!target && pos.detail && saved && (saved.w !== w || saved.h !== h)) {
+    if (!target && !keepScale && pos.detail && saved && (saved.w !== w || saved.h !== h)) {
       const gate = site.map.gates[current].box
       const x = (site.x + gate.x * site.scale) * next.zoom + next.x,
         y = (site.y + gate.y * site.scale) * next.zoom + next.y

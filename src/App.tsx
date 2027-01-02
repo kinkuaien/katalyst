@@ -1,4 +1,4 @@
-import { markRevealed } from './domain/rebuild'
+import { markRevealed, savedRound } from './domain/rebuild'
 import { routes } from './data/routes'
 import { Study } from './map/Study'
 import { CourseExam } from './map/CourseExam'
@@ -188,7 +188,7 @@ export function App({ initial, initialNight }: { initial: Memory; initialNight: 
       if (d.session) point(d, key)
       else if (steps[key]) d.selected[d.path] = key
     })
-    if (open) setPanel(true)
+    if (open && !document.querySelector('[data-full-map]')) setPanel(true)
   }
   function go(id: string, code?: string) {
     if (s && id === s.path) {
@@ -219,11 +219,24 @@ export function App({ initial, initialNight }: { initial: Memory; initialNight: 
     if (s && !s.finished && !s.exposed) notify('已保存草稿。切换通路后，本轮不计独立重建。')
     setPanel(!small || !!code || !!pending(m, id))
   }
-  const study: Context['study'] = (key, mode = 'explore', index) => {
+  const study: Context['study'] = (key, mode = 'explore', index, drill) => {
     const route = routes.find((r) => r.key === key)
     if (!route) return
     if (s && examActive(s)) {
       notify('限时练习中，请先交卷。')
+      show(null)
+      return
+    }
+    // The current practice link and header action both mean "continue".
+    if (
+      !s &&
+      mode === 'practice' &&
+      m.study?.mode === mode &&
+      m.study.key === key &&
+      index === undefined &&
+      !drill &&
+      m.tab === 'atlas'
+    ) {
       show(null)
       return
     }
@@ -246,7 +259,8 @@ export function App({ initial, initialNight }: { initial: Memory; initialNight: 
           : (saved ?? 0))
       park(d, true)
       if (route.full && route.full !== d.path) switchPath(d, route.full)
-      d.study = { key, mode, step }
+      const existing = mode === 'practice' ? savedRound(d, key, drill) : undefined
+      d.study = { key, mode, step: existing?.order[existing.index] ?? step, ...(drill ? { drill } : {}) }
       d.tab = 'atlas'
       delete d.focus
     })
@@ -297,6 +311,7 @@ export function App({ initial, initialNight }: { initial: Memory; initialNight: 
       if (
         m.study ||
         m.paper ||
+        (e.key === 'Escape' && !!document.querySelector('[data-full-map]')) ||
         e.isComposing ||
         e.altKey ||
         e.metaKey ||
@@ -329,6 +344,9 @@ export function App({ initial, initialNight }: { initial: Memory; initialNight: 
       }
     }
     const back = (event: Event) => {
+      // Android dispatches directly on window. Chrome may invoke this
+      // listener before the canvas's own capture listener on the same target.
+      if (event.defaultPrevented || document.querySelector('[data-full-map]')) return
       if (m.paper) {
         event.preventDefault()
         return

@@ -2,7 +2,7 @@ import type { ChoiceBoard } from './useChoiceBoard'
 import type { CSSProperties } from 'react'
 import { useViewportStore } from '@xyflow/react'
 import { molecule, type SugarStep } from '../data/sugars'
-import { hiddenFields } from '../domain/rebuild'
+import { stepFeedback } from '../domain/rebuild'
 import type { Language, MapDrill, SugarRound } from '../domain/types'
 import { pad, useApp } from '../ui/context'
 import { screenPens, controlPoint, changeType, poolMark } from './marks'
@@ -21,17 +21,29 @@ export function term(id: string, lang: Language) {
 }
 export function masks(map: RouteLayout, name: string, round?: SugarRound, kind?: MapDrill) {
   const pending = round?.order.slice(round.index) ?? []
-  const fields = map.gates.map((_, i) => (round ? hiddenFields(name, round, i, kind) : []))
+  const feedback = map.gates.map((_, i) => (round ? stepFeedback(name, round, i, kind) : undefined))
+  const fields = feedback.map((item) => item?.hidden ?? [])
   const slots = map.pools.map((p) => {
     // A shared pool belongs to the step being answered, even when another
     // producer is still pending. Keep a cycle's starting point readable until
     // it becomes the product of the active closing reaction.
     const current = pending[0]
-    if (current !== undefined && p.madeBy.includes(current) && fields[current][1]) return current
-    if (p.anchor && !kind) return undefined
+    if (current !== undefined && p.madeBy.includes(current)) return fields[current][1] ? current : undefined
+    if (p.anchor && (!kind || kind === 'pair')) return undefined
+    const error = p.madeBy.find((i) => feedback[i]?.wrong[1])
+    if (error !== undefined) return error
     return p.madeBy.find((i) => fields[i][1])
   })
-  return { pending, fields, slots }
+  const products = slots.map((step, pool) => {
+    if (step === undefined) return
+    const review = feedback[step]?.products
+    if (!review) return
+    const parts = review.slots.filter((_, j) => map.gates[step].outputs[j] === pool)
+    const wrong = parts.some((part) => !part.correct)
+    return { mark: wrong ? 'wrong' : 'right', text: parts.map((part) => part.value || '未填').join(' + ') }
+  })
+  const mistakes = feedback.map((f) => !!f?.wrong.some(Boolean))
+  return { pending, fields, slots, feedback, products, mistakes }
 }
 const at = (box: Box): CSSProperties => ({ left: box.x, top: box.y, width: box.w, height: box.h })
 
@@ -107,7 +119,7 @@ export function RouteDrawing({
   const palette = highlight ? { ...screenPens, base: 'var(--mint)' } : screenPens
   const compact = zoom < 0.72
   const outlets = practice || compact || layer !== '全部' ? [] : map.outlets
-  const { pending, fields, slots } = mask
+  const { pending, fields, slots, feedback, products } = mask
   const extents = new Map<Box, ReturnType<typeof printExtent>>()
   const names = map.pools.map((p, i) => {
     const masked = slots[i] !== undefined
@@ -243,15 +255,17 @@ export function RouteDrawing({
           const concealed = step >= 0 && fields[step][2]
           const paint = kind !== 'material' ? kind : concealed ? 'quiet' : regulated(step) ? 'key' : 'base'
           const marker = 'url(#' + markerPrefix + paint + ')'
+          const wrongDirection = kind === 'material' && feedback[step]?.wrong[2]
           return (
             <path
               key={i}
               className={
                 'route-wire ' + kind + (selected ? ' lit' : '') + (concealed ? ' hidden-direction' : '')
               }
+              data-mark={wrongDirection ? 'wrong' : undefined}
               d={inkPath(line, extents)}
               fill="none"
-              stroke={palette[paint]}
+              stroke={wrongDirection ? 'var(--rose)' : palette[paint]}
               markerEnd={port >= 0 && !concealed ? marker : undefined}
               markerStart={port < 0 && !concealed && steps[step].rev ? marker : undefined}
             />
@@ -307,7 +321,8 @@ export function RouteDrawing({
           masked = slot !== undefined
         const target = slot ?? next([...p.usedBy, ...p.madeBy])
         const selected = input.includes(i) || output.includes(i)
-        const picked = masked ? board?.preview(slot, 'product', i) : ''
+        const product = products[i]
+        const picked = product?.text || (masked ? board?.preview(slot, 'product', i) : '')
         const title = masked
           ? '第 ' + (slot + 1) + ' 步产物空位'
           : (p.count > 1 ? p.count + ' × ' : '') + term(p.id, lang)
@@ -317,6 +332,7 @@ export function RouteDrawing({
             type="button"
             key={i}
             data-pool={i}
+            data-mark={product?.mark}
             data-rack-slot={board && masked ? 'product' : undefined}
             data-rack-step={board ? slot : undefined}
             data-rack-pool={board && masked ? i : undefined}
@@ -331,7 +347,12 @@ export function RouteDrawing({
               output.includes(i) ? 'destination' : '',
             ].join(' ')}
             aria-label={
-              masked ? pad(slot + 1) + (picked ? ' ' + picked + ' · ' : ' ? · ') + title : undefined
+              masked
+                ? pad(slot + 1) +
+                  (picked ? ' ' + picked + ' · ' : ' ? · ') +
+                  (product ? (product.mark === 'wrong' ? '产物有误 · ' : '产物正确 · ') : '') +
+                  title
+                : undefined
             }
             aria-description={!masked && short !== label ? title : undefined}
             title={title}
@@ -346,6 +367,11 @@ export function RouteDrawing({
             {masked ? (
               <>
                 <span className="slot-number">{pad(slot + 1)}</span>
+                {product && (
+                  <span aria-hidden="true" className="slot-verdict">
+                    {product.mark === 'wrong' ? '×' : '✓'}
+                  </span>
+                )}
                 {picked ? (
                   <span className="draft-piece">{picked}</span>
                 ) : (
@@ -379,6 +405,21 @@ export function RouteDrawing({
         const s = steps[i],
           label = map.labels[i],
           hidden = fields[i]
+        const review = feedback[i]
+        const wrong = review?.wrong ?? []
+        const extra = !!review?.products?.extra
+        const secondary = [
+          wrong[2] && '方向',
+          wrong[3] && '次数',
+          wrong[4] && '辅因子',
+          extra && '产物多填',
+        ]
+          .filter(Boolean)
+          .join('·')
+        const gateError = wrong[0] || !!secondary
+        const errors = [wrong[0] && '酶或过程', wrong[1] && !extra && '产物', secondary]
+          .filter(Boolean)
+          .join('、')
         const current = active === i
         const open = !practice || pending.includes(i)
         const solved = practice && !hidden.some(Boolean)
@@ -388,7 +429,11 @@ export function RouteDrawing({
           board && open ? [hidden[0] && 'enzyme', hidden[4] && 'flow'].filter(Boolean).join(' ') : ''
         const chosenCat = hidden[0] && board?.preview(i, 'enzyme')
         const chosenFlow = hidden[4] && board?.preview(i, 'flow')
-        const enzyme = hidden[0] ? chosenCat || '待填' : s.cat[0]
+        const enzyme = wrong[0]
+          ? chosenCat || review?.enzyme || '酶未填'
+          : hidden[0]
+            ? chosenCat || '待填'
+            : s.cat[0]
         const flow =
           hidden[4] || hidden[1] || (!follow && showCat && !practice && s.flow === '无净辅因子变化')
             ? ''
@@ -399,7 +444,7 @@ export function RouteDrawing({
           (i + 1) +
           ' 步' +
           (practice ? (solved ? ' · 已揭示' : ' · 待重建') : showCat ? ' · ' + enzyme : '')
-        const details = [name, showFlow && flow].filter(Boolean).join(' · ')
+        const details = [name, showFlow && flow, errors && '请检查' + errors].filter(Boolean).join(' · ')
         const concise =
           showCat &&
           s.cat[1] &&
@@ -407,11 +452,31 @@ export function RouteDrawing({
           s.cat[1].length < enzyme.length &&
           (!follow || zoom < 1.35) &&
           (compact || enzyme.length * 14 > (label?.w ?? 172))
-        const caption = concise ? s.cat[1] : visible
-        const second =
-          showFlow && showCat && label && (follow || (label.h >= 42 && !compact)) && (chosenFlow || flow)
+        const oneLine = secondary && label && (label.h < 40 || compact)
+        const caption = oneLine
+          ? [wrong[0] && '酶', secondary].filter(Boolean).join('·')
+          : concise
+            ? s.cat[1]
+            : visible
+        const second = oneLine
+          ? ''
+          : secondary ||
+            (showFlow &&
+              showCat &&
+              label &&
+              (follow || (label.h >= 42 && !compact)) &&
+              (chosenFlow || flow))
         const color = changeType(flow)
-        const accessible = [pad(i + 1), caption, second, practice && (solved ? '已揭示' : '待重建')]
+        const firstMark = !!(wrong[0] || oneLine)
+        const primaryText = firstMark ? '× ' + caption : caption
+        const secondaryText = secondary && second ? '× ' + second : second
+        const accessible = [
+          pad(i + 1),
+          primaryText,
+          secondaryText,
+          oneLine && enzyme,
+          practice && (errors ? '请检查' + errors : solved ? '已揭示' : '待重建'),
+        ]
           .filter(Boolean)
           .join(' ')
         const weight = (v: string) => Array.from(v).reduce((n, c) => n + (/[ -~]/.test(c) ? 0.66 : 1.02), 0)
@@ -422,7 +487,7 @@ export function RouteDrawing({
                 Math.min(em, follow && second ? (label.h - 1) / 2.2 : Infinity, (label.w - 2) / weight(v)),
               )
             : undefined
-        const fontSize = size(caption, compact ? 16 : 14)
+        const fontSize = size(primaryText, compact ? 16 : 14)
         const style = label
           ? {
               ...at(label),
@@ -435,6 +500,7 @@ export function RouteDrawing({
             type="button"
             key={i}
             data-id={i}
+            data-mark={gateError ? 'wrong' : undefined}
             data-rack-slot={offered || undefined}
             data-rack-step={offered ? i : undefined}
             data-armed={(board?.armed?.step === i && board.armed.field !== 'product') || undefined}
@@ -476,15 +542,21 @@ export function RouteDrawing({
               // The label extends beyond the numbered button. Recreate just the label
               // when its answer changes so iOS repaints it without losing button focus.
               <span
-                key={practice ? JSON.stringify([caption, second]) : undefined}
+                key={practice ? JSON.stringify([caption, second, firstMark, secondary]) : undefined}
                 className="gate-caption"
                 aria-hidden={practice || undefined}
                 style={style}
               >
-                <strong style={{ fontSize }}>{caption}</strong>
+                <strong data-mark={firstMark ? 'wrong' : undefined} style={{ fontSize }}>
+                  {primaryText}
+                </strong>
                 {second && (
-                  <span className={color} style={follow ? { fontSize: size(second, 13) } : undefined}>
-                    {second}
+                  <span
+                    data-mark={secondary ? 'wrong' : undefined}
+                    className={color}
+                    style={follow ? { fontSize: size(secondaryText || '', 13) } : undefined}
+                  >
+                    {secondaryText}
                   </span>
                 )}
               </span>

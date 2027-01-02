@@ -24,7 +24,7 @@ import {
   reference,
   paths,
 } from '../domain/catalog'
-import { fields, verify, solution, variantQuestion } from '../domain/grading'
+import { pendingErrors, fields, verify, solution, variantQuestion } from '../domain/grading'
 import {
   point,
   submit,
@@ -313,7 +313,7 @@ function Form({ s }: { s: Session }) {
   }
   const explain = s.mode === 'review' || s.mode === 'drill'
   const scope = scopeTitle(path, s.scope)
-  const stillWrong = c.wrong.filter((f) => c.tried?.[f] === c.draft[f])
+  const stillWrong = pendingErrors(c)
   const unresolved = s.keys.filter((x) => !s.cards[x].success && x !== 'sum')
   const allowSum = !sum || !unresolved.length || trial
   return (

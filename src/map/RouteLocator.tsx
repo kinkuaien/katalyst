@@ -8,12 +8,13 @@ type Props = {
   height: number
   current: number
   choices: number[]
+  mistakes?: boolean[]
   locate: (step: number) => void
   offset?: { x: number; y: number; scale: number }
 }
 // A deliberately text-free inset. Only geometry is shared with the diagram.
 // Draw directly from the plan because the fixed positions live in a portal.
-export function RouteLocator({ map, width, height, current, choices, locate, offset }: Props) {
+export function RouteLocator({ map, width, height, current, choices, locate, offset, mistakes }: Props) {
   const v = useViewport()
   const x = v.x + (offset?.x ?? 0) * v.zoom,
     y = v.y + (offset?.y ?? 0) * v.zoom,
@@ -128,9 +129,22 @@ export function RouteLocator({ map, width, height, current, choices, locate, off
           cx={X(currentBox.x)}
           cy={Y(currentBox.y)}
           r="3.5"
-          fill="var(--print-key)"
+          fill={mistakes ? 'var(--mint)' : 'var(--print-key)'}
           stroke="var(--paper)"
         />
+        {mistakes?.map(
+          (wrong, i) =>
+            wrong && (
+              <g
+                key={i}
+                transform={'translate(' + X(map.gates[i].box.x) + ' ' + Y(map.gates[i].box.y) + ')'}
+                data-mark="wrong"
+              >
+                <circle r={current === i ? 5 : 4} fill="var(--rose)" stroke="var(--paper)" />
+                <path d="M-1.6 -1.6L1.6 1.6M-1.6 1.6L1.6 -1.6" stroke="var(--blush)" strokeWidth="1.4" />
+              </g>
+            ),
+        )}
       </svg>
     </button>
   )

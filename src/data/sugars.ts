@@ -1,7 +1,7 @@
 import { expand, prefix } from './detail'
 import { advanced, expanded, extraTotals, vocabulary } from './advanced'
 import { enzyme, mets, paths, reaction } from '../domain/catalog'
-import { clean } from '../domain/grading'
+import { clean, matchSlots } from '../domain/grading'
 
 const terms: Record<string, [string, string, number, ...string[]]> = {
   cytr: ['还原型细胞色素 c', 'Cyt c(red)', 0, '还原型细胞色素c', 'Cyt c'],
@@ -743,22 +743,23 @@ export const sugars: Record<string, Sugar> = {
 export function productParts(value = '') {
   return value.replace(/NH[4₄][+＋]/gi, 'NH₄⁺').split(/[+＋、;]/).map((part) => part.trim())
 }
+export function checkProducts(s: SugarStep, value: string, placed = false) {
+  const parts = productParts(value)
+  const names = parts.map(clean)
+  return matchSlots(
+    s.outputs,
+    parts,
+    (id, i) => {
+      const t = molecule(id)
+      return !!names[i] && [t.zh, t.short, t.en, ...t.aliases].some((a) => clean(a) === names[i])
+    },
+    placed,
+  )
+}
 export function matches(s: SugarStep, answers: string[], placedProducts = false) {
-  const products = productParts(answers[1]).map(clean)
-  const ok = s.outputs.every((id) => {
-    const t = molecule(id)
-    const i = products.findIndex(
-      (v) => v && [t.zh, t.short, t.en, ...t.aliases].some((a) => clean(a) === v),
-    )
-    // Explicit pool drops also test which branch receives each molecule.
-    // The combined text field still accepts any permutation.
-    if (i < 0 || (placedProducts && i !== 0)) return false
-    products.splice(i, 1)
-    return true
-  })
   return [
     s.cat.some((a) => clean(a) === clean(answers[0] ?? '')),
-    ok && !products.length,
+    checkProducts(s, answers[1], placedProducts).correct,
     answers[2] === (s.rev ? '⇌' : '→'),
     answers[3] === String(s.runs),
   ]

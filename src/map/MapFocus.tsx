@@ -21,7 +21,7 @@ export function useMapDismiss(enabled: boolean, dismiss: () => void, belowLayers
         if (e.target instanceof Element && e.target.closest('input,textarea,select,[contenteditable]'))
           return
       }
-      if (e.defaultPrevented) return
+      if (e.defaultPrevented || document.querySelector('[data-full-map]')) return
       if (belowLayers && document.querySelector('.layer-toggle[aria-expanded="true"]')) return
       e.preventDefault()
       e.stopImmediatePropagation()

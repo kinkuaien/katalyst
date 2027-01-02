@@ -13,6 +13,7 @@ import {
   type Node,
   type Edge,
 } from '@xyflow/react'
+import { MapFullscreen } from './MapFullscreen'
 import { useMemo, useState, useEffect, useRef } from 'react'
 import { routes } from '../data/routes'
 import { planFor } from './plans'
@@ -203,7 +204,24 @@ export function FreeMap({
   const wrap = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const el = wrap.current
-    if (!api || !el || focus === undefined) return
+    if (!api || !el) return
+    if (focus === undefined) {
+      let width = el.clientWidth,
+        height = el.clientHeight,
+        full = false
+      return observeCanvas(el, () => {
+        const active = el.hasAttribute('data-full-map')
+        const w = el.clientWidth,
+          h = el.clientHeight
+        if ((active || full) && (width !== w || height !== h)) {
+          const { x, y, zoom } = api.getViewport()
+          void api.setViewport({ x: x + (w - width) / 2, y: y + (h - height) / 2, zoom })
+        }
+        full = active
+        width = w
+        height = h
+      })
+    }
     const center = () => {
       if (!el.clientWidth || !el.clientHeight) return
       const { x, y } = layout.nodes[focus].position
@@ -262,6 +280,7 @@ export function FreeMap({
           >
             复位
           </button>
+          <MapFullscreen target={wrap} />
         </div>
       )}
       <div ref={wrap} className="free-map" data-layer={layer}>

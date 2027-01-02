@@ -1,4 +1,5 @@
 import { memo, useMemo, useRef } from 'react'
+import { savedRound, stepFeedback } from '../domain/rebuild'
 import type { Memory } from '../domain/types'
 import { routes } from '../data/routes'
 import { ink as paperInk, screenInk } from './marks'
@@ -70,7 +71,7 @@ export const NetworkPage = memo(function NetworkPage({
       <title>物质代谢关系导图</title>
       <desc>
         {training
-          ? '练习中已隐藏反应细节。选择通路继续原位作答，通路名下的线段显示本轮完整重建进度。'
+          ? '练习中已隐藏反应细节。选择通路继续原位作答，通路名下的线段显示重建进度，红叉表示有待改步骤。'
           : '以糖酵解和三羧酸循环为主线，左侧连接脂质，右侧连接氨基酸和核苷酸。箭头概括主要反应，产物和区室细节见各通路。'}
       </desc>
       <defs>
@@ -204,7 +205,8 @@ export const NetworkPage = memo(function NetworkPage({
             ? 'translate(' + box.x + ' ' + box.y + ') scale(' + k + ') translate(' + -x + ' ' + -y + ')'
             : undefined
         if (training && !key) {
-          if (i < 3) text = ['代谢通路重建', '选择通路，放大后在原位作答', '下划线表示本轮完整重建进度'][i]
+          if (i < 3)
+            text = ['代谢通路重建', '选择通路，放大后在原位作答', '下划线表示进度，红叉表示有待改步骤'][i]
           else if (style === 'molecule' || style === 'branch' || style === 'shared')
             return (
               <rect
@@ -222,7 +224,20 @@ export const NetworkPage = memo(function NetworkPage({
             )
           else return null
         }
-        const round = key ? training?.sugarRounds?.[key] : undefined
+        const cursor =
+          key && training?.network
+            ? training.network.key === key
+              ? { kind: training.network.drill, step: training.network.step }
+              : training.network.drills?.[key]
+            : undefined
+        const kind = cursor?.kind
+        const round = key && training ? savedRound(training, key, kind, cursor?.step) : undefined
+        const needsWork =
+          key &&
+          round &&
+          [round.order[round.index], ...Object.keys(round.drafts ?? {}).map(Number)].some(
+            (i) => i !== undefined && stepFeedback(key, round, i, kind).wrong.some(Boolean),
+          )
         const [size, weight, printColour] = typography[style]
         const color = open ? screenType[style] : printColour
         const span = Math.ceil(([...text].reduce((n, c) => n + (/[ -~]/.test(c) ? 0.57 : 1), 0) * size) / 2)
@@ -257,7 +272,10 @@ export const NetworkPage = memo(function NetworkPage({
                 ' · 放大' +
                 entry.name +
                 '分步详图' +
-                (round ? ' · 重建 ' + round.index + '/' + round.order.length : '')
+                (round
+                  ? (kind === 'pair' ? ' · 酶和产物 ' : ' · 重建 ') + round.index + '/' + round.order.length
+                  : '') +
+                (needsWork ? ' · 有待改步骤' : '')
               }
               aria-current={focused ? 'location' : undefined}
               onClick={() => (point && trace ? trace(key) : open?.(key))}
@@ -312,6 +330,24 @@ export const NetworkPage = memo(function NetworkPage({
                 />
               )}
               {label}
+              {needsWork && visible && (
+                <g data-mark="wrong" transform={placed} aria-hidden="true">
+                  <circle
+                    cx={x + span + 2}
+                    cy={y - 13}
+                    r="8"
+                    fill="var(--rose)"
+                    stroke="var(--paper)"
+                    strokeWidth={2}
+                  />
+                  <path
+                    d="M-3 -3L3 3M-3 3L3 -3"
+                    transform={'translate(' + (x + span + 2) + ' ' + (y - 13) + ')'}
+                    stroke="var(--blush)"
+                    strokeWidth={2}
+                  />
+                </g>
+              )}
             </g>
           )
         return (

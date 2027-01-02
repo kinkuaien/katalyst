@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useState } from 'react'
-import { productParts, sugars } from '../data/sugars'
+import { checkProducts, productParts, sugars } from '../data/sugars'
 import {
   choiceBank,
   draftFor,
@@ -8,7 +8,7 @@ import {
   type ChoiceField,
   type Piece,
 } from '../domain/choiceBank'
-import { chooseQuestion, recordRound, testField } from '../domain/rebuild'
+import { chooseQuestion, recordRound, testField, withAnswer, wasChecked } from '../domain/rebuild'
 import type { MapDrill, SugarRound } from '../domain/types'
 import { useApp } from '../ui/context'
 import type { RouteLayout } from './plans/geometry'
@@ -20,7 +20,15 @@ type Selection = {
   armed?: Spot
   selected?: Piece
   message?: string
-  undo?: { field: number; before: string; after: string; assisted: boolean; placedProducts?: boolean }
+  undo?: {
+    field: number
+    before: string
+    after: string
+    assisted: boolean
+    placedProducts?: boolean
+    checkedFields?: number[]
+    checked: boolean
+  }
 }
 const pref = 'katalyst.rebuild.input'
 function readMode() {
@@ -90,14 +98,22 @@ export function useChoiceBoard(
     const next = chooseQuestion(round, step)
     const count = steps[step].outputs.length
     const slots = pool !== undefined ? indices(step, pool) : undefined
-    const answers = putPiece(next.answers, piece, count, slots)
+    let base = next.answers
+    // The typed list may be in reverse order. Once checked, the diagram
+    // shows each match on its own branch. Replace the branch the user sees.
+    if (slots && count > 1 && !next.placedProducts && wasChecked(next, 1)) {
+      const checked = checkProducts(steps[step], base[1])
+      base = [...base]
+      base[1] = checked.slots.map((p) => p.value).join(' + ')
+    }
+    const answers = putPiece(base, piece, count, slots)
     if (!answers) return cancel('请先清空此处，再放入卡片。')
     const k = fieldIndex[field]
     const before = next.answers[k]
     // Switching targets and writing the card are a single operation. Do not
     // lose another step's draft, move the viewport, or grade on pointerup.
     if (step !== current) hold(step)
-    const updated = { ...next, answers, checked: false, assisted: true }
+    const updated = { ...withAnswer(next, k, answers, kind), assisted: true }
     if (field === 'product') {
       if (pool !== undefined && count > 1) updated.placedProducts = true
       else delete updated.placedProducts
@@ -112,7 +128,7 @@ export function useChoiceBoard(
           ? 'enzyme'
           : missing
             ? 'product'
-            : !answers[4]
+            : testField(kind, 4) && !answers[4]
               ? 'flow'
               : field
     set({
@@ -125,6 +141,8 @@ export function useChoiceBoard(
         after: answers[k],
         assisted: next.assisted,
         placedProducts: next.placedProducts,
+        checked: next.checked,
+        checkedFields: next.checkedFields,
       },
     })
   }
@@ -134,7 +152,13 @@ export function useChoiceBoard(
       ? () => {
           const answers = [...round.answers]
           answers[last.field] = last.before
-          const restored = { ...round, answers, assisted: last.assisted || round.hint > 0 }
+          const restored = {
+            ...round,
+            answers,
+            checked: last.checked,
+            checkedFields: last.checkedFields,
+            assisted: last.assisted || round.hint > 0,
+          }
           if (last.field === 1) {
             if (last.placedProducts) restored.placedProducts = true
             else delete restored.placedProducts

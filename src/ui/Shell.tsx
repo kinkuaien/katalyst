@@ -1,3 +1,4 @@
+import { savedRound } from '../domain/rebuild'
 import { useState, useEffect, useRef } from 'react'
 import { routes } from '../data/routes'
 import { sugars } from '../data/sugars'
@@ -114,7 +115,7 @@ export function Header() {
         ) : m.study ? (
           <button className="primary action" onClick={() => study(m.study!.key, 'practice')}>
             <PencilLine size={17} />
-            {m.sugarRounds?.[m.study.key] ? '继续练习' : '开始重建'}
+            {savedRound(m, m.study.key, m.study.drill, m.study.step) ? '继续练习' : '开始重建'}
           </button>
         ) : restore ? (
           <button className="primary action" onClick={() => revise((d) => resume(d, d.path))}>
@@ -219,7 +220,11 @@ function PathList({ expanded }: { expanded: boolean }) {
             {visible &&
               items.map((r) => {
                 const path = r.full ? paths[r.full] : undefined
-                const round = m.sugarRounds?.[r.key]
+                const round = savedRound(
+                  m,
+                  r.key,
+                  m.study?.key === r.key && m.study.drill === 'pair' ? 'pair' : undefined,
+                )
                 return (
                   <button
                     className="route-entry path-link"
@@ -268,7 +273,8 @@ export function Rail({ mobile = false }: { mobile?: boolean }) {
   const days = examDays(m.exam)
   const learned = independentEnzymes(m, path.id)
   const detailed = m.study && routes.find((r) => r.key === m.study?.key)
-  const round = detailed ? m.sugarRounds?.[detailed.key] : undefined
+  const pair = m.study?.drill === 'pair'
+  const round = detailed ? savedRound(m, detailed.key, pair ? 'pair' : undefined) : undefined
   const full = m.rounds.filter((r) => r.path === path.id && r.independent)
   const due = detailed
     ? cardsFor(m).filter((x) => x.name === detailed.key).length
@@ -396,8 +402,8 @@ export function Rail({ mobile = false }: { mobile?: boolean }) {
                 max={round?.order.length ?? detailed.steps.length}
               />
               <p>
-                已重建 {round?.index ?? 0} / {round?.order.length ?? detailed.steps.length} 步 · 待复习{' '}
-                {due}
+                {pair ? '酶和产物' : '已重建'} {round?.index ?? 0} /{' '}
+                {round?.order.length ?? detailed.steps.length} 步 · 待复习 {due}
               </p>
             </>
           ) : (

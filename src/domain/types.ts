@@ -149,6 +149,8 @@ export type View = { x: number; y: number; zoom: number; w: number; h: number }
 export type StepDraft = {
   answers: string[]
   checked: boolean
+  // Keep feedback on untouched fields while a correction is being edited.
+  checkedFields?: number[]
   hint: number
   assisted: boolean
   // Omitted for legacy drafts and unordered text answers.
@@ -162,7 +164,7 @@ export type SugarRound = StepDraft & {
   order: number[]
   missed: number[]
 }
-export type MapDrill = 'enzyme' | 'products' | 'gap'
+export type MapDrill = 'pair' | 'enzyme' | 'products' | 'gap'
 export type StudyMode = 'explore' | 'tour' | 'practice' | 'canvas' | 'exam' | 'review' | 'outline'
 export type NetworkPosition = {
   key: string

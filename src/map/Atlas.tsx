@@ -1,3 +1,5 @@
+import { MapFullscreen } from './MapFullscreen'
+import { pendingErrors } from '../domain/grading'
 import { observeCanvas } from './observeCanvas'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ReactFlow, ViewportPortal } from '@xyflow/react'
@@ -56,7 +58,7 @@ const layers = [
   ['redox', '还原当量', Droplets],
   ['regulation', '调控', SlidersHorizontal],
 ] as const
-function AtlasTop() {
+function AtlasTop({ box }: { box: React.RefObject<HTMLDivElement | null> }) {
   const { m, path, session: s, panel, setPanel, show, study } = useApp()
   const lesson = routes.find((r) => r.full === path.id)!
   return (
@@ -114,6 +116,7 @@ function AtlasTop() {
             </>
           )}
           {!s && <MapFocus />}
+          <MapFullscreen target={box} />
           {!panel && (
             <Icon label="打开侧栏" onClick={() => setPanel(true)}>
               <PanelRightOpen />
@@ -268,7 +271,7 @@ function PracticeNav() {
           data-index={k}
           key={k}
           aria-current={s.current === k ? 'step' : undefined}
-          className={s.cards[k].success ? 'solved' : s.cards[k].wrong.length ? 'mistake' : ''}
+          className={s.cards[k].success ? 'solved' : pendingErrors(s.cards[k]).length ? 'mistake' : ''}
           aria-label={
             k === 'sum'
               ? 'Σ · 核对总账'
@@ -317,6 +320,7 @@ export function Atlas() {
   // Keyboard height belongs to the current edit, never to the saved map.
   const beforeEdit = useRef<View | undefined>(undefined)
   const adjusting = useRef(false)
+  const full = useRef(false)
   const selectedCode = useRef(m.selected[path.id])
   selectedCode.current = m.selected[path.id]
   const fit = useCallback(
@@ -325,6 +329,9 @@ export function Atlas() {
       if (!region || !flow || !region.clientWidth || !region.clientHeight) return
       const w = region.clientWidth,
         h = region.clientHeight
+      const filling = region.hasAttribute('data-full-map')
+      const keepScale = filling || full.current
+      full.current = filling
       const original = beforeEdit.current
       if (restore && original && Math.abs(original.w - w) < 100) {
         if (h < original.h - 28) {
@@ -362,7 +369,12 @@ export function Atlas() {
       // overview when the bank closes.
       const code = selectedCode.current
       const gate = layout.edges[code]
-      if (restore && gate && region.closest('.small .study-main')?.querySelector('.session-choices')) {
+      if (
+        !filling &&
+        restore &&
+        gate &&
+        region.closest('.small .study-main')?.querySelector('.session-choices')
+      ) {
         const targets = [gate, ...layout.nodes.filter((p) => p.from === code)]
         const bounds = (k: 'x' | 'y', pad: number) => {
           const values = targets.map((t) => t[k])
@@ -389,7 +401,7 @@ export function Atlas() {
           Math.abs(saved.x - (saved.w - layout.w * saved.zoom) / 2) > 2 ||
           Math.abs(saved.y - (saved.h - layout.h * saved.zoom) / 2) > 2
         ) {
-          const ratio = Math.max(minZoom / saved.zoom, Math.min(3 / saved.zoom, z / oldFit))
+          const ratio = keepScale ? 1 : Math.max(minZoom / saved.zoom, Math.min(3 / saved.zoom, z / oldFit))
           target = {
             x: (saved.x - saved.w / 2) * ratio + w / 2,
             y: (saved.y - saved.h / 2) * ratio + h / 2,
@@ -431,7 +443,8 @@ export function Atlas() {
       !region?.clientWidth ||
       !region.clientHeight ||
       adjusting.current ||
-      region.closest('.small .study-main')?.querySelector('.session-choices')
+      (!region.hasAttribute('data-full-map') &&
+        region.closest('.small .study-main')?.querySelector('.session-choices'))
     )
       return
     const view = { ...v, w: region.clientWidth, h: region.clientHeight }
@@ -442,7 +455,7 @@ export function Atlas() {
   }
   return (
     <main className="atlas">
-      <AtlasTop />
+      <AtlasTop box={box} />
       <div className="map-box" ref={box} role="region" aria-label="通路图，双指缩放，拖动空白处平移">
         <ReactFlow
           nodes={[]}

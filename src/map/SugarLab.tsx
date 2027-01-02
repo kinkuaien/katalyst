@@ -15,6 +15,8 @@ import {
   recordRound,
   gradeRound,
   testField,
+  wasChecked,
+  withAnswer,
   drillOrder,
 } from '../domain/rebuild'
 import { useLayoutEffect, useRef, useState } from 'react'
@@ -31,6 +33,49 @@ export type MapPractice = {
   inputs: string
   jump: (i: number) => void
   setKind: (kind?: MapDrill, step?: number) => void
+}
+export function PracticeMode({
+  kind,
+  length,
+  setKind,
+}: {
+  kind?: MapDrill
+  length: number
+  setKind: MapPractice['setKind']
+}) {
+  return (
+    <select
+      className="map-mode"
+      aria-label="遮挡方式"
+      value={kind ?? 'full'}
+      onChange={(e) => setKind(e.target.value === 'full' ? undefined : (e.target.value as MapDrill))}
+    >
+      <option value="full">完整重建</option>
+      <option value="pair">酶和产物</option>
+      {length >= 3 && <option value="gap">局部缺口 · 三步</option>}
+      <option value="enzyme">只遮酶或过程</option>
+      <option value="products">只遮产物</option>
+    </select>
+  )
+}
+// A learner may have panned to another part of the route or zoomed out to
+// the poster. On a failed check, bring missing feedback into view once.
+function feedbackOffscreen(panel: HTMLElement) {
+  const surface = panel.closest('.route-explore,.network-stage')?.querySelector('.fixed-map,.network-map')
+  if (!surface) return false
+  const view = surface.getBoundingClientRect()
+  const marks = surface.querySelectorAll(
+    '.active-step[data-mark="wrong"] .gate-caption, .destination[data-mark="wrong"]',
+  )
+  return (
+    !marks.length ||
+    Array.from(marks).some((el) => {
+      const box = el.getBoundingClientRect()
+      const x = box.left + box.width / 2,
+        y = box.top + box.height / 2
+      return box.height < 16 || x < view.left || x > view.right || y < view.top || y > view.bottom
+    })
+  )
 }
 const quantities = [...new Set(Object.values(totals).flatMap((items) => items.map(([, n]) => n)))].sort(
   (a, b) => a - b,
@@ -75,7 +120,7 @@ export function SugarLab({
   const anchor = useRef<HTMLDivElement>(null)
   const all = steps.map((_, j) => j)
   const kind = mapPractice?.kind
-  const initialOrder = kind ? drillOrder(steps.length, kind, mapPractice!.origin) : all
+  const initialOrder = kind && kind !== 'pair' ? drillOrder(steps.length, kind, mapPractice!.origin) : all
   const round = mapPractice?.round ?? m.sugarRounds?.[name] ?? start(all)
   const { order, index, answers, checked, hint, missed } = round
   const n = mode === 'practice' ? order[index] : i
@@ -113,7 +158,7 @@ export function SugarLab({
   function change(k: number, v: string) {
     const a = [...answers]
     a[k] = v
-    const next = { ...round, answers: a, checked: false }
+    const next = withAnswer(round, k, a, kind)
     if (k === 1) delete next.placedProducts
     save(next)
   }
@@ -121,6 +166,13 @@ export function SugarLab({
   const swapped = s && round.placedProducts && !correct[1] && matches(s, answers)[1]
   const right = correct.every((ok, k) => ok || !testField(kind, k))
   const passed = checked && right
+  const locateFeedback = useRef(false)
+  useLayoutEffect(() => {
+    if (!locateFeedback.current) return
+    locateFeedback.current = false
+    if (anchor.current && mapPractice && checked && !right && feedbackOffscreen(anchor.current))
+      mapPractice.jump(n)
+  }, [checked, right, mapPractice, n])
   const board = mapPractice?.board
   const dragMode = board?.enabled
   const fieldKey = (k: number): ChoiceField | undefined =>
@@ -170,7 +222,12 @@ export function SugarLab({
           <small>点按待填写的步骤可跳题，已填内容自动保存。</small>
         </div>
       )}
-      <div className="sugar-lab" data-drag={dragMode || undefined} ref={anchor}>
+      <div
+        className="sugar-lab"
+        data-drag={dragMode || undefined}
+        data-pair={(kind === 'pair' && !done) || undefined}
+        ref={anchor}
+      >
         {!embedded && (
           <>
             <div className="course-tools">
@@ -268,7 +325,7 @@ export function SugarLab({
           </>
         ) : done && kind && mapPractice ? (
           <div role="status">
-            <h3>本组已完成</h3>
+            <h3>{kind === 'pair' ? '酶和产物练习完成' : '本组已完成'}</h3>
             <p>
               {order.length} 步中有 {order.length - missed.length} 步首次无提示答对。完整重建的草稿已保留。
             </p>
@@ -468,12 +525,14 @@ export function SugarLab({
                   )
                 ) : mapPractice ? (
                   <small className="question-help">
-                    {kind === 'enzyme'
-                      ? '只填写当前步骤的酶或过程。'
-                      : kind === 'products'
-                        ? '只填写当前步骤的产物，多项用 + 分隔。'
-                        : '按单次反应填写，多项用 + 分隔。次数按整条路线计算。'}
-                    {kind ? ' 本组单独保存。' : ' 查看原图会把未完成步骤列入重练。'}
+                    {kind === 'pair'
+                      ? '只填酶和产物，多个产物用 + 分隔。'
+                      : kind === 'enzyme'
+                        ? '只填写当前步骤的酶或过程。'
+                        : kind === 'products'
+                          ? '只填写当前步骤的产物，多项用 + 分隔。'
+                          : '按单次反应填写，多项用 + 分隔。次数按整条路线计算。'}
+                    {kind ? ' 进度单独保存。' : ' 查看原图会把未完成步骤列入重练。'}
                   </small>
                 ) : (
                   <small>
@@ -487,6 +546,7 @@ export function SugarLab({
                 <form
                   onSubmit={(e) => {
                     e.preventDefault()
+                    locateFeedback.current = !!mapPractice && !right
                     if (dragMode && board && !right) {
                       const k = [0, 1, 4, 2, 3].find((j) => testField(kind, j) && !correct[j])!
                       board.show(
@@ -499,11 +559,22 @@ export function SugarLab({
                     if (passed) advance()
                     else
                       save(
-                        { checked: true, missed: right ? missed : missedHere() },
+                        { checked: true, checkedFields: undefined, missed: right ? missed : missedHere() },
                         right && !missed.includes(n),
                       )
                   }}
                 >
+                  {!dragMode && (
+                    <span className="check-status" role="status">
+                      {checked &&
+                        (right
+                          ? '本步正确'
+                          : '请检查' +
+                            ['酶或过程', '产物', '方向', '次数', '辅因子与变化']
+                              .filter((_, k) => testField(kind, k) && !correct[k])
+                              .join('、'))}
+                    </span>
+                  )}
                   {fields.map(
                     (label, k) =>
                       testField(kind, k) && (
@@ -512,7 +583,7 @@ export function SugarLab({
                           data-rack-slot={dragMode && !passed ? fieldKey(k) : undefined}
                           data-rack-step={dragMode && fieldKey(k) ? n : undefined}
                           data-k={k}
-                          data-mark={checked ? (correct[k] ? 'right' : 'wrong') : undefined}
+                          data-mark={wasChecked(round, k) ? (correct[k] ? 'right' : 'wrong') : undefined}
                           data-armed={
                             (dragMode &&
                               board?.armed &&
@@ -543,7 +614,7 @@ export function SugarLab({
                           }}
                         >
                           <span>
-                            {dragMode
+                            {dragMode || kind === 'pair'
                               ? [
                                   '酶或过程',
                                   s.outputs.length === 1 ? '产物' : '产物 · ' + s.outputs.length + ' 项',
@@ -552,19 +623,30 @@ export function SugarLab({
                                   '辅因子与变化',
                                 ][k]
                               : label}
-                            {checked &&
-                              (correct[k] ? ' ✓' : k === 1 && swapped ? ' · 检查位置' : ' · 再想想')}
+                            {wasChecked(round, k) &&
+                              (correct[k]
+                                ? ' ✓'
+                                : k === 1 && swapped
+                                  ? ' · 检查位置'
+                                  : kind === 'pair'
+                                    ? ' ×'
+                                    : ' · 再想想')}
                           </span>
                           {k < 2 ? (
                             <input
+                              aria-invalid={(wasChecked(round, k) && !correct[k]) || undefined}
                               placeholder={
-                                dragMode
+                                dragMode && kind === 'pair'
                                   ? k
-                                    ? '放入物质'
-                                    : '放入酶或过程'
-                                  : k
-                                    ? '中文或缩写'
-                                    : '名称或缩写'
+                                    ? '产物'
+                                    : '酶'
+                                  : dragMode
+                                    ? k
+                                      ? '放入物质'
+                                      : '放入酶或过程'
+                                    : k
+                                      ? '中文或缩写'
+                                      : '名称或缩写'
                               }
                               autoComplete="off"
                               maxLength={140}
@@ -572,7 +654,11 @@ export function SugarLab({
                               onChange={(e) => change(k, e.target.value)}
                             />
                           ) : (
-                            <select value={answers[k]} onChange={(e) => change(k, e.target.value)}>
+                            <select
+                              aria-invalid={(wasChecked(round, k) && !correct[k]) || undefined}
+                              value={answers[k]}
+                              onChange={(e) => change(k, e.target.value)}
+                            >
                               <option value="">
                                 {dragMode && k < 4 ? (k === 2 ? '方向' : '次数') : '请选择'}
                               </option>

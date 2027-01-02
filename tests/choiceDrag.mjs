@@ -180,9 +180,11 @@ async function exercise(mode, width, height, dedicated = false) {
           assert.deepEqual(readBackup(backup(saved)).mapDrills, saved.mapDrills)
           await click('核对答案')
           await r.expect('.piece-note', '请检查分支上的位置')
-          assert.equal(await diagram.locator('.map-pool.empty').count(), 2)
+          assert.equal(await diagram.locator('.map-pool.empty[data-mark=wrong]').count(), 2)
+          assert.equal(await diagram.locator('.map-gate[data-mark=wrong]').count(), 0)
           for (const [j, id] of s.outputs.entries()) await drag(molecule(id).short, spot(gly, i, j))
           await click('核对答案')
+          assert.equal(await diagram.locator('[data-mark=wrong]').count(), 0)
           await click('完成练习')
           await mode.selectOption('full')
         }

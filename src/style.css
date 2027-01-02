@@ -1350,6 +1350,7 @@ summary::-webkit-details-marker {
   border-radius: 50%;
 }
 .glyph-mode.full i:not(:first-child, :last-child),
+.glyph-mode.pair i:nth-child(n + 4),
 .glyph-mode.gap i:nth-child(2n),
 .glyph-mode.single i:nth-child(3) {
   background: none;

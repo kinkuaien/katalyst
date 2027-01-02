@@ -2,6 +2,7 @@
 // native-bundle web app, which embeds the same code and data.
 import assert from 'node:assert/strict'
 import { routes } from '../src/data/routes.ts'
+import { savedRound } from '../src/domain/rebuild.ts'
 import { choiceBank } from '../src/domain/choiceBank.ts'
 import { molecule, sugars } from '../src/data/sugars.ts'
 import { siteFor } from '../src/map/networkLayout.ts'
@@ -11,6 +12,7 @@ import { launch, site, runner } from './helpers.mjs'
 
 const useTiles = process.argv.includes('--choices')
 const network = process.argv.includes('--network')
+const pair = process.argv.includes('--pair')
 const diagram = network ? '.network-map' : '.fixed-map'
 const drawing = network ? '.atlas-place[data-current]' : '.fixed-map'
 const browser = await launch('chrome'),
@@ -84,6 +86,11 @@ try {
       inset: el.querySelector('.route-locator')?.textContent ?? '',
     }))
     assert.deepEqual(hidden, { gates: true, slots: true, clues: 0, inset: '' }, name + ' 空位泄露')
+    if (pair) {
+      await p.getByLabel('遮挡方式').selectOption('pair')
+      if (!useTiles && (await p.locator('.sugar-lab .piece-rack').count())) await r.click('手填')
+      assert.deepEqual(await inspect(), before, name + ' 两项练习时位置变化')
+    }
     const bank = choiceBank(sugars[key].steps)
     const { map } = siteFor(key)
     for (let i = 0; i < steps.length; i++) {
@@ -92,6 +99,19 @@ try {
       assert.equal(await active.getAttribute('data-id'), String(i), msg)
       const coords = await active.boundingBox()
       const answer = solutions(key, i)
+      if (pair) {
+        assert.deepEqual(
+          await form.locator('[data-k]').evaluateAll((xs) => xs.map((x) => x.dataset.k)),
+          ['0', '1'],
+          msg,
+        )
+        assert.equal(await form.locator('select').count(), 0, msg)
+        assert.equal(
+          await p.locator('.piece-tabs [title="辅因子与变化"], .piece-rack[data-category=flow]').count(),
+          0,
+          msg,
+        )
+      }
       if (useTiles) {
         const card = (field, value, target) => {
           const tile = bank[field].find((t) => t.value === value)
@@ -111,7 +131,7 @@ try {
               card('product', molecule(id).short, '.map-pool[data-pool="' + map.gates[i].outputs[j] + '"]'),
             )
             .reverse(),
-          card('flow', answer[4], gate),
+          ...(pair ? [] : [card('flow', answer[4], gate)]),
         ]
         // Traverse the UI's actual pages, without using the text fields or
         // assigning any state. Pointer capture is exercised in choiceDrag.
@@ -143,7 +163,7 @@ try {
         await form.locator('input').nth(0).fill(answer[0])
         await form.locator('input').nth(1).fill(answer[1])
       }
-      for (let j = 0; j < (useTiles ? 2 : 3); j++)
+      for (let j = 0; !pair && j < (useTiles ? 2 : 3); j++)
         await form
           .locator('select')
           .nth(j)
@@ -151,7 +171,7 @@ try {
       if (useTiles)
         assert.deepEqual(
           await form.locator('input, select').evaluateAll((els) => els.map((el) => el.value)),
-          answer,
+          pair ? answer.slice(0, 2) : answer,
           msg,
         )
       await form.getByText('核对答案', { exact: true }).click()
@@ -159,10 +179,29 @@ try {
       assert.ok((await active.getAttribute('aria-label')).endsWith('已揭示'), msg)
       assert.deepEqual(await active.boundingBox(), coords, msg + ' 核对后移动')
       assert.equal(await p.locator(drawing + ' .map-gate.unsolved').count(), steps.length - i - 1, msg)
-      await form.getByText(i + 1 === steps.length ? '进入收支核对' : '下一步', { exact: true }).click()
+      await form
+        .getByText(i + 1 === steps.length ? (pair ? '完成练习' : '进入收支核对') : '下一步', {
+          exact: true,
+        })
+        .click()
       total++
     }
     assert.equal(await p.locator(drawing + ' .map-pool.empty').count(), 0, name)
+    if (pair) {
+      await p.getByText('酶和产物练习完成', { exact: true }).waitFor()
+      assert.equal(await form.count(), 0, name)
+      const saved = await r.state()
+      const round = savedRound(saved, key, 'pair')
+      assert.equal(round.index, steps.length)
+      assert.deepEqual(round.missed, [])
+      assert.deepEqual(round.ledger, [])
+      assert.equal(saved.sugarRounds?.[key], undefined)
+      assert.equal(saved.recall?.[key + '#' + steps.length], undefined)
+      assert.deepEqual(readBackup(backup(saved)).mapDrills, saved.mapDrills)
+      r.clean()
+      console.log('PASS', ++count, name, steps.length, '酶和产物')
+      continue
+    }
     const net = solutions(key, steps.length)
     for (const [j, v] of net.entries()) {
       if (useTiles)
@@ -188,7 +227,12 @@ try {
   }
   assert.equal(count, 55)
   assert.equal(total, 669)
-  console.log(network ? '总图' : '专用图', 'PASS 55 条通路，669 次原位作答、55 次收支核对、离线保存和备份')
+  console.log(
+    network ? '总图' : '专用图',
+    pair
+      ? 'PASS 55 条通路，669 步酶和产物、无收支、离线保存和备份'
+      : 'PASS 55 条通路，669 次原位作答、55 次收支核对、离线保存和备份',
+  )
 } finally {
   await browser.close()
   await web.stop()

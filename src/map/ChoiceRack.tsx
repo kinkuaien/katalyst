@@ -87,7 +87,7 @@ export function ChoiceRack({ board: b }: { board: RackProps }) {
     const observer = new ResizeObserver(fit)
     observer.observe(rail)
     return () => observer.disconnect()
-  }, [])
+  }, [b.kind, searching])
   const pages = Math.max(1, Math.ceil(pieces.length / limit))
   const at = Math.min(Math.floor(anchor / limit), pages - 1)
   const status = b.selected

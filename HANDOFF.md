@@ -2,16 +2,18 @@
 
 ## 交接与任务
 
-2027-01-02 · main · 基线 2c65463 · katalyst v0.16.1。U01 已发布并核对线上升级。U02 从干净基线继续优化分步详图和总图的选卡与核对区域，未改课程数据、判分规则或存档格式。
+2027-01-02 · main · 基线 0283e64 · katalyst v0.17.0。接手时工作区与暂存区干净。U03 和 U04 同版交付，改动限重建交互、全屏、原生容器、测试、版本与发布资料。通路内容、旧进度键和考试规则不变。上一版的专注读图与选卡布局见 [v0.16.1 更新日志](CHANGELOG.md)。
 
-- `src/map/ChoiceRack.tsx` 根据按钮实测位置调整分页，`src/map/choices.css`、`dedicated.css` 和 `src/ui/shell.css` 控制搜索、步骤栏和小屏导航。见 [ADR-002 与 F-008](CONTRIBUTING.md)。`npm run test:ui` 包含 `tests/compactChoices.mjs`。Chrome 与 WebKit 下 14 组尺寸、2 张图和 4 种选卡状态共 224 次核验通过。另在 Chrome 的 375 × 667、402 × 778 和 390 × 844 窗口切换 55 条通路的首步与三类卡片，495 次观察中核对按钮均在可视区。
-- [界面与实测尺寸](docs/验收/README.md)记录专注读图、窄屏图层和重建。专注状态由 `src/map/MapFocus.tsx` 管理，边缘入口见 `RouteDrawing.tsx`，软键盘提交见 `src/ui/Exercise.tsx` 和 `src/style.css`。取舍、问题与复现见[维护说明](CONTRIBUTING.md)的 ADR-001 和 F-001 至 F-007。
-- Node 26.7.0，`REQUIRE_UPGRADE=1 npm run test:all` 通过，27 项单元测试无跳过，覆盖首版和 v0.9.0 至 v0.16.0 的进度恢复。专用图和总图的手填各检查 669 步与 55 次收支。点选使用 `npm run test:choices` 和 `node --import tsx tests/mapPractice.mjs --choices`。鼠标拖动和触屏交互由 `tests/choiceDrag.mjs` 单独验证。
-- Chrome 与 WebKit 各检查 69 组尺寸、6 个场景，未发现越界。桌面与手机日夜共 38 个场景未检出 axe 违规。Android 14 模拟器从 v0.16.0 覆盖升级保留 HK，WebView 113 在窄屏搜索 HK、点选、放入和核对时显示正确反馈。iPhone 17 和 11 英寸 iPad Air 模拟器分别通过 3 项 XCUITest，含横屏键盘复测、冷启动和专注切换。
-- [构建与使用](README.md)列出安装入口。核对发布时比较 [v0.16.1 标签、安装包及校验值](https://github.com/kinkuaien/katalyst/releases/tag/v0.16.1) 和[线上版本](https://katalyst-3ff.pages.dev/)。IPA 未签名。真机签名安装、Apple Pencil、Swift Playground 导入和 Safari 添加主屏幕仍需设备验证。
+- U03 在 `src/domain/rebuild.ts` 管理两项练习和分项核对。经典图经 `Diagram.tsx` 标记，分步图与总图共用 `RouteDrawing.tsx`。类型和备份验证在 `src/domain/types.ts` 与 `backup.ts`。U04 用 `src/map/MapFullscreen.tsx` 扩展现有画布，`ipad/KatalystApp.swift` 与 `android/MainActivity.java` 控制系统栏。取舍、失败复现和回退见[维护说明](CONTRIBUTING.md)的 ADR-003、ADR-004、F-009 和 F-010。
+- Node 26.7.0 下 `REQUIRE_UPGRADE=1 npm run test:all` 通过，33 项单测无跳过，覆盖首版及 v0.9.0 至 v0.16.1 存档。全屏共检查 24 个场景，含浏览器全屏拒绝、旋转、返回、拖动及恢复原视野。错项检查含分支、共享产物、循环起点、跨图改错、撤回、备份和屏外定位。见[界面验收与截图](docs/验收/README.md)。
+- 两种地图均分别以手填和卡片点选完成 55 条通路的 669 步。完整重建每轮另核对 55 份收支，「酶和产物」不显示额外必答项。额外跑 `npm run test:pair` 和 `npm run test:choices`。另用 `node --import tsx tests/mapPractice.mjs` 分别追加 `--choices`、`--pair --choices` 与 `--pair --network`。拖动与触摸中断由 `tests/choiceDrag.mjs` 复核。
+- Android 14 模拟器从 v0.16.1 覆盖升级保留 HK，复测沉浸显示、横竖屏、返回键、日夜模式和分项改错。iPhone 17 与 11 英寸 iPad Air 模拟器各通过 3 项 XCUITest，含全屏进出、点选、冷启动与横屏键盘。多个模拟器同时运行一度造成内存压力，后续用独立设备串行复核。
+- 发行核对从[使用与构建](README.md)进入，对照 [v0.17.0 发布包和校验值](https://github.com/kinkuaien/katalyst/releases/tag/v0.17.0) 与[线上版本](https://katalyst-3ff.pages.dev/)。核对版本时打开「设置」，缓存升级后离线重开检查旧草稿。IPA 未签名，真机签名安装、Apple Pencil、Swift Playground 导入和 Safari 添加主屏幕未验证。
 
 | 状态 | 编号 | 负责人 | 工作与证据 |
 | --- | --- | --- | --- |
+| 已完成 | U04 | Codex | 同版追加全屏看图。复用 U01 的读图层，范围含经典图、分步图、代谢关系总图、自由画布和相应练习。检查四边无栏、缩放与视野、退出还原、触屏和浏览器降级。 |
+| 已完成 | U03 | Codex | 依赖 U02。修改重建判分展示、练习模式、存档校验与相关测试、发布资料。验收图上错项、酶和产物组合、切换续答与旧进度，核对移动端及离线包。 |
 | 已完成 | U02 | Codex | 依赖 U01。核对选卡、搜索、翻页、旋转、触屏命中及答错反馈，复测总图、专用图、平板与旧存档。 |
 | 已完成 | M01 | 维护者 | 建立工程入口和交接，核对项目索引与验收入口。仅文档。 |
 | 已完成 | U01 | Codex | 优化通路导航、读图和重建界面，范围限展示、交互及对应测试和资料。依赖 Q01。验收日夜及触屏布局、缩放拖选和旧进度。 |
